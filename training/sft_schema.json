@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://goaltree.local/training/sft_schema.json",
+  "title": "GoalTree verified SFT sample",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["task_id", "cohort", "source", "input", "target", "verified"],
+  "properties": {
+    "task_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "cohort": {"enum": ["train", "holdout"]},
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["run_id", "verifier"],
+      "properties": {
+        "run_id": {"type": "string", "minLength": 1, "maxLength": 200},
+        "trace_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "verifier": {"type": "string", "minLength": 1, "maxLength": 2000}
+      }
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prompt", "files"],
+      "properties": {
+        "prompt": {"type": "string", "minLength": 1, "maxLength": 20000},
+        "files": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 16,
+          "additionalProperties": {"type": "string"}
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["editable_file", "content"],
+      "properties": {
+        "editable_file": {"type": "string", "minLength": 1, "maxLength": 200},
+        "content": {"type": "string", "minLength": 1}
+      }
+    },
+    "verified": {"const": true}
+  }
+}

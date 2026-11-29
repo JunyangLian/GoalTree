@@ -241,6 +241,35 @@ def test_small_model_executor_stops_on_repeated_identical_output(tmp_path):
     assert agent.current_task_state.status == "stopped"
 
 
+def test_executor_persists_failure_class_in_state_report_and_trace(tmp_path):
+    from pico import FakeModelClient, Pico, SessionStore
+    from pico.workspace import WorkspaceContext
+    from pico.evaluation.repair_suite import VERIFY_COMMAND
+
+    (tmp_path / "demo.py").write_text("def value():\n    return 2\n", encoding="utf-8")
+    (tmp_path / "test_demo.py").write_text(
+        "import unittest\nfrom demo import value\nclass T(unittest.TestCase):\n"
+        "    def test_x(self):\n        self.assertEqual(value(), 1)\n", encoding="utf-8")
+    repeated = "```python\ndef value():\n    return 2\n```"
+    model = FakeModelClient([repeated, repeated])
+    agent = Pico(model, WorkspaceContext.build(tmp_path, lightweight=True),
+                 SessionStore(tmp_path / ".pico/sessions"), approval_policy="auto",
+                 max_steps=6, verification_command=VERIFY_COMMAND,
+                 structured_repair_path="demo.py", small_model_executor=True,
+                 small_model_rounds=3)
+    agent.ask("fix demo.py")
+
+    state = agent.current_task_state
+    assert state.stop_reason == "repeated_identical_output"
+    assert state.failure_class == "capability_limit"
+    report = json.loads((agent.current_run_dir / "report.json").read_text(encoding="utf-8"))
+    assert report["failure_class"] == "capability_limit"
+    assert report["task_state"]["failure_class"] == "capability_limit"
+    trace = (agent.current_run_dir / "trace.jsonl").read_text(encoding="utf-8")
+    assert '"event": "failure_classified"' in trace
+    assert '"failure_class": "capability_limit"' in trace
+
+
 def test_small_model_executor_requires_target_and_verification(tmp_path):
     import pytest
     from pico import FakeModelClient, Pico, SessionStore

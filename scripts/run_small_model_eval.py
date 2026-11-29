@@ -255,9 +255,12 @@ def run_agent(task: dict, workspace: Path, args, client: CountingClient,
         outcome["error"] = f"{type(exc).__name__}: {exc}"
     finally:
         timer.cancel()
+        state = getattr(agent, "current_task_state", None)
         outcome["tool_calls"] = observed["calls"]
         outcome["agent_ran_verify"] = observed["verify"]
         outcome["wall_ms"] = round((time.monotonic() - started) * 1000)
+        outcome["failure_class"] = getattr(state, "failure_class", "") if state else ""
+        outcome["stop_reason"] = getattr(state, "stop_reason", "") if state else ""
     return outcome
 
 
@@ -347,10 +350,15 @@ def main(argv=None) -> int:
     for mode in modes:
         subset = [r for r in rows if r["mode"] == mode]
         passed = sum(1 for r in subset if r.get("passed"))
+        classes = {}
+        for row in subset:
+            key = row.get("failure_class") or "none"
+            classes[key] = classes.get(key, 0) + 1
         summary["modes"][mode] = {
             "tasks": len(subset), "passed": passed,
             "success_rate": round(passed / len(subset), 3) if subset else None,
             "wall_ms_mean": round(sum(r.get("wall_ms", 0) for r in subset) / len(subset)) if subset else None,
+            "failure_classes": dict(sorted(classes.items())),
         }
     summary["elapsed_seconds"] = round(time.time() - started, 1)
     (out / "report.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n",

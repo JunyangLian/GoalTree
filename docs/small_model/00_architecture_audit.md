@@ -48,6 +48,8 @@
 3. **小模型评测**：新增 `benchmarks/small_model_v1/`（8 题：5 dev / 3 holdout）与 `scripts/run_small_model_eval.py`（七种模式：`oneshot` / `agent` / `agent-compact` / `agent-repair` / `agent-structured` / `small-executor` / `scaffold`）。
 4. **Pico 内建小模型执行器**：`small_model_executor` 在 `AgentLoop` 内以宿主驱动多轮执行，每轮重建请求，写盘仍走审批/沙箱/完成门。
 5. **任务资产构建**：`scripts/build_small_model_assets.py` 生成冻结任务与参考解；预检要求“buggy 必失败、reference 必通过”。
+6. **P2 最小接口**：`pico/failure_analysis.py`（确定性失败分类并持久化）、`pico/teacher.py`（默认关闭的 Teacher 契约与隐私门禁）、`pico/skill_schema.py`（技能记录校验 + `EvolutionStore` 接入）；均不改变默认运行路径。
+7. **P3 接口与短训练**：`training/sft_schema.json`、`validate_sft.py`、`build_sft_samples.py`、`build_humaneval_samples.py`、`train_qlora.py`、`smoke_qlora.py`、`evaluate_adapter.py`、`evaluate_humaneval.py`、`adapter_registry.py`；独立目录，不进入运行时依赖。本机 completion-only SFT 在 HumanEval 24 题 holdout 上 14/24 > base 8/24，已获本地注册表批准。
 
 ## 5. 不可避免的新依赖
 
@@ -68,8 +70,25 @@
 | `pico/providers/clients.py` | Ollama 回填 token 元数据；新增 `repeat_penalty/repeat_last_n` | 仅新增元数据/选项 |
 | `scripts/build_small_model_assets.py` | 新资产构建脚本 | 新增文件 |
 | `scripts/run_small_model_eval.py` | 新评测脚本 | 新增文件 |
+| `scripts/evolution_report.py` | 汇总真实运行：failure_class + P4 reward + P5 route | 新增文件，无模型调用 |
+| `pico/failure_analysis.py` | 从 trace 做确定性失败分类；`TaskState.failure_class` 写入 state/report/trace | 新增字段，失败运行才会填充 |
+| `pico/teacher.py` | Teacher 请求/响应契约；默认关闭；`core` 证据拒发 | 默认不启用，无网络代码 |
+| `pico/skill_schema.py` | 技能记录 schema 校验；`EvolutionStore.payload/activate` 接入 | 仅新增可选 schema，旧 skill 格式不变 |
+| `training/sft_schema.json` / `validate_sft.py` | P3 数据 gate：verified、字段、大小、重复与 train/holdout 泄漏 | 独立目录，不进入运行时依赖 |
+| `training/build_sft_samples.py` | 从评测输出构建样本：只接受外部验证通过的 run，记录真实 trace SHA256 | 独立目录，不进入运行时依赖 |
+| `training/qlora_config.json` / `train_qlora.py` | 只允许 train cohort；干跑计划；`--execute` 缺 CUDA/栈时拒绝 | 未执行训练 |
+| `training/qlora_config_4gb.json` / `smoke_qlora.py` | 4 GB 档与 1-step QLoRA smoke；记录真实显存/loss | 本机已跑 1 步，不构成能力结论 |
+| `training/build_humaneval_samples.py` / `evaluate_humaneval.py` | HumanEval 转 verified SFT；base vs adapter 由原始 check 判分 | 161 条样本；base 8/24 → adapter 14/24 |
+| `training/evaluate_adapter.py` | base vs LoRA adapter 在 frozen holdout 上生成并由 pristine verifier 判分 | 首次 11 样本 adapter 2/3 < base 3/3，被拒 |
+| `training/adapter_registry.py` | Adapter 注册、独立评测审批、非回退、回滚 | 无训练、无模型加载 |
+| `training/grpo_reward.py` | P4 奖励门禁：外部 verifier、scope/测试完整性、Teacher 排除 | 纯本地评分，无训练 |
+| `pico/routing.py` | P5 确定性策略表；Teacher 不计入 Student；host 失败不训练 | 纯函数接口，未接入自动执行 |
 | `benchmarks/small_model_v1/*` | 8 题冻结任务 + 参考解 + 协议 | 新增资产 |
-| `tests/test_small_model_harness.py` | 9 个测试（含截断、纯代码块、自动验证、structured prompt） | 新增测试 |
+| `tests/test_small_model_harness.py` | 13 个测试（含截断、纯代码块、自动验证、structured prompt、执行器、失败分类持久化） | 新增测试 |
+| `tests/test_failure_analysis.py` / `test_teacher.py` / `test_skill_schema.py` | P2 接口测试 18 项 | 新增测试 |
+| `tests/test_training_interfaces.py` | P3 接口测试 15 项 | 新增测试 |
+| `tests/test_grpo_reward.py` | P4 奖励门禁测试 5 项 | 新增测试 |
+| `tests/test_routing.py` | P5 路由策略测试 6 项 | 新增测试 |
 
 风险与边界：
 - 小模型在 text 协议下的工具调用成功率未知，必须先测；不能把“模型自述完成”当成功，全部以外部 verifier 为准。

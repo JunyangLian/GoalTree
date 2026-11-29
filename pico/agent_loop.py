@@ -69,6 +69,9 @@ class AgentLoop:
         if isinstance(exc, ContextBudgetExceeded):
             task_state.stop_reason = 'context_budget_exceeded'
             prompt_metadata['native_context'] = exc.audit
+        task_state.failure_class = ('constraint_violation' if isinstance(exc, PrivacyDenied) else
+                                    'context_missing' if isinstance(exc, ContextBudgetExceeded) else
+                                    'infrastructure')
         agent.run_store.write_task_state(task_state)
         checkpoint = agent.create_checkpoint(task_state, user_message, trigger="model_error")
         agent.run_store.write_task_state(task_state)
@@ -88,6 +91,7 @@ class AgentLoop:
             {
                 "status": task_state.status,
                 "stop_reason": task_state.stop_reason,
+                "failure_class": task_state.failure_class,
                 **self._outcome_fields(task_state),
                 "final_answer": final,
                 "checkpoint_id": checkpoint["checkpoint_id"],
@@ -307,6 +311,7 @@ class AgentLoop:
             {
                 "status": task_state.status,
                 "stop_reason": task_state.stop_reason,
+                "failure_class": task_state.failure_class,
                 **self._outcome_fields(task_state),
                 "final_answer": final,
                 "run_duration_ms": int((time.monotonic() - run_started_at) * 1000),
@@ -956,6 +961,14 @@ class AgentLoop:
     def _finish_stopped(self, task_state, user_message, reason, final, run_started_at):
         agent = self.agent
         task_state.stop(reason, final_answer=final)
+        from .failure_analysis import classify_trace_file
+        run_dir = getattr(agent, 'current_run_dir', None)
+        task_state.failure_class = classify_trace_file(
+            (run_dir / 'trace.jsonl') if run_dir else None, task_state.stop_reason)
+        agent.emit_trace(task_state, 'failure_classified', {
+            'failure_class': task_state.failure_class,
+            'stop_reason': task_state.stop_reason,
+        })
         agent.record({"role": "assistant", "content": final, "created_at": now(), 'run_id': task_state.run_id})
         agent.run_store.write_task_state(task_state)
         checkpoint = agent.create_checkpoint(task_state, user_message, trigger=task_state.stop_reason or "run_stopped")
@@ -973,6 +986,7 @@ class AgentLoop:
             {
                 "status": task_state.status,
                 "stop_reason": task_state.stop_reason,
+                "failure_class": task_state.failure_class,
                 **self._outcome_fields(task_state),
                 "final_answer": final,
                 "run_duration_ms": int((time.monotonic() - run_started_at) * 1000),

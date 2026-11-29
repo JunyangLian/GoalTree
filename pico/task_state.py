@@ -34,6 +34,7 @@ class TaskState:
     attempts: int = 0
     last_tool: str = ""
     stop_reason: str = ""
+    failure_class: str = ""
     final_answer: str = ""
     checkpoint_id: str = ""
     resume_status: str = ""
@@ -59,6 +60,7 @@ class TaskState:
             attempts=int(data.get("attempts", 0)),
             last_tool=str(data.get("last_tool", "")),
             stop_reason=str(data.get("stop_reason", "")),
+            failure_class=str(data.get("failure_class", "")),
             final_answer=str(data.get("final_answer", "")),
             checkpoint_id=str(data.get("checkpoint_id", "")),
             resume_status=str(data.get("resume_status", "")),
@@ -120,6 +122,7 @@ class TaskState:
             "attempts": self.attempts,
             "last_tool": self.last_tool,
             "stop_reason": self.stop_reason,
+            "failure_class": self.failure_class,
             "final_answer": self.final_answer,
             "checkpoint_id": self.checkpoint_id,
             "resume_status": self.resume_status,

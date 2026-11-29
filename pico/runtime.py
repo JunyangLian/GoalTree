@@ -900,6 +900,7 @@ class Pico:
             "task_id": task_state.task_id,
             "status": task_state.status,
             "stop_reason": task_state.stop_reason,
+            "failure_class": getattr(task_state, 'failure_class', ''),
             "resource_exhausted": getattr(task_state, 'resource_exhausted', ''),
             "task_outcome": getattr(task_state, 'task_outcome', 'unknown'),
             "final_answer": task_state.final_answer,

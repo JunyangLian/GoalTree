@@ -102,6 +102,10 @@ holdout（3 题，k=1，未参与调参；agent 两档与 agent-repair 未跑，
 不再出现 536 s 的空转。`format_bytes` 在 oneshot / structured / executor / scaffold 四条臂上都失败，
 是当前 1.5B 的稳定能力边界（KB/MB 边界与 `0 B` 格式）。
 
+P2 起评测行同时记录 `failure_class` 与 `stop_reason`。6 题复跑（`D:\1Bio_Soft\small_model_p2_classes\runs.jsonl`）
+仍为 5/6：通过题 `failure_class` 为空，`format_bytes` 为 `capability_limit`，汇总
+`{"capability_limit": 1, "none": 5}`，与 02 的通过率一致。
+
 
 ## 4. 解释与诚实边界
 

@@ -119,6 +119,11 @@ class EvolutionStore:
             result['steps'] = [self.text(s, 600) for s in body['steps']]
             self.text(encoded(result), 6000)
             return result
+        if kind == 'skill' and 'applicability' in body:
+            from .skill_schema import validate_skill_body
+            result = validate_skill_body(body)
+            self.text(encoded(result), 6000)
+            return result
         raise ValueError('Unknown learning kind or payload fields; executable skills are not supported')
 
     @staticmethod
@@ -283,8 +288,12 @@ class EvolutionStore:
                 raise ValueError('Learning version/status conflict')
             if not self.fresh(item, path_filter):
                 raise ValueError('Learning sources are stale or expired')
-            if item['kind'] == 'skill' and not self.transfer_passed(item, path_filter):
-                raise ValueError('Skill needs a passed evidence-bound trial on a different task')
+            if item['kind'] == 'skill':
+                independent = item['body'].get('independent_test')
+                if independent is not None and not independent.get('passed'):
+                    raise ValueError('Skill independent_test is not passed')
+                if not self.transfer_passed(item, path_filter):
+                    raise ValueError('Skill needs a passed evidence-bound trial on a different task')
             heads = db.execute("SELECT * FROM learning_items WHERE kind=? AND scope=? AND goal_id=? AND session_id=? AND status='active'",
                                (item['kind'], item['scope'], item['goal_id'], item['session_id'])).fetchall()
             affected = {r['id']: r['version'] for r in heads if r['fact_key'] == item['fact_key'] or r['id'] in item['bases']}
