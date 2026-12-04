@@ -361,8 +361,11 @@ class AgentLoop:
                        if target.is_file() else '')
         except (ValueError, OSError):
             current = ''
-        parts = [agent.prefix, user_message,
-                 f"Current {module}:\n```python\n{current}\n```"]
+        parts = [agent.prefix, user_message]
+        if getattr(agent, 'skill_hints', ()):
+            parts.append('Repair hints from prior verified runs:\n' +
+                         '\n'.join(f'- {hint}' for hint in agent.skill_hints))
+        parts.append(f"Current {module}:\n```python\n{current}\n```")
         for reference in agent.small_model_reference_paths:
             try:
                 path = agent.path(reference)
@@ -780,6 +783,10 @@ class AgentLoop:
                 if completion.state['status']=='blocked':
                     return self._finish_stopped(task_state, user_message, 'verification_incomplete', problem, run_started_at)
                 continue
+            blocked_problem = self._blocked_problem()
+            if blocked_problem:
+                return self._finish_stopped(task_state, user_message, 'operation_blocked',
+                                            blocked_problem, run_started_at)
             return self._finish_success(task_state, user_message, final, run_started_at)
 
         # Events injected after the last action must still be observed before
@@ -825,6 +832,10 @@ class AgentLoop:
                         return self._finish_stopped(task_state,user_message,'verification_incomplete',problem,run_started_at)
                     problem=self._reply_problem(final)
                     if not problem:
+                        blocked_problem = self._blocked_problem()
+                        if blocked_problem:
+                            return self._finish_stopped(task_state, user_message, 'operation_blocked',
+                                                        blocked_problem, run_started_at)
                         return self._finish_success(task_state,user_message,final,run_started_at)
                     format_repairs += 1
                     agent.emit_trace(task_state,'response_contract_rejected',{'kind':agent.response_contract.kind,'repair':format_repairs})
@@ -945,6 +956,13 @@ class AgentLoop:
             working['failed_attempts'].append({'tool': name, 'path': args.get('path'),
                 'error': tool_result.metadata.get('tool_error_code'), 'evidence': result[:400]})
             working['failed_attempts'] = working['failed_attempts'][-6:]
+        error_code = tool_result.metadata.get('tool_error_code', '')
+        if error_code in {'operation_recovery_required', 'approval_snapshot_changed'}:
+            agent.blocked_operation = {'name': name, 'code': error_code,
+                                       'detail': clip(result, 400)}
+        elif (name in {'write_file', 'patch_file', 'apply_changes', 'run_shell'}
+              and tool_result.metadata.get('tool_status') == 'ok'):
+            agent.blocked_operation = None
         if native:
             agent.model_client.observe_native_tool(result)
         agent.record({'role': 'tool', 'name': name, 'args': args, 'content': result, 'created_at': now(),
@@ -957,6 +975,14 @@ class AgentLoop:
         agent.run_store.write_task_state(task_state)
         agent.emit_trace(task_state, 'checkpoint_created', {'checkpoint_id': checkpoint['checkpoint_id'], 'trigger': 'tool_executed'})
         return tool_result
+
+    def _blocked_problem(self):
+        blocked = getattr(self.agent, 'blocked_operation', None)
+        if not blocked:
+            return ''
+        return (f"宿主操作日志显示 {blocked.get('name')} 未完成核对（{blocked.get('code')}）；"
+                "本轮没有可确认的副作用，目标文件仍未达到要求。请核对文件和未决操作后继续；"
+                "系统不会自动重放。")
 
     def _finish_stopped(self, task_state, user_message, reason, final, run_started_at):
         agent = self.agent

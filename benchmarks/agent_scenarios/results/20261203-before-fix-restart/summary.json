@@ -1,0 +1,17 @@
+{
+  "batch": "20261203-171702",
+  "goal_tree_version": "54fb617",
+  "model": "scripted-fixture (offline replay)",
+  "scenarios": 1,
+  "passed": 0,
+  "failed": 1,
+  "results": [
+    {
+      "scenario": "restart_with_pending_approval",
+      "fault": "host_process_kill",
+      "passed": false,
+      "duration_ms": 6234,
+      "error": ""
+    }
+  ]
+}

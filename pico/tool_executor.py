@@ -190,6 +190,19 @@ class ToolExecutor:
                 return ToolExecutionResult('error: ' + str(exc), _metadata('rejected',
                     tool_error_code='operation_recovery_required', risk_level='high', read_only=False))
         if tool["risky"] and not agent.approve(name, approval_args):
+            if getattr(agent, 'last_approval_outcome', 'denied') == 'timeout':
+                agent.operations.reject(operation_id, reason='timeout')
+                return ToolExecutionResult(
+                    content=(f"error: approval timed out for {name}; no action was applied. "
+                             "Do not claim the operation ran; ask the user to resubmit or extend the approval wait."),
+                    metadata=_metadata(
+                        "rejected",
+                        tool_error_code="approval_timeout",
+                        security_event_type="approval_timeout",
+                        risk_level="high",
+                        read_only=False,
+                    ),
+                )
             agent.operations.reject(operation_id)
             detail = (f"; use the exact configured verification command {agent.verification_command!r}; "
                       "do not try pipes or alternative commands" if name=='run_shell' and agent.verification_command else '')

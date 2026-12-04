@@ -11,14 +11,15 @@ from pico.web import Workbench, RequestError
 from pico.workspace import WorkspaceContext
 
 
-def app(root, outputs=()):
+def app(root, outputs=(), approval_timeout=None):
     def model():
         value = FakeModelClient(list(outputs)); value.model = 'scripted-test-fixture'; return value
     def factory(session_id, policy, steps):
         options = dict(model_client=model(), workspace=WorkspaceContext.build(root), session_store=SessionStore(root/'.pico/sessions'),
                        approval_policy=policy, read_only=policy=='never', max_steps=steps, harness_profile='workbench', max_depth=0)
         return Pico.from_session(session_id=session_id, **options) if session_id else Pico(**options)
-    return Workbench(root, factory=factory, model_factory=model, harness_profile='workbench')
+    return Workbench(root, factory=factory, model_factory=model, harness_profile='workbench',
+                     approval_timeout=approval_timeout)
 
 
 def finish(task):
@@ -72,6 +73,21 @@ def test_governance_reads_do_not_overwrite_live_session_and_confirmation_uses_ca
         workbench.govern({'action':'retract_memory','session_id':result['session_id'],'id':memory['id'],'version':1})
     (tmp_path/'a.py').write_text('x=2')
     assert workbench.governance(result['session_id'])['memories'][0]['status']=='stale'
+
+
+def test_approval_timeout_is_not_reported_as_user_denial(tmp_path):
+    workbench = app(tmp_path, [
+        '<tool>{"name":"write_file","args":{"path":"blocked.txt","content":"no"}}</tool>',
+        '<final>done</final>'], approval_timeout=1)
+    task = workbench.task(workbench.submit({'prompt': 'write with approval'})['id'])
+    result = finish(task)
+    events = result['events']
+    assert result['status'] == 'completed'
+    assert any(event.get('event') == 'approval_timed_out' for event in events)
+    codes = [event.get('tool_error_code') for event in events if event.get('event') == 'tool_executed']
+    assert codes == ['approval_timeout']
+    assert result['outcome']['code'] == 'approval_timeout'
+    assert not (tmp_path / 'blocked.txt').exists()
 
 
 def test_operation_reconciliation_requires_current_hash_and_reason(tmp_path):

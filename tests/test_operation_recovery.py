@@ -105,6 +105,18 @@ def test_parallel_writers_cannot_both_reserve_the_same_workspace(tmp_path):
         assert sum(value is not None for value in pool.map(reserve, (1, 2))) == 1
 
 
+def test_reject_with_timeout_reason_is_recorded_separately(tmp_path):
+    journal = OperationJournal(tmp_path)
+    operation, _cached = journal.begin('write_file', {'path': 'a'}, {}, 'session', 'run', 'call')
+    journal.reject(operation, reason='timeout')
+    with journal.connect() as db:
+        events = [row[0] for row in db.execute('SELECT event FROM events WHERE id=?', (operation,))]
+    assert 'approval_timed_out' in events
+    assert 'approval_denied' not in events
+    with pytest.raises(ValueError):
+        journal.reject(operation, reason='other')
+
+
 def test_actual_process_exit_after_effect_leaves_durable_unresolved_operation(tmp_path):
     root = Path(__file__).resolve().parents[1]
     code = '''import os,sys

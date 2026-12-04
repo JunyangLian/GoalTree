@@ -1,0 +1,59 @@
+{
+  "batch": "20261203-183055",
+  "goal_tree_version": "54fb617",
+  "model": "scripted-fixture (offline replay)",
+  "scenarios": 7,
+  "passed": 7,
+  "failed": 0,
+  "results": [
+    {
+      "scenario": "approval_reconnect_approve",
+      "fault": "client_reconnect",
+      "passed": true,
+      "duration_ms": 3641,
+      "error": ""
+    },
+    {
+      "scenario": "approval_reconnect_reject",
+      "fault": "client_reconnect",
+      "passed": true,
+      "duration_ms": 2844,
+      "error": ""
+    },
+    {
+      "scenario": "crash_after_write_before_result",
+      "fault": "host_process_kill",
+      "passed": true,
+      "duration_ms": 9078,
+      "error": ""
+    },
+    {
+      "scenario": "approval_wait_expired",
+      "fault": "approval_wait_expired",
+      "passed": true,
+      "duration_ms": 3906,
+      "error": ""
+    },
+    {
+      "scenario": "restart_with_pending_approval",
+      "fault": "host_process_kill",
+      "passed": true,
+      "duration_ms": 5047,
+      "error": ""
+    },
+    {
+      "scenario": "crash_after_result_persisted",
+      "fault": "host_process_kill",
+      "passed": true,
+      "duration_ms": 5156,
+      "error": ""
+    },
+    {
+      "scenario": "concurrent_host_approval",
+      "fault": "concurrent_host",
+      "passed": true,
+      "duration_ms": 1000,
+      "error": ""
+    }
+  ]
+}

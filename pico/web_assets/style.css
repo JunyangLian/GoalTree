@@ -24,3 +24,16 @@
 .workspace-dialog{border:1px solid #d4e0cc;border-radius:13px;padding:24px;width:min(470px,90vw);color:#38543d;box-shadow:0 16px 60px #253c2530}.workspace-dialog::backdrop{background:#21302240}.workspace-dialog>strong{display:block;font-size:17px;font-weight:600}.workspace-dialog p{font-size:12px;line-height:1.8;color:#87977a;margin:12px 0 17px}.workspace-dialog label{display:block;font-size:12px;margin:20px 0 8px;color:#708565}.workspace-dialog input{width:100%;font:12px/1.8 inherit;padding:9px;border:1px solid #d7e2cf;border-radius:7px;color:#395137;box-sizing:border-box}.workspace-dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:23px}
 
 .memory-sharing-toggle{border:1px solid #dbe5d5;border-radius:6px;background:transparent;color:#71846a;font-size:11px;padding:5px 8px;white-space:nowrap}.memory-sharing-toggle[aria-pressed=true]{background:#edf5e8;border-color:#a9c499;color:#3d693e}.memory-sharing-toggle:disabled{opacity:.55}.composer-tools{flex-wrap:wrap;min-width:0;flex-shrink:1}
+
+/* Interrupted tasks recovered from a host restart. */
+.recovery{margin:10px 18px 0;padding:12px 14px;border:1px solid #e3d3a8;border-radius:10px;background:#fffaf0;color:#5c4c25}
+.recovery.hidden{display:none}
+.recovery-head{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.recovery-head strong{font-size:13px}
+.recovery-head small{font-size:11px;color:#8a805d}
+.recovery-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.recovery-item{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:8px;background:#fff}
+.recovery-text{min-width:0}
+.recovery-text strong{display:block;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recovery-text small{display:block;margin-top:3px;font-size:11px;color:#8a805d}
+.recovery-item button{white-space:nowrap}

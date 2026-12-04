@@ -16,7 +16,9 @@ SKILL_BODY_KEYS = {
     'failure_conditions',
     'source_trace',
     'independent_test',
+    'prompt_hint',
 }
+OPTIONAL_BODY_KEYS = {'prompt_hint'}
 APPLICABILITY_KEYS = {'task_types', 'path_patterns', 'tool_names'}
 
 
@@ -41,7 +43,7 @@ def validate_skill_body(body):
     unknown = set(body) - SKILL_BODY_KEYS
     if unknown:
         raise ValueError('Unknown skill fields: ' + ', '.join(sorted(unknown)))
-    missing = SKILL_BODY_KEYS - set(body)
+    missing = (SKILL_BODY_KEYS - OPTIONAL_BODY_KEYS) - set(body)
     if missing:
         raise ValueError('Missing skill fields: ' + ', '.join(sorted(missing)))
 
@@ -99,6 +101,8 @@ def validate_skill_body(body):
         'source_trace': clean_trace,
         'independent_test': clean_test,
     }
+    if 'prompt_hint' in body:
+        result['prompt_hint'] = _text(body['prompt_hint'], 'prompt_hint', 400)
     if len(json.dumps(result, ensure_ascii=False)) > 6000:
         raise ValueError('Skill body exceeds the 6000 character budget')
     return result

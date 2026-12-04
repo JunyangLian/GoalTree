@@ -121,6 +121,9 @@ def run_summary(status, events, stop_reason="", error="", verification_command=N
     failures = [e for e in events if e.get("event") == "tool_executed"
                 and e.get("tool_status") not in {None, "ok"}]
     failed_model = next((e for e in reversed(events) if e.get("event") == "model_failed"), None)
+    approval_timed_out = any(
+        e.get("event") == "approval_timed_out" or e.get("tool_error_code") == "approval_timeout"
+        for e in events)
     resource_exhausted = finished.get("resource_exhausted", "")
     if not resource_exhausted and any(e.get("purpose") == "finalization" for e in events):
         resource_exhausted = "tool_budget"
@@ -151,6 +154,10 @@ def run_summary(status, events, stop_reason="", error="", verification_command=N
         code, title = 'verification_incomplete', '验证条件未满足，任务未完成'
         detail = '指定验证命令尚未在最后一次修改后通过，或执行审批被拒绝。'
         action = '查看测试输出和审批记录，再决定是否继续修复。'
+    elif reason == 'operation_blocked':
+        code, title = 'operation_blocked', '操作被阻止 · 任务未完成'
+        detail = '宿主操作日志显示上一项写入未完成核对，目标文件仍未达到要求。'
+        action = '核对目标文件与未决操作后再继续；系统不会自动重放。'
     elif reason == "retry_limit_reached":
         code, title = "response_format", "模型回复格式多次无效"
         action = "查看模型回复记录，核对模型与工具调用协议。"
@@ -159,6 +166,10 @@ def run_summary(status, events, stop_reason="", error="", verification_command=N
         action = "查看过程中的错误记录，处理原因后继续会话。"
     elif status == "stopped":
         code, title, detail = "stopped", "运行已停止", reason or "请查看最后一条执行记录。"
+    elif approval_timed_out:
+        code, title = "approval_timeout", "审批超时 · 操作未执行"
+        detail = "审批等待超时，相关操作没有执行，文件保持原样。"
+        action = "重新提交任务，或用 --approval-timeout 调大审批等待时间。"
     elif verification["status"] == "passed":
         code, title = "verified", "验证命令通过"
         detail = "指定验证命令的退出码为 0；这不替代对测试覆盖范围和代码差异的检查。"

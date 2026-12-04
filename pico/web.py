@@ -111,6 +111,8 @@ class Task:
         self.events = []
         self.diffs = []
         self.approval = None
+        self.expired_approval = None
+        self.recovery = None
         self.decision = None
         self.attempts = 0
         self.tool_steps = 0
@@ -129,6 +131,8 @@ class Task:
                 "run_id": self.run_id, "status": self.status, "answer": self.answer,
                 "error": self.error, "events": list(self.events), "diffs": list(self.diffs),
                 "approval": dict(self.approval) if self.approval else None,
+                "expired_approval": dict(self.expired_approval) if self.expired_approval else None,
+                "recovery": dict(self.recovery) if self.recovery else None,
                 "attempts": self.attempts, "tool_steps": self.tool_steps,
                 "created_at": self.created_at,
                 'resumed_by': getattr(self, 'resumed_by', None),
@@ -149,7 +153,8 @@ class Task:
 class Workbench:
     def __init__(self, workspace, factory=None, verification_command=None, model_timeout=180, max_new_tokens=None, shell_backend='host',
                  native_input_budget=32768, native_context_window=65536, harness_profile='classic', embedding_mode='off', model_factory=None, network_route='environment',load_env=True,web_access=False,search_backend='public',search_mcp=None,
-                 web_output_chars=10000,web_result_chars=3800,web_read_lines=20,privacy_protection=False):
+                 web_output_chars=10000,web_result_chars=3800,web_read_lines=20,privacy_protection=False,
+                 approval_timeout=None):
         from .native_context import NativeContextBudget
         self.native_context_policy = NativeContextBudget(native_input_budget, native_context_window)
         from .web_context import WebBudget
@@ -159,6 +164,15 @@ class Workbench:
             raise ValueError("模型超时应在 1–300 秒之间。")
         self.root = Path(workspace).resolve()
         if shell_backend not in {'host','appcontainer'}:raise ValueError('Unknown shell backend')
+        if approval_timeout is None:
+            try:
+                approval_timeout = int(provider_env('PICO_APPROVAL_TIMEOUT', default='600'))
+            except (TypeError, ValueError) as exc:
+                raise ValueError('审批等待时间应为 1–86400 秒的整数') from exc
+        if isinstance(approval_timeout, bool) or not isinstance(approval_timeout, int) \
+                or not 1 <= approval_timeout <= 86400:
+            raise ValueError('审批等待时间应为 1–86400 秒的整数')
+        self.approval_timeout = approval_timeout
         self.shell_backend = shell_backend
         self.harness_profile, self.embedding_mode = harness_profile, embedding_mode
         if web_access and harness_profile != 'workbench':
@@ -207,6 +221,10 @@ class Workbench:
         self.tasks = {}
         self.active_id = None
         self.lock = threading.Lock()
+        self.pending_path = self.root / '.pico/web/pending.json'
+        self.pending = read_json(self.pending_path, [])
+        if not isinstance(self.pending, list):
+            self.pending = []
         self.goals = GoalStore(self.root)
         self.assets = ConversationAssets(self.root)
         from .shared_memory import SharedMemoryStore
@@ -214,6 +232,14 @@ class Workbench:
         from .extension_hub import ExtensionHub
         self.extension_hub = ExtensionHub(self)
         self.goals.recover()
+        from .operations import OperationJournal
+        self.operations = OperationJournal(self.root)
+        # Approvals that never started and whose host is gone cannot have had an
+        # effect. Close them before task snapshots are classified so a resumed
+        # task is not blocked by an operation that provably did nothing. A live
+        # host's unstarted approval is left untouched.
+        self.expired_operations = self.operations.expire_unstarted(
+            'server_restarted_before_execution')
         self.recoverable_ids = []
         directory = self.root / '.pico/web/tasks'
         for path in sorted(directory.glob('*.json'), key=lambda p: p.stat().st_mtime, reverse=True)[:30]:
@@ -243,10 +269,17 @@ class Workbench:
             "csrf": self.csrf, "active_id": self.active_id,
             "verification_command": self.verification_command,
             "shell_backend": self.shell_backend,
+            "approval_timeout": self.approval_timeout,
             'harness_profile': self.harness_profile, 'embedding_mode': self.embedding_mode,
             'network_route': self.network_route,
             'recommended_steps': 20 if self.harness_profile == 'workbench' else 8,
             'recoverable_tasks': list(self.recoverable_ids),
+            'recoverable': self.recoverable_summaries(),
+            'pending_requirements': redact_artifact(
+                [{'id': item['id'], 'prompt': item['prompt'][:300],
+                  'created_at': item.get('created_at', ''),
+                  'session_id': item.get('session_id', '')}
+                 for item in self.pending[:20]]),
             "native_input_budget": self.native_context_policy.input_budget,
             "native_context_window": self.native_context_policy.context_window,
             "native_counting": self.native_context_policy.counting,
@@ -258,6 +291,49 @@ class Workbench:
             "web_output_limits":self.web_budget_options,
             "demo": self.root == (Path(__file__).resolve().parent.parent / "examples/interview-demo"),
         }
+
+    def recoverable_summaries(self):
+        """User-facing descriptors for tasks interrupted by a host restart."""
+        rows = []
+        for key in self.recoverable_ids[:30]:
+            try:
+                task = self.task(key)
+            except RequestError:
+                continue
+            expired = task.expired_approval or {}
+            rows.append({
+                'id': task.id, 'prompt': task.prompt[:300], 'status': task.status,
+                'stop_reason': task.stop_reason, 'error': task.error,
+                'created_at': task.created_at, 'session_id': task.session_id,
+                'expired_approval': ({'name': expired.get('name'), 'kind': expired.get('kind')}
+                                     if expired else None),
+                'recovery': task.recovery,
+            })
+        return redact_artifact(rows)
+
+    def _task_recovery(self, run_id):
+        """Classify the interrupted run from the durable operation journal."""
+        operations = self.operations.for_run(run_id)
+        if not operations:
+            return None
+        unresolved = [op for op in operations
+                      if op['status'] in {'awaiting_approval', 'executing', 'uncertain'}]
+        completed = [op for op in operations if op['status'] == 'completed']
+        if not unresolved and not completed:
+            return None
+        rows = []
+        for op in operations:
+            try:
+                args = json.loads(op.get('arguments') or '{}')
+            except ValueError:
+                args = {}
+            rows.append({'id': op['id'], 'name': op['name'], 'status': op['status'],
+                         'path': args.get('path', '') if isinstance(args, dict) else ''})
+        if unresolved:
+            return {'status': 'needs_review', 'operations': rows,
+                    'next_step': '核对未决操作涉及的文件与现场，确认后再继续；系统不会自动重放。'}
+        return {'status': 'effect_confirmed', 'operations': rows,
+                'next_step': '已记录完成的操作不会重复执行；继续完成剩余步骤。'}
 
     def _build_agent(self, session_id, policy, max_steps, coordinator=False):
         model = self.make_model()
@@ -289,7 +365,48 @@ class Workbench:
         agent.mcp_network_allowed = self.web_access
         return agent
 
+    def _save_pending(self):
+        from .persistence import write_json_atomic
+        write_json_atomic(self.pending_path, self.pending)
+
+    def _remember_pending(self, data):
+        """Keep a requirement rejected because another task was running."""
+        prompt = redact_artifact(str(data.get('prompt', '')).strip())
+        if not prompt:
+            return
+        session_id = str(data.get('session_id', '') or '')
+        item = {'id': secrets.token_hex(8), 'prompt': prompt, 'created_at': now(),
+                'session_id': session_id, 'policy': data.get('policy', 'ask'),
+                'max_steps': data.get('max_steps', 8)}
+        for key in ('goal_id', 'node_id', 'mode', 'cooperation'):
+            if data.get(key):
+                item[key] = data[key]
+        self.pending = [row for row in self.pending
+                        if not (row.get('prompt') == prompt
+                                and row.get('session_id', '') == session_id)]
+        self.pending.insert(0, item)
+        self.pending = self.pending[:20]
+        self._save_pending()
+
+    def _take_pending(self, pending_id):
+        pending_id = checked_id(pending_id)
+        item = next((row for row in self.pending if row.get('id') == pending_id), None)
+        if not item:
+            raise RequestError('待应用的新要求不存在或已应用。', 404)
+        return item
+
+    def _discard_pending(self, pending_id):
+        self.pending = [row for row in self.pending if row.get('id') != pending_id]
+        self._save_pending()
+
     def submit(self, data):
+        applied_id = ''
+        if data.get('pending_id'):
+            item = self._take_pending(data['pending_id'])
+            applied_id = item['id']
+            data = {key: item[key] for key in
+                    ('prompt', 'session_id', 'policy', 'max_steps', 'goal_id',
+                     'node_id', 'mode', 'cooperation') if item.get(key) is not None}
         prompt = data.get("prompt")
         if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 16_000:
             raise RequestError("请输入任务，长度不超过 16000 字符。")
@@ -344,7 +461,13 @@ class Workbench:
             self.session(session_id)
         with self.lock:
             if self.active_id:
-                raise RequestError("已有任务正在执行，请等待完成。", 409)
+                if not applied_id:
+                    self._remember_pending({'prompt': prompt.strip(), 'session_id': session_id,
+                                            'policy': policy, 'max_steps': steps,
+                                            **({key: data[key] for key in
+                                                ('goal_id', 'node_id', 'mode', 'cooperation')
+                                                if data.get(key)})})
+                raise RequestError('已有任务正在执行；新要求已保存，可在此任务结束后应用。', 409)
             task = Task(prompt.strip(), session_id, policy, steps, self.verification_command)
             task.binding = binding
             task.learning_trial = learning_trial
@@ -366,6 +489,8 @@ class Workbench:
                 self.goals.finish(binding, {'id': task.id, 'status': 'failed', 'answer': '', 'error': 'initial_persistence_failed'})
             raise
         threading.Thread(target=self._execute, args=(task,), daemon=True).start()
+        if applied_id:
+            self._discard_pending(applied_id)
         return task.view()
 
     def tree_action(self, data):
@@ -780,14 +905,21 @@ class Workbench:
                     raise RequestError('任务快照 ID 与文件名不一致，拒绝载入。', 400)
                 task = Task(saved['prompt'], saved.get('session_id'), saved.get('policy', 'ask'),
                             saved.get('max_steps', 8), saved.get('verification_command'))
-                for key in ('id', 'run_id', 'status', 'answer', 'error', 'stop_reason', 'events', 'diffs', 'attempts', 'tool_steps', 'created_at', 'resumed_by', 'binding', 'attachments', 'cooperation', 'attachment_owner'):
+                for key in ('id', 'run_id', 'status', 'answer', 'error', 'stop_reason', 'events', 'diffs', 'attempts', 'tool_steps', 'created_at', 'resumed_by', 'binding', 'attachments', 'cooperation', 'attachment_owner', 'expired_approval', 'recovery'):
                     if key in saved:
                         setattr(task, key, saved[key])
                 task.started = time.monotonic() - saved.get('elapsed_ms', 0)/1000
                 task.finished = time.monotonic()
+                interrupted = (task.status in {'queued', 'running', 'waiting_approval', 'finishing', 'cancelling'}
+                               or task.stop_reason == 'server_restarted')
                 if task.status in {'queued', 'running', 'waiting_approval', 'finishing', 'cancelling'}:
+                    if saved.get('approval') and not task.expired_approval:
+                        task.expired_approval = {**saved['approval'], 'expired': True,
+                                                 'reason': 'server_restarted'}
                     task.status, task.stop_reason = 'stopped', 'server_restarted'
                     task.error = '服务重启，旧审批已失效。请核对现场与未决操作后继续；不会自动重放。'
+                if interrupted and saved.get('run_id') and not getattr(task, 'resumed_by', None):
+                    task.recovery = self._task_recovery(saved['run_id'])
                 self.tasks[task_id] = task
                 self._persist_task(task)
         if not task:
@@ -836,7 +968,8 @@ class Workbench:
         target = {}
         if task.binding:
             target = {'goal_id': task.binding['goal_id'], 'node_id': task.binding['task_id'], 'mode': task.binding['mode']}
-        result = self.submit({'prompt': '继续之前的任务：' + task.prompt + '\n先检查保存的计划、当前文件和未决操作；不要重放已完成的副作用，所有修改重新审批。',
+        result = self.submit({'prompt': '继续之前的任务：' + task.prompt + self._recovery_note(task)
+                              + '\n先检查保存的计划、当前文件和未决操作；不要重放已完成的副作用，所有修改重新审批。',
                               'session_id': task.session_id, 'policy': 'ask', 'max_steps': task.max_steps,
                               'attachments': [r['id'] for r in task.attachments],
                               **({'cooperation': task.cooperation} if task.cooperation else {}), **target})
@@ -844,6 +977,22 @@ class Workbench:
         self._persist_task(task)
         self.recoverable_ids = [key for key in self.recoverable_ids if key != task.id]
         return result
+
+    @staticmethod
+    def _recovery_note(task):
+        recovery = getattr(task, 'recovery', None) or {}
+        operations = recovery.get('operations') or []
+        label = lambda op: (op.get('name', '') + ' ' + op.get('path', '')).strip()
+        if recovery.get('status') == 'effect_confirmed':
+            done = '、'.join(label(op) for op in operations if op.get('status') == 'completed')
+            return ('\n宿主操作日志已确认以下操作完成（结果已持久化，不要重复执行）：' + done +
+                    '。请直接继续未完成的后续步骤。')
+        if recovery.get('status') == 'needs_review':
+            pending = '、'.join(label(op) for op in operations
+                               if op.get('status') in {'awaiting_approval', 'executing', 'uncertain'})
+            return ('\n宿主操作日志显示存在未决操作（不要自动重放）：' + pending +
+                    '。先核对目标文件与现场，再继续。')
+        return ''
 
     def control_agent(self, session_id=None):
         from .providers.clients import FakeModelClient
@@ -994,6 +1143,8 @@ class Workbench:
         if type(allowed) is not bool:
             raise RequestError("审批结果必须是布尔值。")
         with task.condition:
+            if task.expired_approval and not task.approval:
+                raise RequestError('该审批已随服务重启失效；请从恢复入口继续任务并重新审批。', 409)
             if not task.approval or task.approval["id"] != approval_id or task.decision is not None:
                 raise RequestError("这项审批已结束或不存在。", 409)
             task.decision = allowed
@@ -1046,10 +1197,15 @@ class Workbench:
 
             def request_approval(name, args, kind='safety'):
                 if parent:
-                    return parent.agent.request_confirmation(name, {**args, '_task_id': task.binding['task_id']}, kind)
+                    allowed = parent.agent.request_confirmation(
+                        name, {**args, '_task_id': task.binding['task_id']}, kind)
+                    agent.last_approval_outcome = 'allowed' if allowed else 'denied'
+                    return allowed
                 if task.policy == "never":
+                    agent.last_approval_outcome = 'denied'
                     return False
                 if task.policy == "auto" and kind == 'safety':
+                    agent.last_approval_outcome = 'allowed'
                     return True
                 with task.condition:
                     task.approval = {"id": secrets.token_hex(8), "name": name, "kind": kind, "args": agent.redact_artifact(args)}
@@ -1057,11 +1213,24 @@ class Workbench:
                     task.status = "waiting_approval"
                 agent.emit_trace(agent.current_task_state, "approval_requested", task.approval)
                 with task.condition:
-                    task.condition.wait_for(lambda: task.decision is not None or getattr(task, 'cancel_requested', False), timeout=600)
+                    resolved = task.condition.wait_for(
+                        lambda: task.decision is not None or getattr(task, 'cancel_requested', False),
+                        timeout=self.approval_timeout)
+                    timed_out = (not resolved and task.decision is None
+                                 and not getattr(task, 'cancel_requested', False))
                     allowed = task.decision is True and not getattr(task, 'cancel_requested', False)
                     task.approval = None
                     task.status = "running"
-                agent.emit_trace(agent.current_task_state, "approval_resolved", {"name": name, "allowed": allowed})
+                # A timeout is not a user rejection: record it separately so the
+                # tool layer, the journal and the task summary can all say
+                # "operation not executed because approval expired".
+                agent.last_approval_outcome = ('timeout' if timed_out else
+                                               ('allowed' if allowed else 'denied'))
+                if timed_out:
+                    agent.emit_trace(agent.current_task_state, "approval_timed_out",
+                                     {"name": name, "timeout_seconds": self.approval_timeout})
+                agent.emit_trace(agent.current_task_state, "approval_resolved",
+                                 {"name": name, "allowed": allowed, "timed_out": timed_out})
                 return allowed
 
             agent.emit_trace = emit
@@ -1401,6 +1570,8 @@ def main(argv=None):
     parser.add_argument('--shell-backend', choices=('host','appcontainer'), default='host', help='AppContainer verification is Windows-only and fails closed; host is not isolated.')
     parser.add_argument("--model-timeout", type=int, default=180, help="Model request timeout per transport attempt in seconds (1-300); retries are bounded")
     parser.add_argument('--max-new-tokens',type=int,default=None,help='Model completion budget; defaults to PICO_MAX_NEW_TOKENS or 1024')
+    parser.add_argument('--approval-timeout', type=int, default=None,
+                        help='Seconds to wait for one approval decision (1-86400); defaults to PICO_APPROVAL_TIMEOUT or 600')
     parser.add_argument('--native-input-budget', type=int, default=32768)
     parser.add_argument('--native-context-window', type=int, default=65536)
     parser.add_argument('--harness-profile', choices=('classic', 'workbench'), default='workbench')
@@ -1413,7 +1584,8 @@ def main(argv=None):
         parser.error("--model-timeout must be between 1 and 300 seconds")
     app = Workbench(args.cwd, verification_command=args.verify_command, model_timeout=args.model_timeout, max_new_tokens=args.max_new_tokens,
                     shell_backend=args.shell_backend, native_input_budget=args.native_input_budget, native_context_window=args.native_context_window,
-                    harness_profile=args.harness_profile, embedding_mode=args.embedding, network_route=args.network_route, web_access=args.web_access,search_backend=args.search_backend if args.web_access else 'public')
+                    harness_profile=args.harness_profile, embedding_mode=args.embedding, network_route=args.network_route, web_access=args.web_access,search_backend=args.search_backend if args.web_access else 'public',
+                    approval_timeout=args.approval_timeout)
     if app.search_backend=='exa-mcp' and app.search_mcp:
         from .search_mcp import MCPError
         try:app.search_mcp.prepare(time.monotonic()+15)

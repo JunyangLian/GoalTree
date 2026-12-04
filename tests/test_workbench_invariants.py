@@ -4,12 +4,13 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import time
 
 from pico.completion import CompletionGate
 from pico.providers.clients import FakeModelClient
 from pico.providers.native_tools import NativeToolConversation
 from pico.runtime import Pico, SessionStore
-from pico.web import Workbench, Task
+from pico.web import RequestError, Workbench, Task
 from pico.workspace import WorkspaceContext
 
 
@@ -90,12 +91,131 @@ def test_restart_discovers_interrupted_task_without_known_id(tmp_path):
     def model():
         x=FakeModelClient([]);x.model='offline-fixture';return x
     first=Workbench(tmp_path,model_factory=model,harness_profile='workbench')
-    task=Task('interrupted',a.session['id'],'ask',10);task.status='waiting_approval';task.approval={'id':'old'}
+    task=Task('interrupted',a.session['id'],'ask',10);task.status='running'
     first._persist_task(task)
+    # The approval was never granted, so this write never started.
+    a.operations.begin('write_file',{'path':'app.py','content':'v2'},
+                       a.capture_workspace_snapshot(),'session','run')
+    assert a.operations.unresolved()[0]['status']=='awaiting_approval'
+    # The owner process is gone (the id is not alive), so startup may close it.
+    with a.operations.connect() as db:
+        db.execute("UPDATE operations SET host_pid=? WHERE status='awaiting_approval'",(987654321,))
     restored=Workbench(tmp_path,model_factory=model,harness_profile='workbench')
     assert task.id in restored.config()['recoverable_tasks']
+    summary=next(row for row in restored.config()['recoverable'] if row['id']==task.id)
+    assert summary['prompt']=='interrupted' and summary['expired_approval'] is None
+    view=restored.task(task.id).view()
+    assert view['approval'] is None and view['expired_approval'] is None
     assert any(r.get('task_id')==task.id for r in restored.runs())
-    assert restored.task(task.id).view()['approval'] is None
+    # A restart closes approvals that provably never executed, so a fresh
+    # write is not blocked forever by an operation with no effect.
+    assert a.operations.unresolved()==[]
+    result=a.execute_tool('write_file',{'path':'app.py','content':'v2'})
+    assert result.metadata['tool_status']=='ok'
+
+
+def test_restart_keeps_the_expired_approval_visible(tmp_path):
+    def model():
+        x=FakeModelClient([]);x.model='offline-fixture';return x
+    first=Workbench(tmp_path,model_factory=model,harness_profile='workbench')
+    task=Task('interrupted with approval','session','ask',10);task.status='waiting_approval'
+    task.approval={'id':'old','name':'write_file','kind':'safety','args':{'path':'app.py'}}
+    first._persist_task(task)
+    restored=Workbench(tmp_path,model_factory=model,harness_profile='workbench')
+    view=restored.task(task.id).view()
+    assert view['status']=='stopped' and view['stop_reason']=='server_restarted'
+    assert view['approval'] is None and view['expired_approval']['name']=='write_file'
+    summary=next(row for row in restored.config()['recoverable'] if row['id']==task.id)
+    assert summary['prompt']=='interrupted with approval'
+    assert summary['expired_approval']=={'name':'write_file','kind':'safety'}
+    try:
+        restored.approve(task.id,'old',True)
+    except RequestError as exc:
+        assert exc.status==409 and '失效' in str(exc)
+    else:
+        raise AssertionError('an expired approval must not be accepted')
+
+
+def test_restart_loads_snapshot_without_resumed_by(tmp_path):
+    def model():
+        x=FakeModelClient([]);x.model='offline-fixture';return x
+    tasks=tmp_path/'.pico/web/tasks';tasks.mkdir(parents=True)
+    (tasks/'legacytask.json').write_text(json.dumps({
+        'id':'legacytask','prompt':'old run','status':'running','run_id':'run-old',
+        'events':[]}),encoding='utf-8')
+    restored=Workbench(tmp_path,model_factory=model,harness_profile='workbench')
+    view=restored.task('legacytask').view()
+    assert view['status']=='stopped' and view['stop_reason']=='server_restarted'
+
+
+def test_expire_unstarted_keeps_a_live_host_approval(tmp_path):
+    from pico.operations import OperationJournal
+    journal=OperationJournal(tmp_path)
+    operation,_=journal.begin('write_file',{'path':'app.py','content':'v2'},{},'session','run')
+    # This process owns the row, so a concurrent web host must not expire it.
+    assert journal.expire_unstarted('restart')==[]
+    assert journal.unresolved()[0]['status']=='awaiting_approval'
+    with journal.connect() as db:
+        db.execute('UPDATE operations SET host_pid=? WHERE id=?',(987654321,operation))
+    assert journal.expire_unstarted('restart')==[operation]
+
+
+def test_recovery_confirms_persisted_result(tmp_path):
+    def model():
+        x=FakeModelClient([]);x.model='offline-fixture';return x
+    first=Workbench(tmp_path,model_factory=model,harness_profile='workbench')
+    operation,_=first.operations.begin('write_file',{'path':'result.txt','content':'done'},
+                                       {},'session','run-x')
+    first.operations.start(operation,{})
+    first.operations.complete(operation,{'result.txt':'after'},'written',{'tool_status':'ok'})
+    task=Task('write result','session','ask',4);task.run_id='run-x';task.status='running'
+    first._persist_task(task)
+    restored=Workbench(tmp_path,model_factory=model,harness_profile='workbench')
+    view=restored.task(task.id).view()
+    assert view['recovery']['status']=='effect_confirmed'
+    assert view['recovery']['operations'][0]['path']=='result.txt'
+    assert '不要重复' in restored._recovery_note(restored.task(task.id))
+
+
+def test_blocked_host_operation_cannot_complete(tmp_path):
+    first=make(tmp_path)
+    first.operations.begin('write_file',{'path':'app.py','content':'v2'},
+                           first.capture_workspace_snapshot(),'session','old-run')
+    second=make(tmp_path)
+    second.model_client=FakeModelClient([
+        '<tool>{"name":"write_file","args":{"path":"app.py","content":"v2"}}</tool>',
+        '<final>done</final>'])
+    second.ask('write app.py')
+    assert second.current_task_state.status=='stopped'
+    assert second.current_task_state.stop_reason=='operation_blocked'
+    assert not (tmp_path/'app.py').exists()
+
+
+def test_submit_during_active_task_keeps_the_requirement(tmp_path):
+    def model():
+        x=FakeModelClient(['<final>done</final>']);x.model='offline-fixture';return x
+    wb=Workbench(tmp_path,model_factory=model,harness_profile='workbench')
+    wb.active_id='another-task'
+    try:
+        wb.submit({'prompt':'新要求：增加状态字段','policy':'ask','max_steps':4})
+    except RequestError as exc:
+        assert exc.status==409
+    else:
+        raise AssertionError('a second task must be rejected while one is active')
+    pending=wb.config()['pending_requirements']
+    assert pending and pending[0]['prompt']=='新要求：增加状态字段'
+    # The requirement survives a host restart and is applied without retyping.
+    restored=Workbench(tmp_path,model_factory=model,harness_profile='workbench')
+    pending=restored.config()['pending_requirements']
+    assert pending and pending[0]['prompt']=='新要求：增加状态字段'
+    applied=restored.submit({'pending_id':pending[0]['id']})
+    deadline=time.time()+15
+    view=restored.task(applied['id']).view()
+    while view['status'] not in {'completed','failed','stopped'} and time.time()<deadline:
+        time.sleep(.05)
+        view=restored.task(applied['id']).view()
+    assert view['status']=='completed'
+    assert restored.config()['pending_requirements']==[]
 
 
 def test_read_only_paths_are_readable_but_not_editable(tmp_path):

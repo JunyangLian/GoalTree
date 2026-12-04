@@ -95,6 +95,7 @@ class Pico:
         small_model_executor=False,
         small_model_rounds=3,
         small_model_reference_paths=None,
+        skill_hints=None,
     ):
         if environment is not None and not isinstance(environment, EnvironmentProfile):
             raise TypeError('environment must be an EnvironmentProfile or None')
@@ -159,6 +160,10 @@ class Pico:
         self.small_model_rounds = int(small_model_rounds)
         self.small_model_reference_paths = tuple(
             str(path) for path in (small_model_reference_paths or ()) if str(path).strip())
+        self.skill_hints = tuple(
+            str(hint).strip() for hint in (skill_hints or ()) if str(hint).strip())
+        if len(self.skill_hints) > 4 or any(len(hint) > 400 for hint in self.skill_hints):
+            raise ValueError('skill_hints must contain at most 4 hints of at most 400 characters')
         if shell_backend not in {"host", "appcontainer"}:
             raise ValueError("shell_backend must be host or appcontainer")
         if shell_backend == "appcontainer":
@@ -191,6 +196,10 @@ class Pico:
         self.memory.session_id = self.session['id']
         from .operations import OperationJournal
         self.operations = OperationJournal(self.root)
+        # Set when the host itself blocks a risky action (unresolved journal row
+        # or a changed approval snapshot). A final answer must not claim success
+        # while the requested effect is not confirmed.
+        self.blocked_operation = None
         self.capabilities = None
         self.evidence = None
         self.current_task_state = None

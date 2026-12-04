@@ -1,0 +1,31 @@
+{
+  "batch": "20261203-175912",
+  "goal_tree_version": "54fb617",
+  "model": "scripted-fixture (offline replay)",
+  "scenarios": 3,
+  "passed": 3,
+  "failed": 0,
+  "results": [
+    {
+      "scenario": "crash_after_write_before_result",
+      "fault": "host_process_kill",
+      "passed": true,
+      "duration_ms": 10375,
+      "error": ""
+    },
+    {
+      "scenario": "crash_after_result_persisted",
+      "fault": "host_process_kill",
+      "passed": true,
+      "duration_ms": 5328,
+      "error": ""
+    },
+    {
+      "scenario": "concurrent_host_approval",
+      "fault": "concurrent_host",
+      "passed": true,
+      "duration_ms": 1047,
+      "error": ""
+    }
+  ]
+}

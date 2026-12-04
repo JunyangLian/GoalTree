@@ -3,6 +3,7 @@ import argparse
 from contextlib import contextmanager
 import hashlib
 import json
+import os
 from pathlib import Path
 import sqlite3
 import time
@@ -13,6 +14,42 @@ from .security import redact_artifact
 
 def snapshot_hash(snapshot):
     return hashlib.sha256(json.dumps(snapshot, sort_keys=True).encode()).hexdigest()
+
+
+def pid_alive(pid):
+    """Return True/False for a concrete process id, None when unknown.
+
+    Used to decide whether an unstarted approval belongs to a host that can
+    still be running. ``os.kill(pid, 0)`` is not portable to Windows (it would
+    terminate the process), so Windows uses OpenProcess instead.
+    """
+    if type(pid) is not int or pid <= 0:
+        return None
+    if pid == os.getpid():
+        return True
+    if os.name == 'nt':
+        import ctypes
+        from ctypes import wintypes
+        kernel32 = ctypes.windll.kernel32
+        handle = kernel32.OpenProcess(0x1000, False, pid)  # QUERY_LIMITED_INFORMATION
+        if not handle:
+            return False
+        try:
+            code = wintypes.DWORD()
+            if not kernel32.GetExitCodeProcess(handle, ctypes.byref(code)):
+                return None
+            return code.value == 259  # STILL_ACTIVE
+        finally:
+            kernel32.CloseHandle(handle)
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    except OSError:
+        return False
+    return True
 
 
 class RecoveryRequired(RuntimeError):
@@ -30,6 +67,9 @@ class OperationJournal:
                 arguments_hash TEXT, arguments TEXT, status TEXT, before_hash TEXT,
                 after_hash TEXT, result TEXT, metadata TEXT, updated REAL)''')
             db.execute('CREATE TABLE IF NOT EXISTS events (id TEXT, event TEXT, at REAL, details TEXT)')
+            columns = {row[1] for row in db.execute('PRAGMA table_info(operations)')}
+            if 'host_pid' not in columns:
+                db.execute('ALTER TABLE operations ADD COLUMN host_pid INTEGER')
 
     @contextmanager
     def connect(self):
@@ -65,9 +105,10 @@ class OperationJournal:
             pending = db.execute("SELECT id FROM operations WHERE status IN ('awaiting_approval','executing','uncertain') LIMIT 1").fetchone()
             if pending:
                 raise RecoveryRequired('Unresolved operation requires operator inspection: ' + pending['id'])
-            db.execute('INSERT INTO operations VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
+            db.execute('INSERT INTO operations VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',
                        (operation_id, session_id, run_id, name, args_hash,
-                        json.dumps(redact_artifact(args)), 'awaiting_approval', before_hash, '', '', '{}', time.time()))
+                        json.dumps(redact_artifact(args)), 'awaiting_approval', before_hash,
+                        '', '', '{}', time.time(), os.getpid()))
             self.event(db, operation_id, 'intent_persisted', before_hash)
         return operation_id, None
 
@@ -88,12 +129,14 @@ class OperationJournal:
         if invalid:
             raise RecoveryRequired('Workspace changed while awaiting approval; request new approval')
 
-    def reject(self, operation_id):
+    def reject(self, operation_id, reason='denied'):
+        if reason not in {'denied', 'timeout'}:
+            raise ValueError('reject reason must be denied or timeout')
         with self.connect() as db:
             changed = db.execute("UPDATE operations SET status='rejected',updated=? WHERE id=? AND status='awaiting_approval'", (time.time(), operation_id)).rowcount
             if changed != 1:
                 raise RecoveryRequired('Approval is no longer pending')
-            self.event(db, operation_id, 'approval_denied')
+            self.event(db, operation_id, 'approval_timed_out' if reason == 'timeout' else 'approval_denied')
 
     def complete(self, operation_id, snapshot, content, metadata, uncertain=False):
         with self.connect() as db:
@@ -114,6 +157,40 @@ class OperationJournal:
             if changed != 1:
                 raise RecoveryRequired('Operation is no longer unresolved')
             self.event(db, operation_id, 'operator_abandoned_no_replay', json.dumps({'inspected_hash': inspected_hash, 'reason': reason}))
+
+    def for_run(self, run_id, limit=20):
+        """Operations recorded for one run, oldest first (redacted args)."""
+        if not run_id:
+            return []
+        with self.connect() as db:
+            return [dict(row) for row in db.execute(
+                'SELECT id,session_id,run_id,name,status,arguments,after_hash,updated '
+                'FROM operations WHERE run_id=? ORDER BY updated LIMIT ?', (run_id, limit))]
+
+    def expire_unstarted(self, reason):
+        """Close approvals that were never started and whose host is gone.
+
+        ``awaiting_approval`` is written before the approval prompt and only
+        becomes ``executing`` after consent and the snapshot check, so a host
+        that died in that window proves the tool never ran. A *live* host may
+        still be waiting for the user: its rows must stay untouched. Rows with
+        no recorded host are kept as unknown to avoid closing a live approval.
+        """
+        if not reason.strip():
+            raise ValueError('An explicit expiry reason is required')
+        expired = []
+        with self.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            rows = db.execute("SELECT id,host_pid FROM operations WHERE status='awaiting_approval'").fetchall()
+            for row in rows:
+                if pid_alive(row['host_pid']) is not False:
+                    continue  # live owner or unknown: never expire
+                db.execute("UPDATE operations SET status='abandoned_no_replay',updated=? WHERE id=?",
+                           (time.time(), row['id']))
+                self.event(db, row['id'], 'stale_approval_no_replay',
+                           json.dumps({'reason': reason}))
+                expired.append(row['id'])
+        return expired
 
 
 def main(argv=None):

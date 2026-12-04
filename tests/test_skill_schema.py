@@ -1,7 +1,14 @@
 """The P2 skill record schema rejects executable escape hatches."""
+import sys
+from pathlib import Path
+
 import pytest
 
-from pico.skill_schema import validate_skill_body
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from pico.skill_schema import validate_skill_body  # noqa: E402
 
 
 def _body():
@@ -30,6 +37,14 @@ def test_valid_skill_body_is_canonical():
     assert result['steps'][0] == {'tool': 'read_file', 'args': {'path': 'demo.py'}}
     assert result['source_trace']['run_id'] == 'run_1'
     assert result['independent_test']['passed'] is True
+    assert 'prompt_hint' not in result
+
+
+def test_prompt_hint_is_optional_and_bounded():
+    body = {**_body(), 'prompt_hint': 'Keep the existing imports and signature.'}
+    assert validate_skill_body(body)['prompt_hint'] == 'Keep the existing imports and signature.'
+    with pytest.raises(ValueError, match='prompt_hint'):
+        validate_skill_body({**_body(), 'prompt_hint': 'x' * 401})
 
 
 def test_missing_or_unknown_fields_are_rejected():

@@ -30,6 +30,14 @@
   </aside>
   <main class="conversation-panel">
     <header class="conversation-header"><strong id="conversation-title">新对话</strong><div class="header-actions"><span id="session-badge"></span><button id="return-active" class="text-button hidden">返回当前对话</button><button id="cancel-task" class="text-button hidden">停止</button></div></header>
+    <section id="recovery" class="recovery hidden" aria-label="中断的任务" aria-live="polite">
+      <div class="recovery-head"><strong>有中断的任务可以继续</strong><small>服务重启后旧审批不会自动重放，写入类操作会重新确认。</small></div>
+      <div id="recovery-list" class="recovery-list"></div>
+    </section>
+    <section id="pending" class="recovery hidden" aria-label="待应用的新要求" aria-live="polite">
+      <div class="recovery-head"><strong>执行中提交的新要求已保留</strong><small>当前任务结束后可一步应用，不需要重新输入。</small></div>
+      <div id="pending-list" class="recovery-list"></div>
+    </section>
     <div id="conversation" class="conversation" aria-live="polite"><div id="welcome" class="welcome">有什么想一起完成的？</div></div>
     <div id="approval" class="approval hidden" aria-live="assertive"><strong>确认操作</strong><p id="approval-name"></p><div id="approval-summary" class="markdown-body"></div><details class="approval-raw"><summary>查看原始参数</summary><pre id="approval-args"></pre></details><div class="approval-actions"><button id="deny" class="secondary-button">拒绝</button><button id="approve" class="primary-button">允许执行</button></div></div>
     <div id="run-error" class="run-error hidden" role="alert"></div>

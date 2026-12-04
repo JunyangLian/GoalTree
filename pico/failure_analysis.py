@@ -25,6 +25,7 @@ STOP_REASON_CLASSES = {
     'privacy_denied': 'constraint_violation',
     'policy_changed': 'constraint_violation',
     'verification_incomplete': 'insufficient_reasoning',
+    'operation_blocked': 'constraint_violation',
     'response_contract_incomplete': 'output_format',
     'step_limit_reached': 'planning',
     'retry_limit_reached': 'output_format',

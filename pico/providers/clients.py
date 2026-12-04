@@ -52,7 +52,7 @@ class FakeModelClient:
 
 class OllamaModelClient:
     def __init__(self, model, host, temperature, top_p, timeout,
-                 repeat_penalty=1.1, repeat_last_n=64, num_ctx=None):
+                 repeat_penalty=1.1, repeat_last_n=64, num_ctx=None, json_mode=False):
         self.model = model
         self.host = host.rstrip("/")
         self.temperature = temperature
@@ -61,6 +61,7 @@ class OllamaModelClient:
         self.repeat_penalty = repeat_penalty
         self.repeat_last_n = repeat_last_n
         self.num_ctx = num_ctx
+        self.json_mode = bool(json_mode)
         self.supports_prompt_cache = False
         self.last_completion_metadata = {}
 
@@ -84,6 +85,9 @@ class OllamaModelClient:
                 **({"num_ctx": self.num_ctx} if self.num_ctx else {}),
             },
         }
+        if self.json_mode:
+            # Let Ollama constrain decoding to valid JSON (Teacher responses).
+            payload["format"] = "json"
         request = urllib.request.Request(
             self.host + "/api/generate",
             data=json.dumps(payload).encode("utf-8"),
@@ -120,6 +124,9 @@ def _normalize_versioned_base_url(base_url):
     base = str(base_url).rstrip("/")
     parsed = urlparse(base)
     if parsed.hostname == 'open.bigmodel.cn' and parsed.path in {'/api/paas/v4', '/api/coding/paas/v4'}:
+        return base
+    # Volcengine Ark already exposes the OpenAI-compatible root under /api/v3.
+    if parsed.hostname and parsed.hostname.endswith('.volces.com') and parsed.path.rstrip('/') in {'/api/v3'}:
         return base
     if not base.endswith("/v1"):
         base += "/v1"
@@ -265,7 +272,8 @@ def _extract_usage_cache_details(data):
 
 
 class OpenAICompatibleModelClient:
-    def __init__(self, model, base_url, api_key, temperature, timeout, api_format="responses"):
+    def __init__(self, model, base_url, api_key, temperature, timeout, api_format="responses",
+                 chat_options=None):
         if api_format not in {"responses", "chat_completions"}:
             raise ValueError("api_format must be responses or chat_completions")
         self.model = model
@@ -274,6 +282,9 @@ class OpenAICompatibleModelClient:
         self.api_key = api_key
         self.temperature = temperature
         self.timeout = timeout
+        # 额外 wire 选项只作用于 chat_completions 请求体，默认不带；
+        # 用于显式关闭某些后端的思考模式等供应商特有开关。
+        self.chat_options = dict(chat_options or {})
         # 当前只在明确支持 prompt cache 语义的后端上启用这条链路，
         # 避免对不支持的后端传一个“看起来统一、其实没意义”的伪参数。
         self.supports_prompt_cache = api_format == "responses" and any(
@@ -365,6 +376,7 @@ class OpenAICompatibleModelClient:
                 "max_tokens": max_new_tokens,
                 "stream": False,
             }
+            payload.update(self.chat_options)
         else:
             endpoint = "/responses"
             payload = {

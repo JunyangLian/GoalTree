@@ -132,6 +132,68 @@ function renderConnection() {
 }
 async function refreshSessions() { /* Goal conversations replace the old session list. */ }
 async function refreshTree() { state.tree=await api('/api/tree'); renderTree(); }
+async function renderPending() {
+  const panel=$('pending'), list=$('pending-list');
+  const items=(state.config?.pending_requirements||[]);
+  if(!items.length) { panel.classList.add('hidden'); list.replaceChildren(); return; }
+  list.replaceChildren(...items.map(item=>{
+    const row=node('div','recovery-item'), text=node('div','recovery-text');
+    text.append(node('strong','',item.prompt||'新要求'));
+    text.append(node('small','','执行中提交 · 已保留，应用后按新要求执行'));
+    const button=node('button','primary-button','应用新要求');
+    button.addEventListener('click',async()=>{
+      button.disabled=true;
+      try {
+        const job=await api('/api/tasks',{pending_id:item.id});
+        state.taskId=job.id; state.latestJob=job;
+        if(isViewedJob(job)) { state.base=[{role:'user',content:job.prompt}]; renderJob(job); }
+        setBusy(true); poll(job.id);
+        state.config=await api('/api/config'); await renderPending();
+        toast('已应用新要求。');
+      } catch(error) { button.disabled=false; toast(error.message); }
+    });
+    row.append(text,button); return row;
+  }));
+  panel.classList.remove('hidden');
+}
+async function renderRecovery() {
+  const panel=$('recovery'), list=$('recovery-list');
+  const ids=(state.config?.recoverable_tasks||[]).slice(0,10);
+  if(!ids.length) { panel.classList.add('hidden'); list.replaceChildren(); return; }
+  const details=(await Promise.all(ids.map(id=>api(`/api/tasks/${id}`).catch(()=>null)))).filter(job=>job&&!job.resumed_by);
+  if(!details.length) { panel.classList.add('hidden'); list.replaceChildren(); return; }
+  const rows=details.map(job=>{
+    const row=node('div','recovery-item'), text=node('div','recovery-text');
+    text.append(node('strong','',job.prompt||'中断的任务'));
+    const expired=job.expired_approval, recovery=job.recovery;
+    const label=op=>`${op.name||'操作'} ${op.path||''}`.trim();
+    let stateText=(job.status==='stopped'?'已中断':'未完成');
+    if(expired) stateText+=` · 原审批已失效：${expired.name||'操作'}`;
+    if(recovery?.status==='effect_confirmed') {
+      const done=(recovery.operations||[]).filter(op=>op.status==='completed').map(label).join('、');
+      stateText+=` · 已记录完成：${done||'写入'}（继续时不会重复执行）`;
+    } else if(recovery?.status==='needs_review') {
+      const pending=(recovery.operations||[]).filter(op=>op.status!=='completed').map(label).join('、');
+      stateText+=` · 待核对：${pending||'未决操作'}`;
+    }
+    text.append(node('small','',stateText));
+    if(recovery?.next_step) text.append(node('small','',recovery.next_step));
+    const button=node('button','secondary-button','继续任务');
+    button.addEventListener('click',async()=>{
+      button.disabled=true;
+      try {
+        const resumed=await api(`/api/tasks/${job.id}/resume`,{});
+        state.taskId=resumed.id; state.latestJob=resumed;
+        if(isViewedJob(resumed)) { state.base=[{role:'user',content:resumed.prompt}]; renderJob(resumed); }
+        setBusy(true); poll(resumed.id);
+        state.config=await api('/api/config'); await renderRecovery();
+        toast('已继续任务；写入类操作会重新审批。');
+      } catch(error) { button.disabled=false; toast(error.message); }
+    });
+    row.append(text,button); return row;
+  });
+  list.replaceChildren(...rows); panel.classList.remove('hidden');
+}
 function isViewedJob(job) { const b=job.binding; return b?b.goal_id===state.goalId&&b.task_id===state.nodeId&&b.mode===state.mode:!state.goalId; }
 function baseForRun(messages,prompt) {
   for(let i=messages.length-1;i>=0;i--)if(messages[i].role==='user'&&messages[i].content===prompt)return messages.slice(0,i+1);
@@ -161,7 +223,11 @@ async function poll(id,failures=0) {
     const job=await api(`/api/tasks/${id}`); if(state.taskId!==id)return;
     renderConnection(); state.latestJob=job; adoptGoal(job); if(isViewedJob(job))renderJob(job);
     if(state.tree)await refreshTree().catch(error=>toast(error.message));
-    if(['completed','failed','stopped'].includes(job.status)) { setBusy(false); await refreshSessions().catch(error=>toast(error.message)); }
+    if(['completed','failed','stopped'].includes(job.status)) {
+      const wasBusy=state.busy;
+      setBusy(false); await refreshSessions().catch(error=>toast(error.message));
+      if(wasBusy) { state.config=await api('/api/config').catch(()=>state.config); await renderPending(); await renderRecovery(); }
+    }
     else setTimeout(()=>poll(id),1000);
   } catch(error) {
     if(state.taskId!==id)return; const attempts=failures+1;
@@ -452,7 +518,7 @@ async function switchWorkspace(id) {
     state.workspaceId=config.workspace_id||'';state.config=config;
     Object.assign(state,{tree:null,goalId:'',nodeId:'',focusId:'',sessionId:'',messages:[],base:[],latestJob:null,job:null,taskId:''});
     renderWorkspaces();renderConnection();showMessages([]);
-    await refreshTree();await selectNode(state.tree.selection.goal_id||'');
+    await refreshTree();await selectNode(state.tree.selection.goal_id||'');await renderRecovery();await renderPending();
     if(config.active_id){const job=await api(`/api/tasks/${config.active_id}`);state.taskId=job.id;state.latestJob=job;setBusy(true);if(isViewedJob(job)){state.base=baseForRun(state.messages,job.prompt);renderJob(job);}poll(job.id);}
     const url=new URL(location.href);url.searchParams.set('workspace',state.workspaceId);history.replaceState(null,'',url);
   } catch(error){Object.assign(state,old);renderWorkspaces();renderConnection();showMessages(state.messages);renderTree();toast(error.message);}
@@ -499,7 +565,7 @@ async function init() {
     try {state.config=await api('/api/config');}
     catch(error){if(!state.workspaceId)throw error;state.workspaceId='';state.config=await api('/api/config');toast('原工作区不可访问，已恢复初始工作区。');}
     state.workspaceId=state.config.workspace_id||'';installControls(); renderConnection();renderWorkspaces();
-    await refreshTree(); await selectNode(state.tree.selection.goal_id||'');
+    await refreshTree(); await selectNode(state.tree.selection.goal_id||''); await renderRecovery(); await renderPending();
     if(state.config.active_id) { const job=await api(`/api/tasks/${state.config.active_id}`);state.taskId=job.id;state.latestJob=job;setBusy(true);if(isViewedJob(job)){state.base=[{role:'user',content:job.prompt}];renderJob(job);}poll(job.id); }
     state.initializing=false; $('prompt').disabled=state.switching; setBusy(state.busy);
   } catch(e) {$('connection').textContent='无法连接本地服务';$('send').disabled=true;toast(e.message);}

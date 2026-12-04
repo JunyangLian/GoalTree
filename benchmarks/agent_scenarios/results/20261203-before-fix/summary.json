@@ -1,0 +1,38 @@
+{
+  "batch": "20261203-161359",
+  "goal_tree_version": "54fb617",
+  "model": "scripted-fixture (offline replay)",
+  "scenarios": 4,
+  "passed": 3,
+  "failed": 1,
+  "results": [
+    {
+      "scenario": "approval_reconnect_approve",
+      "fault": "client_reconnect",
+      "passed": true,
+      "duration_ms": 3265,
+      "error": ""
+    },
+    {
+      "scenario": "approval_reconnect_reject",
+      "fault": "client_reconnect",
+      "passed": true,
+      "duration_ms": 3125,
+      "error": ""
+    },
+    {
+      "scenario": "crash_after_write_before_result",
+      "fault": "host_process_kill",
+      "passed": true,
+      "duration_ms": 8000,
+      "error": ""
+    },
+    {
+      "scenario": "approval_wait_expired",
+      "fault": "approval_wait_expired",
+      "passed": false,
+      "duration_ms": 3703,
+      "error": ""
+    }
+  ]
+}
