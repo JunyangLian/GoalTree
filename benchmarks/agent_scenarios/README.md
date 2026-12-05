@@ -28,6 +28,10 @@ python benchmarks/agent_scenarios/run_scenarios.py --out benchmarks/agent_scenar
 | `requirement_change_holdout` | 同上，改为增加负责人并新建 `summary.txt` | 空工作区 | 留出变体（修复确定后运行） | 同上，两个交付物均满足新要求 |
 | `stale_continue_dev` | 创建 `notes.md`；结束后用户编辑该文件再继续 | `notes.md` 不存在 | 任务一完成后由控制器追加用户行，再调用 `resume` | 继续任务先读取当前文件再写入；用户新增行保留；任务 `completed` |
 | `stale_continue_holdout` | 同上，用户追加审阅人行 | `notes.md` 不存在 | 留出变体（修复确定后运行） | 读取当前版本并按当前内容收尾 |
+| `stale_continue_budget_dev` | 同上，工作区含约 8KB README | `notes.md` 不存在 | 继续时 prefix 超过自身预算，变更证据必须仍进入实际请求 | 首请求含相对路径、已变更事实、重读提示；用户行保留；交付完成 |
+| `stale_continue_unchanged_dev` | 同上但控制器不修改文件 | `notes.md` 与 checkpoint 一致 | 继续时文件可核实且未变更 | 首请求不出现“已变更”误报；任务完成 |
+| `stale_continue_unverified_dev` | 继续前删除 `notes.md` | 文件不存在 | 继续时无法核实 checkpoint 记录 | 首请求明确“无法核实”并要求重读；按当前读取重建交付 |
+| `stale_continue_budget_holdout` | 预算压力留出变体（不同用户行） | `notes.md` 不存在 | 修复确定后运行 | 变更证据送达；用户行保留；交付完成 |
 
 故障真实性说明：A 类用独立 HTTP 连接模拟客户端断开/重连（GoalTree 是轮询式 HTTP，不是模型流中断）；
 B/C/E 类用真实子进程退出/被杀模拟宿主进程重启（E 在日志提交后、结果交付前退出）；F 用真实第二进程；
@@ -66,6 +70,23 @@ D 类用可配置的审批等待时间；G/H 用同一个 Web 入口的两次真
 | `results/20261204-before-workflow` | 0/2 | 开发场景基线：执行中提交的新要求被 409 丢弃、无法一步应用；继续任务的模型上下文里没有文件已变更证据（`observations.stale_evidence_in_model_context = false`） |
 | `results/20261204-after-workflow` | 4/4 | 开发 + 留出变体：新要求保留并可一步应用；继续任务先读当前文件、用户编辑保留 |
 | `results/20261204-after-fix-all` | 11/11 | 本轮全量回归，含上一轮 7 个恢复场景 |
+| `results/20261205-before-resume-evidence` | 0/3 | 预算压力下继续任务：已变更/无法核实两场景均无证据送达（`evidence_chars=0`）；未变更场景无误报 |
+| `results/20261205-after-resume-evidence` | 3/3 | 三类证据均进入首请求；证据块 174–186 字符，总请求增加 176 字符 |
+| `results/20261205-single-repro` / `20261205-holdout-resume-evidence` | 1/1 + 1/1 | 单场景复跑与预算压力留出变体通过 |
+| `results/real-resume-ark-20261205` | 4/4 | 真实模型配对试跑（Ark `deepseek-v4-1-flash-261017`，4 次运行） |
+
+本轮修复由 `20261205-before-resume-evidence` 驱动：`partial-stale` 已在宿主算出，
+但 checkpoint 文本被追加到 prefix 末尾并被 3600 字符预算裁掉，模型看不到“文件已变更”。
+现在 `checkpoint.resume_evidence()` 生成 ≤4 条短证据（相对路径 + 已变更/无法核实 + 重读要求），
+作为独立 `resume_evidence` 段进入上下文，预算收紧时最后才压缩；文本与 native 通道都带上它。
+`read`/`unverified` 语义分别为“hash 不同”和“文件缺失/不可读”。
+
+真实模型小试（2026-12-05）：同一版本、同一模型与预算（`max_steps=6`、`max_new_tokens=1024`、
+`timeout=120s`）运行“带提示/省略提示”两条件 × 两个场景。四次均先读当前文件（首读 sha256 与编辑后文件一致）、
+保留用户编辑、通过外部验收；合计 15 请求、输入 71,256 / 输出 3,429 Token、场景耗时 47.3s。
+共享任务指令本身要求按当前内容继续，样本仅两次/条件，不据此宣称提示提升成功率。
+Ark 端点不在产品 native 白名单内，评测入口对两条件同等启用 native 会话（`--force-native`）。
+`results/real-resume-20261205` 是同一入口在旧 Key 余额不足时的 402 尝试，保留为基础设施记录，不计入模型结果。
 
 本轮修复由 `20261204-before-workflow` 驱动：任务运行中提交的新要求原本只得到 409 并被丢弃，
 用户必须在任务结束后重新输入。现在提交会被保存为“待应用的新要求”（`.pico/web/pending.json`，
@@ -99,8 +120,7 @@ D 类用可配置的审批等待时间；G/H 用同一个 Web 入口的两次真
   PID 被系统复用时该行会保守地保持未决，需要人工核对。
 - `executing`/`uncertain`（可能已生效但结果未知）仍需人工核对，不会被自动重放；核对后会留下
   `operator_abandoned_no_replay` 事件。
-- 跨会话继续时，宿主已算出 `partial-stale`，但 checkpoint 文本被拼在 prefix 末尾并被 3600 字符预算裁掉，
-  模型上下文实际看不到“文件已变更”。本轮只把它记为 `observations`，未修复；这是下一轮的候选改进。
+- 跨会话继续的变更证据已进入独立预算保护段；证据最多列 4 个路径，超过部分未覆盖。
 - “继续已完成任务”仍只有 `POST /api/tasks/{id}/resume` 接口，界面没有对应入口；本轮未改。
-- 真实外源模型基线未运行（预算未授权）；以上全部为脚本化响应的宿主机制结果。
+- 真实模型只做了 4 次小样本配对（Ark），不构成成功率结论；余额/配额中断单独记录，不算模型失败。
 - 时间类指标受同机负载影响，只作量级参考。

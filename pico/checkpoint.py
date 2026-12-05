@@ -70,6 +70,7 @@ def evaluate_resume_state(agent):
     checkpoint = current_checkpoint(agent)
     status = CHECKPOINT_NONE_STATUS
     stale_paths = list(invalidated)
+    unverified_paths = []
     mismatch_fields = []
     if checkpoint:
         if checkpoint.get("schema_version") != CHECKPOINT_SCHEMA_VERSION:
@@ -81,6 +82,12 @@ def evaluate_resume_state(agent):
                     continue
                 expected = item.get("freshness")
                 current = memorylib.file_freshness(path, agent.root)
+                if expected is None or current is None:
+                    # The recorded state cannot be compared (missing or
+                    # unreadable now). Say so instead of claiming validity.
+                    if path not in unverified_paths:
+                        unverified_paths.append(path)
+                    continue
                 if expected != current and path not in stale_paths:
                     stale_paths.append(path)
             saved_identity = dict(checkpoint.get("runtime_identity", {}) or agent.session.get("runtime_identity", {}) or {})
@@ -101,6 +108,7 @@ def evaluate_resume_state(agent):
     resume_state = {
         "status": status,
         "stale_paths": stale_paths,
+        "unverified_paths": unverified_paths,
         "runtime_identity_mismatch_fields": mismatch_fields,
         "stale_summary_invalidations": max(
             len(invalidated),
@@ -112,6 +120,29 @@ def evaluate_resume_state(agent):
     agent.session["resume_state"] = resume_state
     agent.session["runtime_identity"] = current_runtime_identity(agent)
     return resume_state
+
+
+def resume_evidence(agent):
+    """Compact, budget-protected facts about key files that the caller must see.
+
+    The full checkpoint text is appended to the stable prefix and can be cut by
+    the prefix budget. This block is short so context assembly can keep it even
+    when the prefix is over budget.
+    """
+    state = agent.session.get("resume_state", {}) or getattr(agent, "resume_state", {}) or {}
+    stale = [str(path) for path in state.get("stale_paths", []) if str(path).strip()][:4]
+    unverified = [str(path) for path in state.get("unverified_paths", []) if str(path).strip()][:4]
+    if not stale and not unverified:
+        return ""
+    lines = ["Resume file evidence (host check):"]
+    for path in stale:
+        lines.append(f"- {path}: changed since the last checkpoint; "
+                     "re-read the current file before deciding.")
+    for path in unverified:
+        lines.append(f"- {path}: current state could not be verified; "
+                     "re-read the current file before relying on history.")
+    lines.append("Do not reuse earlier file content for these paths.")
+    return "\n".join(lines)
 
 
 def render_checkpoint_text(agent):

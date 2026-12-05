@@ -36,6 +36,37 @@ def test_current_runtime_identity_captures_execution_contract(tmp_path):
     assert identity["tool_signature"] == agent.tool_signature()
 
 
+def test_evaluate_resume_state_reports_changed_and_unverifiable_files(tmp_path):
+    import hashlib
+    agent = build_agent(tmp_path)
+    path = tmp_path / "notes.md"
+    path.write_text("v1\n", encoding="utf-8")
+    identity = current_runtime_identity(agent)
+    agent.session["checkpoints"] = {
+        "current_id": "ckpt_files",
+        "items": {"ckpt_files": {
+            "checkpoint_id": "ckpt_files",
+            "schema_version": CHECKPOINT_SCHEMA_VERSION,
+            "key_files": [{"path": "notes.md",
+                           "freshness": hashlib.sha256(b"v1\n").hexdigest()}],
+            "runtime_identity": identity,
+        }},
+    }
+    path.write_text("v2\n", encoding="utf-8")
+    state = evaluate_resume_state(agent)
+    assert state["stale_paths"] == ["notes.md"]
+    assert state["unverified_paths"] == []
+    evidence = agent.render_resume_evidence()
+    assert 'notes.md: changed since the last checkpoint' in evidence
+    assert 're-read the current file' in evidence
+
+    path.unlink()
+    state = evaluate_resume_state(agent)
+    assert state["stale_paths"] == []
+    assert state["unverified_paths"] == ["notes.md"]
+    assert 'notes.md: current state could not be verified' in agent.render_resume_evidence()
+
+
 def test_evaluate_resume_state_distinguishes_no_checkpoint_full_valid_and_schema_mismatch(tmp_path):
     agent = build_agent(tmp_path)
 

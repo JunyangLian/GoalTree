@@ -1,0 +1,36 @@
+{
+  "batch": "20261205-144111",
+  "suite_version": "2026-12-05.1",
+  "goal_tree_version": "2b7b53f",
+  "worktree": {
+    "dirty": true,
+    "changed_files": 4
+  },
+  "model": "scripted-fixture (offline replay)",
+  "scenarios": 3,
+  "passed": 1,
+  "failed": 2,
+  "results": [
+    {
+      "scenario": "stale_continue_budget_dev",
+      "fault": "external_edit_before_resume_under_budget",
+      "passed": false,
+      "duration_ms": 32656,
+      "error": ""
+    },
+    {
+      "scenario": "stale_continue_unchanged_dev",
+      "fault": "resume_without_change",
+      "passed": true,
+      "duration_ms": 13485,
+      "error": ""
+    },
+    {
+      "scenario": "stale_continue_unverified_dev",
+      "fault": "resume_with_unverifiable_file",
+      "passed": false,
+      "duration_ms": 12235,
+      "error": ""
+    }
+  ]
+}

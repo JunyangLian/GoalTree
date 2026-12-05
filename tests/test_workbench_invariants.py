@@ -218,6 +218,67 @@ def test_submit_during_active_task_keeps_the_requirement(tmp_path):
     assert restored.config()['pending_requirements']==[]
 
 
+def test_native_resume_request_carries_change_evidence_under_prefix_pressure(tmp_path):
+    (tmp_path / 'README.md').write_text('# Large\n\n' + ('背景说明。' * 1200) + '\n',
+                                        encoding='utf-8')
+    for index in range(12):
+        (tmp_path / ('doc_%02d.md' % index)).write_text('参考文档 %d\n' % index,
+                                                        encoding='utf-8')
+    notes = tmp_path / 'notes.md'
+    notes.write_text('# 笔记\n\n状态：草稿\n', encoding='utf-8')
+    freshness = hashlib.sha256(notes.read_bytes()).hexdigest()
+    store = SessionStore(tmp_path / '.pico/sessions')
+    workspace = WorkspaceContext.build(tmp_path, repo_root_override=tmp_path)
+    agent = Pico(FakeModelClient([]), workspace, store, harness_profile='workbench',
+                 approval_policy='auto', max_depth=0)
+    agent.session['checkpoints'] = {
+        'current_id': 'ckpt_native',
+        'items': {'ckpt_native': {
+            'checkpoint_id': 'ckpt_native',
+            'schema_version': 'phase1-v1',
+            'key_files': [{'path': 'notes.md', 'freshness': freshness}],
+        }},
+    }
+    store.save(agent.session)
+    notes.write_text('# 笔记\n\n状态：草稿\n\n负责人：用户A（请保留）\n', encoding='utf-8')
+
+    class NativeFixture:
+        supports_native_tools = True
+        last_completion_metadata = {}
+        model = 'native-fixture'
+
+        def begin_native_run(self, tools, context, request, verification_command):
+            self.tools = tools
+            self.context = context
+            self.native_conversation = NativeToolConversation(
+                tools, context, request, verification_command, require_reasoning=False)
+
+        def complete(self, *args, **kwargs):
+            self.payload = self.native_conversation.payload()
+            return self.native_conversation.accept(
+                {'choices': [{'message': {'content': 'done'}}]}, {})
+
+    client = NativeFixture()
+    resumed = Pico.from_session(model_client=client, workspace=workspace,
+                                session_store=store, session_id=agent.session['id'],
+                                approval_policy='auto', harness_profile='workbench',
+                                max_depth=0)
+    assert resumed.ask('继续之前的任务：创建 notes.md') == 'done'
+
+    payload = client.payload
+    request_text = '\n'.join(str(message.get('content') or '')
+                             for message in payload['messages'])
+    assert 'notes.md' in request_text
+    assert 'changed since the last checkpoint' in request_text
+    assert 're-read the current file' in request_text
+    # The native tool protocol is still the wire format: schemas + tool_choice,
+    # and no text-protocol markers in the request messages.
+    assert payload['tools'] and all('function' in tool for tool in payload['tools'])
+    assert payload['tool_choice'] == 'auto'
+    assert not any('<tool' in str(message.get('content') or '')
+                   for message in payload['messages'])
+
+
 def test_read_only_paths_are_readable_but_not_editable(tmp_path):
     (tmp_path/'test_contract.py').write_text('protected acceptance')
     a=make(tmp_path)

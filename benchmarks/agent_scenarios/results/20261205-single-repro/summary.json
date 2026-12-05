@@ -1,0 +1,22 @@
+{
+  "batch": "20261205-144553",
+  "suite_version": "2026-12-05.1",
+  "goal_tree_version": "2b7b53f",
+  "worktree": {
+    "dirty": true,
+    "changed_files": 11
+  },
+  "model": "scripted-fixture (offline replay)",
+  "scenarios": 1,
+  "passed": 1,
+  "failed": 0,
+  "results": [
+    {
+      "scenario": "stale_continue_budget_dev",
+      "fault": "external_edit_before_resume_under_budget",
+      "passed": true,
+      "duration_ms": 6516,
+      "error": ""
+    }
+  ]
+}

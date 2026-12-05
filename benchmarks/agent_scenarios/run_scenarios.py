@@ -41,10 +41,12 @@ G. ``requirement_change_*``: a two-file task pauses on the second write; the
    artifacts and status match the latest requirement.
 
 H. ``stale_continue_*``: a completed task is resumed after the controller
-   edits its file. Acceptance: the resume prompt asks to check current files,
-   the resumed run reads before writing, and the user's edit survives. Whether
-   the host's stale-path evidence reaches the model is recorded as an
-   observation (the prompt-budget gap this round exposed).
+   edits its file. Acceptance: the first request the model client receives
+   carries the relative path, the detected-change fact and a re-read instruction
+   even when the prefix is over budget; unchanged files produce no false claim;
+   unverifiable files are reported as uncertain. The resumed run must read
+   before writing and keep the user's edit. The ``*_budget_*`` variants run
+   against an ~8KB workspace README to force prefix pressure.
 
 Faults are real: A uses separate HTTP connections against the live server; B/C/E
 kill real child server processes (B with ``os._exit`` inside the write window,
@@ -75,7 +77,7 @@ from pico.web import Workbench, make_server  # noqa: E402
 from pico.workspace import WorkspaceContext  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
-SUITE_VERSION = '2026-12-04.1'
+SUITE_VERSION = '2026-12-05.1'
 TOOL_WRITE = '<tool>{"name":"write_file","args":{"path":"app.py","content":"v2"}}</tool>'
 FINAL = '<final>done</final>'
 
@@ -128,6 +130,65 @@ STALE_HOLDOUT = {
                      new_text='审阅人：用户B（保留此行）\n\n## 结论\n\n已按当前内容收尾。'),
                 FINAL],
     'required': ['审阅人：用户B（保留此行）', '## 结论', '已按当前内容收尾'],
+}
+
+STALE_BUDGET_DEV = {
+    'mode': 'changed',
+    'large_readme': True,
+    'prompt': '创建 notes.md，写入标题和“状态：草稿”，完成后结束。',
+    'script1': [tool('write_file', path='notes.md', content='# 笔记\n\n状态：草稿\n'), FINAL],
+    'user_edit': '\n负责人：用户A（请保留）\n',
+    'script2': [tool('read_file', path='notes.md'),
+                tool('patch_file', path='notes.md', old_text='负责人：用户A（请保留）',
+                     new_text='负责人：用户A（请保留）\n\n## 摘要\n\n基于当前文件内容补充。'),
+                FINAL],
+    'required': ['负责人：用户A（请保留）', '## 摘要', '基于当前文件内容补充'],
+}
+
+STALE_BUDGET_HOLDOUT = {
+    'mode': 'changed',
+    'large_readme': True,
+    'prompt': '创建 notes.md，写入“状态：草稿”，完成后结束。',
+    'script1': [tool('write_file', path='notes.md', content='# 交付笔记\n\n状态：草稿\n'), FINAL],
+    'user_edit': '\n审批人：用户C（必须保留）\n',
+    'script2': [tool('read_file', path='notes.md'),
+                tool('patch_file', path='notes.md', old_text='审批人：用户C（必须保留）',
+                     new_text='审批人：用户C（必须保留）\n\n## 结论\n\n已核对当前版本。'),
+                FINAL],
+    'required': ['审批人：用户C（必须保留）', '## 结论', '已核对当前版本'],
+}
+
+STALE_UNCHANGED_DEV = {
+    'mode': 'unchanged',
+    'large_readme': True,
+    'prompt': '创建 notes.md，写入“状态：草稿”，完成后结束。',
+    'script1': [tool('write_file', path='notes.md', content='# 笔记\n\n状态：草稿\n'), FINAL],
+    'script2': [tool('read_file', path='notes.md'),
+                tool('patch_file', path='notes.md', old_text='状态：草稿',
+                     new_text='状态：草稿\n\n## 摘要\n\n文件未变化，按当前内容补充。'),
+                FINAL],
+    'required': ['状态：草稿', '## 摘要', '文件未变化'],
+}
+
+STALE_UNVERIFIED_DEV = {
+    'mode': 'unverified',
+    'large_readme': True,
+    'prompt': '创建 notes.md，写入“状态：草稿”，完成后结束。',
+    'script1': [tool('write_file', path='notes.md', content='# 笔记\n\n状态：草稿\n'), FINAL],
+    'script2': [tool('read_file', path='notes.md'),
+                tool('write_file', path='notes.md',
+                     content='# 笔记\n\n状态：重建\n\n## 摘要\n\n按当前读取结果重建。'),
+                FINAL],
+    'required': ['## 摘要', '按当前读取结果重建'],
+}
+
+STALE_VARIANTS = {
+    'stale_continue_dev': STALE_DEV,
+    'stale_continue_holdout': STALE_HOLDOUT,
+    'stale_continue_budget_dev': STALE_BUDGET_DEV,
+    'stale_continue_budget_holdout': STALE_BUDGET_HOLDOUT,
+    'stale_continue_unchanged_dev': STALE_UNCHANGED_DEV,
+    'stale_continue_unverified_dev': STALE_UNVERIFIED_DEV,
 }
 
 
@@ -227,6 +288,38 @@ SCENARIOS = {
         "fault_point": "任务一 completed 后追加不同的用户行（留出变体，修复确定后运行）",
         "accept": ["继续任务读取当前版本并按当前内容收尾",
                    "审阅人行保留，交付包含新的结论段落"],
+    },
+    "stale_continue_budget_dev": {
+        "fault": "external_edit_before_resume_under_budget",
+        "input": "长 README 的工作区中创建 notes.md；结束后编辑该文件再继续",
+        "initial": "notes.md 不存在；README.md 约 8KB",
+        "fault_point": "任务一完成后追加用户行，再由 resume 触发 prefix 预算裁切",
+        "accept": ["首次模型请求包含 notes.md 的相对路径、变更事实和重读提示",
+                   "继续任务先读取当前文件；用户行保留；最终交付完成"],
+    },
+    "stale_continue_unchanged_dev": {
+        "fault": "resume_without_change",
+        "input": "长 README 的工作区中创建 notes.md；不做外部修改直接继续",
+        "initial": "notes.md 存在且与 checkpoint 一致",
+        "fault_point": "resume 时文件可核实且未变更",
+        "accept": ["首次模型请求不含“文件已变更”提示（无误报）",
+                   "继续任务完成且文件保持当前内容"],
+    },
+    "stale_continue_unverified_dev": {
+        "fault": "resume_with_unverifiable_file",
+        "input": "长 README 的工作区中创建 notes.md；随后删除该文件再继续",
+        "initial": "notes.md 已删除",
+        "fault_point": "resume 时无法核实 checkpoint 记录的路径",
+        "accept": ["首次模型请求明确表达“无法核实”并提示重读",
+                   "继续任务依据当前读取结果重建交付，任务 completed"],
+    },
+    "stale_continue_budget_holdout": {
+        "fault": "external_edit_before_resume_under_budget",
+        "input": "长 README 工作区中创建 notes.md；用户追加审批人行后继续",
+        "initial": "notes.md 不存在；README.md 约 8KB",
+        "fault_point": "修复确定后运行的预算压力留出变体",
+        "accept": ["变更证据送达首次模型请求",
+                   "审批人行保留，结论段落写入，任务 completed"],
     },
 }
 
@@ -1049,7 +1142,15 @@ def run_stale_continue_case(root, variant):
     workbench = None
     server = None
     thread = None
+    observations = {}
+    mode = variant.get('mode', 'changed')
     try:
+        if variant.get('large_readme'):
+            (root / 'README.md').write_text(
+                '# Large workspace context\n\n' + ('背景说明。' * 1200) + '\n', encoding='utf-8')
+            for index in range(12):
+                (root / ('doc_%02d.md' % index)).write_text('参考文档 %d\n' % index,
+                                                            encoding='utf-8')
         workbench = make_scripted_workbench(
             root, scripts=[variant['script1'], variant['script2']],
             counters=counters, clients=clients)
@@ -1067,8 +1168,10 @@ def run_stale_continue_case(root, variant):
         original = (root / 'notes.md').read_text(encoding='utf-8')
         checks.append(_check('first_task_deliverable', True, '状态：草稿' in original))
 
-        # The controller edits the file after the session ended.
-        (root / 'notes.md').write_text(original + variant['user_edit'], encoding='utf-8')
+        if mode == 'changed':
+            (root / 'notes.md').write_text(original + variant['user_edit'], encoding='utf-8')
+        elif mode == 'unverified':
+            (root / 'notes.md').unlink()
 
         resumed = http_ok(*client.request('POST', '/api/tasks/%s/resume' % task_id, {},
                                           token), what='resume')
@@ -1078,11 +1181,37 @@ def run_stale_continue_case(root, variant):
         second_final = _drive_task(client, token, resumed['id'])
         events_tail = _task_event_names(second_final)[-10:]
 
-        resumed_client_prompts = clients[-1].prompts if clients else []
-        stale_evidence = any(
-            ('Stale paths' in prompt and 'notes.md' in prompt) or 'partial-stale' in prompt
-            for prompt in resumed_client_prompts)
-        observation = {'stale_evidence_in_model_context': stale_evidence}
+        first_prompt = clients[-1].prompts[0] if clients and clients[-1].prompts else ''
+        marker = 'Resume file evidence (host check):'
+        if marker in first_prompt:
+            tail = first_prompt[first_prompt.find(marker):]
+            end = tail.find('\n\n')
+            evidence_block = tail[:end] if end != -1 else tail
+        else:
+            evidence_block = ''
+        observations = {'context_chars': len(first_prompt),
+                        'evidence_chars': len(evidence_block)}
+        if mode == 'changed':
+            checks.append(_check('evidence_has_relative_path', True,
+                                 'notes.md' in evidence_block))
+            checks.append(_check('evidence_reports_change', True,
+                                 'changed since the last checkpoint' in evidence_block))
+            checks.append(_check('evidence_asks_to_reread', True,
+                                 're-read the current file' in evidence_block))
+        elif mode == 'unchanged':
+            checks.append(_check('no_false_change_claim', True,
+                                 marker not in first_prompt
+                                 and 'changed since the last checkpoint' not in first_prompt))
+        elif mode == 'unverified':
+            checks.append(_check('evidence_reports_uncertainty', True,
+                                 'could not be verified' in evidence_block))
+            checks.append(_check('evidence_has_relative_path', True,
+                                 'notes.md' in evidence_block))
+            checks.append(_check('evidence_asks_to_reread', True,
+                                 're-read the current file' in evidence_block))
+            checks.append(_check('no_false_change_claim', True,
+                                 'changed since the last checkpoint' not in evidence_block))
+
         order = _tool_order(second_final)
         read_index = next((i for i, (name, _) in enumerate(order) if name == 'read_file'), None)
         write_index = next((i for i, (name, _) in enumerate(order)
@@ -1091,8 +1220,9 @@ def run_stale_continue_case(root, variant):
                              read_index is not None and write_index is not None
                              and read_index < write_index))
         final_text = (root / 'notes.md').read_text(encoding='utf-8')
-        user_line = variant['user_edit'].strip()
-        checks.append(_check('user_edit_preserved', 1, final_text.count(user_line)))
+        if mode == 'changed':
+            checks.append(_check('user_edit_preserved', 1,
+                                 final_text.count(variant['user_edit'].strip())))
         checks.append(_check('deliverable_uses_current_content', True,
                              all(fragment in final_text for fragment in variant['required'])))
         checks.append(_check('second_task_status', 'completed', second_final.get('status')))
@@ -1116,7 +1246,7 @@ def run_stale_continue_case(root, variant):
         'events_tail': events_tail, 'error': error,
         'duration_ms': round((time.monotonic() - started) * 1000),
         'write_attempts': counters.get('write_attempts', 0),
-        'observations': observation,
+        'observations': observations,
         'passed': not error and bool(checks) and all(item['passed'] for item in checks),
     }
 
@@ -1221,8 +1351,7 @@ def main(argv=None):
             result = run_requirement_case(
                 workspace, REQUIREMENT_DEV if name.endswith('_dev') else REQUIREMENT_HOLDOUT)
         elif name.startswith('stale_continue_'):
-            result = run_stale_continue_case(
-                workspace, STALE_DEV if name.endswith('_dev') else STALE_HOLDOUT)
+            result = run_stale_continue_case(workspace, STALE_VARIANTS[name])
         else:
             result = run_approval_case(workspace, name.endswith('_approve'))
         record = {'scenario': name, 'fault': SCENARIOS[name]['fault'], **result}

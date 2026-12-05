@@ -20,6 +20,42 @@ def build_agent(tmp_path, outputs, **kwargs):
     )
 
 
+def test_resume_evidence_survives_a_clipped_prefix(tmp_path):
+    agent = build_agent(tmp_path, [])
+    agent.prefix = "RULES " + ("A" * 6000)
+    agent.render_resume_evidence = lambda: (
+        "Resume file evidence (host check):\n"
+        "- notes.md: changed since the last checkpoint; re-read the current file before deciding.")
+    prompt, metadata = ContextManager(agent).build("continue the task")
+    assert "notes.md" in prompt
+    assert "changed since the last checkpoint" in prompt
+    assert "re-read the current file" in prompt
+    assert metadata["sections"]["resume_evidence"]["rendered_chars"] > 0
+
+
+def test_resume_evidence_absent_without_changes(tmp_path):
+    agent = build_agent(tmp_path, [])
+    prompt, metadata = ContextManager(agent).build("continue the task")
+    assert "Resume file evidence" not in prompt
+    assert metadata["sections"]["resume_evidence"]["raw_chars"] == 0
+
+
+def test_resume_evidence_survives_total_budget_pressure(tmp_path):
+    agent = build_agent(tmp_path, [])
+    agent.prefix = "RULES " + ("A" * 3000)
+    agent.memory.render_memory_text = lambda: "MEMORY " + ("B" * 1200)
+    agent.render_resume_evidence = lambda: (
+        "Resume file evidence (host check):\n"
+        "- notes.md: changed since the last checkpoint; re-read the current file before deciding.")
+    manager = ContextManager(
+        agent, total_budget=1500,
+        section_budgets={"prefix": 900, "memory": 500, "relevant_memory": 200,
+                         "history": 300, "resume_evidence": 600})
+    prompt, metadata = manager.build("continue the task")
+    assert "notes.md" in prompt and "re-read the current file" in prompt
+    assert metadata["budget_reductions"]
+
+
 def test_context_manager_assembles_sections_in_expected_order(tmp_path):
     agent = build_agent(tmp_path, [])
     agent.memory.append_note("deploy key is red", tags=("deploy",), created_at="2026-04-07T10:00:00+00:00")
@@ -33,7 +69,7 @@ def test_context_manager_assembles_sections_in_expected_order(tmp_path):
     assert prompt.index("Relevant memory:") < prompt.index("Transcript:")
     assert prompt.index("Transcript:") < prompt.index("Current user request:")
     assert prompt.rstrip().endswith("Current user request:\nWhere is the deploy key?")
-    assert metadata["section_order"] == ["prefix", "memory", "relevant_memory", "history", "current_request"]
+    assert metadata["section_order"] == ["prefix", "memory", "relevant_memory", "history", "resume_evidence", "current_request"]
 
 
 def test_context_manager_reduces_relevant_memory_before_history_and_preserves_newer_context(tmp_path):

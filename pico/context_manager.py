@@ -16,16 +16,18 @@ DEFAULT_SECTION_BUDGETS = {
     "memory": 1600,
     "relevant_memory": 1200,
     "history": 5200,
+    "resume_evidence": 600,
 }
 DEFAULT_SECTION_FLOORS = {
     "prefix": 1200,
     "memory": 400,
     "relevant_memory": 300,
     "history": 1500,
+    "resume_evidence": 240,
 }
-# 当 prompt 超预算时，会优先压缩这些 section。
-DEFAULT_REDUCTION_ORDER = ("relevant_memory", "history", "memory", "prefix")
-SECTION_ORDER = ("prefix", "memory", "relevant_memory", "history", "current_request")
+# 当 prompt 超预算时，会优先压缩这些 section。变更证据最后才压缩。
+DEFAULT_REDUCTION_ORDER = ("relevant_memory", "history", "memory", "prefix", "resume_evidence")
+SECTION_ORDER = ("prefix", "memory", "relevant_memory", "history", "resume_evidence", "current_request")
 CURRENT_REQUEST_SECTION = "current_request"
 RELEVANT_MEMORY_LIMIT = 3
 
@@ -116,6 +118,8 @@ class ContextManager:
             checkpoint_text = str(self.agent.render_checkpoint_text() or "").strip()
         if checkpoint_text:
             section_texts["prefix"] = section_texts["prefix"] + "\n\n" + checkpoint_text
+        section_texts["resume_evidence"] = str(
+            getattr(self.agent, "render_resume_evidence", lambda: "")() or "").strip()
         selected_notes = []
         if memory_enabled and relevant_memory_enabled and hasattr(self.agent, "memory") and hasattr(self.agent.memory, "retrieval_candidates"):
             selected_notes = self.agent.memory.retrieval_candidates(user_message, limit=RELEVANT_MEMORY_LIMIT)
@@ -207,6 +211,10 @@ class ContextManager:
                 },
             ),
             "history": SectionRender(raw=history_raw, budget=len(history_raw), rendered=history_raw, details={"rendered_entries": []}),
+            "resume_evidence": SectionRender(
+                raw=section_texts["resume_evidence"],
+                budget=len(section_texts["resume_evidence"]),
+                rendered=section_texts["resume_evidence"], details={}),
             CURRENT_REQUEST_SECTION: SectionRender(
                 raw=section_texts[CURRENT_REQUEST_SECTION],
                 budget=0,
@@ -451,6 +459,7 @@ class ContextManager:
                 rendered["memory"].rendered,
                 rendered["relevant_memory"].rendered,
                 rendered["history"].rendered,
+                rendered["resume_evidence"].rendered,
                 rendered[CURRENT_REQUEST_SECTION].rendered,
             ]
         ).strip()

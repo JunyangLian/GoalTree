@@ -286,6 +286,9 @@ class Pico:
     def render_checkpoint_text(self):
         return checkpointlib.render_checkpoint_text(self)
 
+    def render_resume_evidence(self):
+        return checkpointlib.resume_evidence(self)
+
     @staticmethod
     def remember(bucket, item, limit):
         if not item:

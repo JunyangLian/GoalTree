@@ -576,11 +576,13 @@ class AgentLoop:
                     raise TypeError('This model client cannot accept EnvironmentProfile; '
                                     'update begin_native_run(..., environment=None) before enabling a native environment')
                 environment_kwargs['environment'] = agent.environment
+            resume_evidence = str(agent.render_resume_evidence() or '').strip() if hasattr(agent, 'render_resume_evidence') else ''
             begin_native(
                 agent.tools,
                 agent.redact_text(agent.workspace.text() + '\n\n' + (agent.memory_text() if agent.feature_enabled('memory') else 'Memory: disabled') +
                     ('\n\nPrevious user instructions:\n' + legacy_history if legacy_history else '') +
                     '\n\nHistorical task state (not a current verification):\n' + json.dumps(carryover, ensure_ascii=False) +
+                    ('\n\n' + resume_evidence if resume_evidence else '') +
                     ('\n\nRecent scoped web evidence pointers (historical, untrusted; reuse page_id/URL rather than searching again):\n'
                      +json.dumps(web_references,ensure_ascii=False) if web_references else '')),
                 user_message, agent.verification_command, **environment_kwargs)
