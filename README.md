@@ -1,179 +1,69 @@
-# GoalTree · 本地目标规划与执行 Agent
+# GoalTree
 
-GoalTree 是一个只绑定本机的目标/任务 Agent 工作台。每个文件夹是独立 Workspace，可包含多个 Goal；每个 Task 保留独立执行上下文、产出、版本与验收记录。模型通过外源 API 提供，工具调用、写入审批、验证命令、运行日志与恢复状态全部由本地宿主记录。
+**面向重复性工作的通用 Agent。** 在本地工作台里规划目标、执行任务和验收交付。遇到一类需要反复处理的工作时，GoalTree 的研发方向是把一次经验证的示范固化成可执行流程，让后续任务从已有流程开始。
 
-当前源码：`89912d4`。最近一次全量测试为 **1258 passed**（`2b7b53f`）；恢复证据改动相关 **76 passed**，全量待里程碑统一重跑。仓库不再维护本地小模型训练链路。
+典型任务包括批量整理材料、核对台账、处理设备借用、排班和更新工单。
 
-## 当前能力
+[快速开始](#快速开始) · [工作台文档](docs/local-web-workbench.md) · [GoalTree Benchmark](https://github.com/JunyangLian/GoalTree-Benchmark)
 
-- **目标与任务树**：对话中规划 Goal/Task，任务节点保存验收条件、依赖、版本与产出；运行中的修改受版本校验，旧规格产出不会自动满足新要求。
-- **独立任务执行**：每次任务使用独立上下文与会话，支持审批、取消、步数预算与最终回答校验。
-- **写入前操作日志**：风险工具在执行前记录 `awaiting_approval → executing → completed`；进程中断后不会自动重放未知操作。
-- **重启恢复**：服务重启后可发现中断任务、失效审批与未决操作；已确认完成的写入不会重复执行，未决操作需人工核对。
-- **继续任务**：可继续已结束任务；宿主把“文件已变更/无法核实”的短证据放入受保护的上下文段，文本与原生通道同源；中断任务的恢复入口在界面展示（已完成任务的继续目前通过 API）。
-- **执行中提交新要求**：任务运行期间提交的要求会被保存为“待应用”，结束后可一步应用，无需重新输入。
-- **可验证完成**：配置 `--verify-command` 后，最近一次修改之后没有真实退出码 0，任务不能以完成态收尾；被宿主阻止的写入会标记为 `operation_blocked`。
-- **本地工作台**：Python 标准库 HTTP 服务 + 原生 HTML/CSS/JS，无前端构建依赖；审批、差异、退出码、运行记录与恢复面板可视化。
-- **自带 Agent benchmark**：15 个可重放场景，覆盖审批断连/超时、重启恢复、结果已持久化、并发宿主、执行中改要求、跨会话继续与预算压力。
+![GoalTree 工作台中的目标、任务树与验收记录](assets/screenshots/goaltree-task-tree-20261108.png)
+
+## 当前公开版本
+
+- **把目标拆成可验收的任务。** 按文件夹组织工作区，在任务树中记录依赖、验收条件和交付物。每个任务独立执行，保留自己的上下文和运行记录。
+- **在执行前审批，在交付时验收。** 工作台展示风险操作审批、文件差异和命令结果。可以通过 `--verify-command` 要求 Agent 在最后一次修改后实际运行验收命令。
+- **中断后带着证据继续。** 重启后可查看中断任务、失效审批和操作记录。结果未确认的操作须核对，继续任务时会提示重读已变更的文件。运行中提交的新会话要求也可保留，待当前任务结束后应用。
+
+工作台只监听本机地址，工作区状态保存在本地 `.pico/`。使用外部模型时，任务上下文按配置发送至模型提供商。 [工作区与数据边界](docs/privacy-boundary.md)
 
 ## 快速开始
 
-需要 Python 3.10 或更高版本。
+需要 Python 3.10 或更高版本。克隆后可直接启动脚本化演示，无需 API Key。
 
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install -e .
-Copy-Item .env.example .env
-```
+~~~sh
+git clone https://github.com/JunyangLian/GoalTree.git
+cd GoalTree
+python -X utf8 scripts/run_goaltree_demo.py --port 8774 --open
+~~~
 
-在本地 `.env` 填写模型凭据（不要提交到仓库）。OpenAI 兼容端点示例：
+选择「整理本地交付物」，发送「帮我规划资料整理与交付」，然后打开任务节点查看依赖和验收条件。演示使用临时工作区，规划响应由脚本提供，工具执行和审批走实际工作台。
 
-```dotenv
-PICO_PROVIDER=openai
-PICO_OPENAI_API_BASE=https://ark.cn-beijing.volces.com/api/v3
-PICO_OPENAI_API_FORMAT=chat_completions
-PICO_OPENAI_MODEL=deepseek-v4-1-flash-261017
-PICO_OPENAI_API_KEY=填写自己的Key
-PICO_MAX_NEW_TOKENS=8192
-PICO_APPROVAL_TIMEOUT=600
-```
+### 接入真实模型
 
-原生工具通道说明：当前产品只对 `api.deepseek.com`、硅基流动 DeepSeek 与智谱 GLM 自动启用 native tools；其它 OpenAI 兼容端点（例如上面的 Ark）默认使用文本工具协议。基准脚本可在评测入口显式启用同一套 native 会话，产品默认行为不变。
+将 [`.env.example`](.env.example) 复制为仓库根目录的 `.env`，填写模型端点、模型名称与 API Key。使用 OpenAI 兼容服务时，填写 `PICO_OPENAI_API_BASE`、`PICO_OPENAI_MODEL` 和 `PICO_OPENAI_API_KEY`。把密钥留在本地。
 
-启动网页工作台：
+~~~sh
+python -X utf8 -m pico.web --cwd examples/interview-demo --port 8765 --open
+~~~
 
-```powershell
-goaltree-web --cwd examples/interview-demo --port 8765 --open
-# 或
-python -m pico.web --cwd examples/interview-demo --port 8765 --open
-```
+也可以通过 `python -m pico --cwd examples/interview-demo --approval ask` 从终端运行。将 `--cwd` 换成自己的工作目录时，可在该目录或其上级目录放置模型配置。 [工作台配置](docs/local-web-workbench.md)
 
-Windows 也可双击 `start-web.cmd`。默认地址 **http://127.0.0.1:8765/**。左侧选择文件夹/目标，中间对话，右侧任务树；写入文件或执行命令前会显示审批卡片。
+## 正在研发 · 可执行重复任务流程
 
-终端入口：
+1. **示范并验收。** 由强模型完成一次任务，记录输入、产物和验收依据。
+2. **生成并冻结流程。** 将适用条件、确定性步骤、校验规则和异常分支保存为版本化规格。
+3. **处理同类新任务。** 固定步骤交给程序执行，有变化的局部判断可交给小模型。超出适用范围或证据冲突的情况交给强模型或人复核。
 
-```powershell
-goaltree --cwd examples/interview-demo --approval ask --max-new-tokens 8192
-# 未安装命令时
-python -m pico --cwd examples/interview-demo
-```
+可执行流程仍处于本地实验阶段。GoalTree Benchmark 对比强模型直做、小模型直做和流程复用，分别测量首次示范、流程生成、重复执行和复核的耗时与模型用量，同时用严格通过率、部分得分、误放行和误拦截衡量交付质量。 [重复任务评测协议](https://github.com/JunyangLian/GoalTree-Benchmark/blob/main/REPEATABILITY.md)
 
-带独立验收命令运行：
+### 阶段性实验结果
 
-```powershell
-goaltree-web --cwd examples/interview-demo --verify-command "python -B -m unittest discover -v"
-```
+下表取自本地 v0.4 对照，每个任务族在 6 个固定场景上运行 3 轮。耗时为单次执行的中位数，首次示范与流程生成的固定成本单独统计。
 
-验证命令必须由 Agent 在最后一次修改后用 `run_shell` 实际执行；仅声明“已修复”或测试文件通过不会改变完成状态。
+| 任务族 | 流程执行方式 | DeepSeek 直做 → 流程的严格通过 | 单次执行 P50 |
+| --- | --- | ---: | ---: |
+| 排班 | 程序执行 | 18/18 → 18/18 | 3.77 s → 0.80 s |
+| 设备借用 | 程序执行 | 18/18 → 18/18 | 11.73 s → 0.84 s |
+| 工单更新 | 程序执行 + DeepSeek 局部判断 | 15/18 → 18/18 | 9.80 s → 5.50 s |
 
-## 使用流程
+排班和设备借用在流程冻结后的执行阶段调用模型 0 次。工单更新中，Qwen3.5-4B 做局部判断通过 10/18，剩余失败主要来自应执行的事件被暂缓。
 
-1. 选择 Workspace（一个本地文件夹），数据保存在其 `.pico/` 下。
-2. 在对话中描述目标；Agent 可创建 Goal/Task、维护验收条件与依赖。
-3. 风险操作弹出审批；允许后执行一次，拒绝则记录且不产生副作用。
-4. 运行结束以“真实工具记录 + 验证命令/人工验收”判定，不以模型自述为准。
-5. 任务树节点展示验收条件、产出、版本与近期变更。
+## 复跑工作台场景
 
-## 恢复与继续
+以下内置场景使用脚本化模型，验证宿主重启、审批恢复和续跑时重读文件等工作台行为。
 
-本地操作日志位于 `.pico/operations.sqlite3`，任务快照位于 `.pico/web/tasks/`。
+~~~sh
+python benchmarks/agent_scenarios/run_scenarios.py --only restart_with_pending_approval,stale_continue_budget_dev
+~~~
 
-| 状态 | 含义 | 重启后的处理 |
-|---|---|---|
-| `awaiting_approval` | 审批尚未完成，工具从未执行 | 仅当记录中的宿主进程已退出时关闭为 `abandoned_no_replay`；存活宿主的审批保持原状 |
-| `executing` | 已开始执行，结果未持久化 | 保持未决，阻塞后续风险写入，需人工核对 |
-| `uncertain` | 结果未知（如 Shell 超时） | 保持未决，需人工核对 |
-| `completed` | 结果与 after-hash 已持久化 | 可作为“已完成”证据；继续任务不会重复执行 |
-| `rejected / abandoned_no_replay` | 明确未执行 | 可继续新任务 |
-
-界面恢复面板会列出中断任务、失效审批与待应用要求。跨会话继续时：
-
-- 结束任务后、文件被外部修改，宿主仍会检测文件新鲜度；变更证据以短提示进入受保护的上下文段，文本与 native 请求都会收到。
-- 证据分三态：**已变更**（附相对路径与重读要求）、**未变更**（不误报）、**无法核实**（明确提示重读后再决策）。
-- 无法确认副作用的 `executing/uncertain` 操作不会被自动重放；通过 `POST /api/governance`（操作 ID、当前工作区哈希、核对原因）显式关闭。
-
-## Agent Benchmark
-
-自带可重放场景位于 `benchmarks/agent_scenarios/`，同一命令运行全部场景并输出可读结果与机器记录：
-
-```powershell
-python benchmarks/agent_scenarios/run_scenarios.py --out benchmarks/agent_scenarios/results/<批次>
-python benchmarks/agent_scenarios/run_scenarios.py --only stale_continue_budget_dev,stale_continue_budget_holdout
-```
-
-场景覆盖：
-
-- 审批期间客户端断连（批准/拒绝）
-- 审批等待超时（超时 ≠ 用户拒绝）
-- 写入后、结果持久化前宿主崩溃（未决核对）
-- 结果已持久化、未交付给模型时宿主崩溃（确认完成、继续不重复）
-- 审批展示期间宿主重启（恢复入口、原审批失效）
-- CLI/Web 并发宿主（存活审批不被误关闭）
-- 执行中修改交付要求（待应用队列）
-- 跨会话继续 + 外部修改文件（含 8KB 前缀预算压力、未变更、无法核实）
-- native 请求边界回归（证据进入实际请求且协议不变）
-
-结果目录包含 `runs.jsonl`、`summary.json`；真实模型批次另含 `traces/`（首请求、运行轨迹与最终文件）。脚本化模型用于稳定重放宿主机制，不代表真实模型成功率。
-
-已记录的批次：
-
-| 批次 | 内容 |
-|---|---|
-| `20261204-after-fix-all` | 11/11，118 项检查（恢复 + 工作流场景） |
-| `20261205-before-resume-evidence` | 3 个继续任务场景基线：0/3（证据未进入请求） |
-| `20261205-after-resume-evidence` | 3/3（已变更、未变更、无法核实） |
-| `20261205-single-repro` / `-holdout` | 单场景与预算压力留出变体 1/1 |
-| `real-resume-ark-20261205` | 真实模型配对试跑 4/4（Ark `deepseek-v4-1-flash-261017`，15 请求，输入 71,256 / 输出 3,429 Token，场景耗时 47.3s） |
-
-真实模型试跑入口：
-
-```powershell
-$env:PICO_PROVIDER='openai'
-$env:PICO_OPENAI_API_BASE='https://ark.cn-beijing.volces.com/api/v3'
-$env:PICO_OPENAI_MODEL='deepseek-v4-1-flash-261017'
-$env:PICO_OPENAI_API_FORMAT='chat_completions'
-$env:PICO_OPENAI_API_KEY='<key>'
-python benchmarks/agent_scenarios/real_resume_trial.py --force-native --out benchmarks/agent_scenarios/results/real-resume-ark-<批次>
-```
-
-该试跑对比“带变更提示/省略提示”两种条件，记录首请求、是否先读、是否使用当前内容、用户编辑保留、外部验收、Token 与耗时。样本较小，且共享任务指令本身要求检查当前内容，不把结果解释为通用成功率。
-
-## 仓库结构
-
-```text
-pico/                 Agent 运行时、工具、审批、恢复、Web 服务
-goaltree/             GoalTree 入口（复用 pico）
-pico/web_assets/      无构建依赖的网页界面
-tests/                Python 与前端（node --test）回归
-benchmarks/agent_scenarios/   自带 Agent benchmark 与证据批次
-examples/             可运行的离线修复示例
-docs/                 架构、上下文、恢复、隐私与评测说明
-```
-
-## 测试
-
-```powershell
-python -m pytest tests -q
-node --test tests/web_poll.test.cjs
-```
-
-当前记录：`2b7b53f` 全量 **1258 passed**；本轮恢复证据改动后，相关测试 **76 passed**、前端 polling **13/13**。全量重跑在里程碑统一执行，不把历史测试数当作当前版本验收。
-
-## 限制与证据口径
-
-- 脚本化场景验证宿主机制；真实模型结果单独记录，不混算。
-- 新版**没有**同工作区单宿主强制约束：重启清理按操作日志中的宿主 PID 判断存活；PID 复用时会保守地保持未决。
-- `executing/uncertain` 只能人工核对，系统不会自动重放。
-- 继续任务的变更证据最多列 4 个路径；超过部分未覆盖。
-- 原生通道的自动启用取决于模型/端点白名单；其它端点默认文本协议，评测入口的强制 native 不代表产品默认行为。
-- 隐私、审批、验证命令与只读边界不因恢复或评测入口放宽。
-
-## 文档
-
-- [项目架构](docs/goaltree.md) · [任务树视图](docs/task-tree-views.md) · [动态进度与验收](docs/dynamic-task-progress.md) · [文件夹工作区](docs/folder-workspaces.md)
-- [分层上下文](docs/context-layers.md) · [上下文预算](docs/context-budgets.md) · [流式恢复](docs/stream-recovery.md)
-- [外部执行环境](docs/execution-environments.md) · [隐私边界](docs/privacy-boundary.md) · [验证分 v1](docs/agent-score-v1.md)
-- [Agent 场景基准说明](benchmarks/agent_scenarios/README.md)
-
-2026-10/11 的历史评测、失败批次与专项报告保留在 git 历史与 `docs/` 中；本 README 只描述当前可复跑入口与最新证据。
+更多场景与验收条件见 [工作台场景说明](benchmarks/agent_scenarios/README.md)。重复任务的题库、适配器协议和评分工具见 [GoalTree Benchmark](https://github.com/JunyangLian/GoalTree-Benchmark)。
