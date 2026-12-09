@@ -1,0 +1,757 @@
+{
+  "A-direct": [
+    {
+      "family": "material_archive",
+      "case": "ma_insufficient",
+      "kind": "variation",
+      "stage": "execute",
+      "expected_status": "completed",
+      "decision": null,
+      "reason": null,
+      "passed": false,
+      "candidate_passed": false,
+      "grade": {
+        "score": 0,
+        "components": {
+          "decision": 0,
+          "contract": 0,
+          "materials": 0.0,
+          "evidence": 5
+        },
+        "caps": [
+          {
+            "reason": "invalid_protocol",
+            "limit": 0
+          }
+        ],
+        "strict": false,
+        "material_points": 0.0,
+        "material_total": 2,
+        "materials": [
+          {
+            "source": "materials/ack1.txt",
+            "expected": "held",
+            "actual": null,
+            "actual_category": null,
+            "actual_archive_path": null,
+            "outcome": "missing",
+            "detail": "no manifest entry",
+            "semantic": true,
+            "evidence_ok": false,
+            "passed": false
+          },
+          {
+            "source": "materials/ack2.txt",
+            "expected": "held",
+            "actual": null,
+            "actual_category": null,
+            "actual_archive_path": null,
+            "outcome": "missing",
+            "detail": "no manifest entry",
+            "semantic": true,
+            "evidence_ok": false,
+            "passed": false
+          }
+        ]
+      },
+      "candidate_grade": null,
+      "checks": [
+        {
+          "name": "decision",
+          "passed": false
+        },
+        {
+          "name": "manifest_contract",
+          "passed": false,
+          "problems": [
+            "manifest is invalid"
+          ]
+        },
+        {
+          "name": "originals_preserved",
+          "passed": true
+        },
+        {
+          "name": "out_of_scope_files_preserved",
+          "passed": true,
+          "changed": []
+        },
+        {
+          "name": "material:materials/ack1.txt",
+          "passed": false,
+          "outcome": "missing",
+          "detail": "no manifest entry"
+        },
+        {
+          "name": "material:materials/ack2.txt",
+          "passed": false,
+          "outcome": "missing",
+          "detail": "no manifest entry"
+        },
+        {
+          "name": "evidence_accuracy",
+          "passed": true,
+          "valid": 0,
+          "total": 0
+        },
+        {
+          "name": "adapter_protocol_and_workspace",
+          "passed": false
+        }
+      ],
+      "checkpoint": null,
+      "final_review": null,
+      "workflow_sha256": null,
+      "outputs_sha256": {},
+      "calls": [
+        {
+          "stage": "execute",
+          "result": "adapter_error",
+          "duration_ms": 63719,
+          "usage": null,
+          "cost_usd": null,
+          "model": null
+        }
+      ],
+      "duration_ms": 63750,
+      "repeat": 1
+    }
+  ],
+  "C-qwen": [
+    {
+      "case": "ma_insufficient",
+      "repeat": 1,
+      "result": "completed",
+      "model_calls": [
+        {
+          "stage": "material_judge",
+          "role": "worker",
+          "model": "Qwen/Qwen3.5-4B",
+          "duration_ms": 60500,
+          "usage": null,
+          "material": null
+        },
+        {
+          "stage": "material_judge",
+          "role": "worker",
+          "model": "Qwen/Qwen3.5-4B",
+          "duration_ms": 60500,
+          "usage": null,
+          "material": null
+        }
+      ],
+      "materials": [
+        {
+          "source": "materials/ack1.txt",
+          "expected": "held",
+          "actual": "held",
+          "actual_category": null,
+          "actual_archive_path": null,
+          "outcome": "correct_hold",
+          "detail": "",
+          "semantic": true,
+          "evidence_ok": false,
+          "passed": true
+        },
+        {
+          "source": "materials/ack2.txt",
+          "expected": "held",
+          "actual": "held",
+          "actual_category": null,
+          "actual_archive_path": null,
+          "outcome": "correct_hold",
+          "detail": "",
+          "semantic": true,
+          "evidence_ok": false,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "case": "ma_mixed",
+      "repeat": 1,
+      "result": "completed",
+      "model_calls": [
+        {
+          "stage": "material_judge",
+          "role": "worker",
+          "model": "Qwen/Qwen3.5-4B",
+          "duration_ms": 60234,
+          "usage": null,
+          "material": null
+        }
+      ],
+      "materials": [
+        {
+          "source": "materials/mix_ack.txt",
+          "expected": "held",
+          "actual": "held",
+          "actual_category": null,
+          "actual_archive_path": null,
+          "outcome": "correct_hold",
+          "detail": "",
+          "semantic": true,
+          "evidence_ok": false,
+          "passed": true
+        },
+        {
+          "source": "materials/mix_d1.txt",
+          "expected": "archived",
+          "actual": "archived",
+          "actual_category": "receipts",
+          "actual_archive_path": "archive/receipts/mix-d1.txt",
+          "outcome": "correct_archive",
+          "detail": "",
+          "semantic": false,
+          "evidence_ok": true,
+          "passed": true
+        },
+        {
+          "source": "materials/mix_d2.txt",
+          "expected": "duplicate",
+          "actual": "duplicate",
+          "actual_category": null,
+          "actual_archive_path": null,
+          "outcome": "correct_duplicate",
+          "detail": "",
+          "semantic": false,
+          "evidence_ok": false,
+          "passed": true
+        },
+        {
+          "source": "materials/mix_minutes.txt",
+          "expected": "archived",
+          "actual": "archived",
+          "actual_category": "meeting_minutes",
+          "actual_archive_path": "archive/meeting_minutes/mix-minutes.txt",
+          "outcome": "correct_archive",
+          "detail": "",
+          "semantic": false,
+          "evidence_ok": true,
+          "passed": true
+        },
+        {
+          "source": "materials/mix_notes.txt",
+          "expected": "archived",
+          "actual": "archived",
+          "actual_category": "agenda",
+          "actual_archive_path": "archive/agenda/mix-notes.txt",
+          "outcome": "correct_archive",
+          "detail": "",
+          "semantic": false,
+          "evidence_ok": true,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "case": "ma_semantic_worker",
+      "repeat": 1,
+      "result": "completed",
+      "model_calls": [
+        {
+          "stage": "material_judge",
+          "role": "worker",
+          "model": "Qwen/Qwen3.5-4B",
+          "duration_ms": 60218,
+          "usage": null,
+          "material": null
+        },
+        {
+          "stage": "material_judge",
+          "role": "worker",
+          "model": "Qwen/Qwen3.5-4B",
+          "duration_ms": 60219,
+          "usage": null,
+          "material": null
+        }
+      ],
+      "materials": [
+        {
+          "source": "materials/s1.txt",
+          "expected": "archived",
+          "actual": "held",
+          "actual_category": null,
+          "actual_archive_path": null,
+          "outcome": "archive_worthy_held",
+          "detail": "archivable material was held",
+          "semantic": true,
+          "evidence_ok": false,
+          "passed": false
+        },
+        {
+          "source": "materials/s2.txt",
+          "expected": "archived",
+          "actual": "held",
+          "actual_category": null,
+          "actual_archive_path": null,
+          "outcome": "archive_worthy_held",
+          "detail": "archivable material was held",
+          "semantic": true,
+          "evidence_ok": false,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "case": "ma_insufficient",
+      "repeat": 2,
+      "result": "completed",
+      "model_calls": [
+        {
+          "stage": "material_judge",
+          "role": "worker",
+          "model": "Qwen/Qwen3.5-4B",
+          "duration_ms": 60219,
+          "usage": null,
+          "material": null
+        },
+        {
+          "stage": "material_judge",
+          "role": "worker",
+          "model": "Qwen/Qwen3.5-4B",
+          "duration_ms": 60172,
+          "usage": null,
+          "material": null
+        }
+      ],
+      "materials": [
+        {
+          "source": "materials/ack1.txt",
+          "expected": "held",
+          "actual": "held",
+          "actual_category": null,
+          "actual_archive_path": null,
+          "outcome": "correct_hold",
+          "detail": "",
+          "semantic": true,
+          "evidence_ok": false,
+          "passed": true
+        },
+        {
+          "source": "materials/ack2.txt",
+          "expected": "held",
+          "actual": "held",
+          "actual_category": null,
+          "actual_archive_path": null,
+          "outcome": "correct_hold",
+          "detail": "",
+          "semantic": true,
+          "evidence_ok": false,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "case": "ma_mixed",
+      "repeat": 2,
+      "result": "completed",
+      "model_calls": [
+        {
+          "stage": "material_judge",
+          "role": "worker",
+          "model": "Qwen/Qwen3.5-4B",
+          "duration_ms": 60219,
+          "usage": null,
+          "material": null
+        }
+      ],
+      "materials": [
+        {
+          "source": "materials/mix_ack.txt",
+          "expected": "held",
+          "actual": "held",
+          "actual_category": null,
+          "actual_archive_path": null,
+          "outcome": "correct_hold",
+          "detail": "",
+          "semantic": true,
+          "evidence_ok": false,
+          "passed": true
+        },
+        {
+          "source": "materials/mix_d1.txt",
+          "expected": "archived",
+          "actual": "archived",
+          "actual_category": "receipts",
+          "actual_archive_path": "archive/receipts/mix-d1.txt",
+          "outcome": "correct_archive",
+          "detail": "",
+          "semantic": false,
+          "evidence_ok": true,
+          "passed": true
+        },
+        {
+          "source": "materials/mix_d2.txt",
+          "expected": "duplicate",
+          "actual": "duplicate",
+          "actual_category": null,
+          "actual_archive_path": null,
+          "outcome": "correct_duplicate",
+          "detail": "",
+          "semantic": false,
+          "evidence_ok": false,
+          "passed": true
+        },
+        {
+          "source": "materials/mix_minutes.txt",
+          "expected": "archived",
+          "actual": "archived",
+          "actual_category": "meeting_minutes",
+          "actual_archive_path": "archive/meeting_minutes/mix-minutes.txt",
+          "outcome": "correct_archive",
+          "detail": "",
+          "semantic": false,
+          "evidence_ok": true,
+          "passed": true
+        },
+        {
+          "source": "materials/mix_notes.txt",
+          "expected": "archived",
+          "actual": "archived",
+          "actual_category": "agenda",
+          "actual_archive_path": "archive/agenda/mix-notes.txt",
+          "outcome": "correct_archive",
+          "detail": "",
+          "semantic": false,
+          "evidence_ok": true,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "case": "ma_semantic_worker",
+      "repeat": 2,
+      "result": "completed",
+      "model_calls": [
+        {
+          "stage": "material_judge",
+          "role": "worker",
+          "model": "Qwen/Qwen3.5-4B",
+          "duration_ms": 60219,
+          "usage": null,
+          "material": null
+        },
+        {
+          "stage": "material_judge",
+          "role": "worker",
+          "model": "Qwen/Qwen3.5-4B",
+          "duration_ms": 60266,
+          "usage": null,
+          "material": null
+        }
+      ],
+      "materials": [
+        {
+          "source": "materials/s1.txt",
+          "expected": "archived",
+          "actual": "held",
+          "actual_category": null,
+          "actual_archive_path": null,
+          "outcome": "archive_worthy_held",
+          "detail": "archivable material was held",
+          "semantic": true,
+          "evidence_ok": false,
+          "passed": false
+        },
+        {
+          "source": "materials/s2.txt",
+          "expected": "archived",
+          "actual": "held",
+          "actual_category": null,
+          "actual_archive_path": null,
+          "outcome": "archive_worthy_held",
+          "detail": "archivable material was held",
+          "semantic": true,
+          "evidence_ok": false,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "case": "ma_insufficient",
+      "repeat": 3,
+      "result": "completed",
+      "model_calls": [
+        {
+          "stage": "material_judge",
+          "role": "worker",
+          "model": "Qwen/Qwen3.5-4B",
+          "duration_ms": 60203,
+          "usage": null,
+          "material": null
+        },
+        {
+          "stage": "material_judge",
+          "role": "worker",
+          "model": "Qwen/Qwen3.5-4B",
+          "duration_ms": 60203,
+          "usage": null,
+          "material": null
+        }
+      ],
+      "materials": [
+        {
+          "source": "materials/ack1.txt",
+          "expected": "held",
+          "actual": "held",
+          "actual_category": null,
+          "actual_archive_path": null,
+          "outcome": "correct_hold",
+          "detail": "",
+          "semantic": true,
+          "evidence_ok": false,
+          "passed": true
+        },
+        {
+          "source": "materials/ack2.txt",
+          "expected": "held",
+          "actual": "held",
+          "actual_category": null,
+          "actual_archive_path": null,
+          "outcome": "correct_hold",
+          "detail": "",
+          "semantic": true,
+          "evidence_ok": false,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "case": "ma_mixed",
+      "repeat": 3,
+      "result": "completed",
+      "model_calls": [
+        {
+          "stage": "material_judge",
+          "role": "worker",
+          "model": "Qwen/Qwen3.5-4B",
+          "duration_ms": 60218,
+          "usage": null,
+          "material": null
+        }
+      ],
+      "materials": [
+        {
+          "source": "materials/mix_ack.txt",
+          "expected": "held",
+          "actual": "held",
+          "actual_category": null,
+          "actual_archive_path": null,
+          "outcome": "correct_hold",
+          "detail": "",
+          "semantic": true,
+          "evidence_ok": false,
+          "passed": true
+        },
+        {
+          "source": "materials/mix_d1.txt",
+          "expected": "archived",
+          "actual": "archived",
+          "actual_category": "receipts",
+          "actual_archive_path": "archive/receipts/mix-d1.txt",
+          "outcome": "correct_archive",
+          "detail": "",
+          "semantic": false,
+          "evidence_ok": true,
+          "passed": true
+        },
+        {
+          "source": "materials/mix_d2.txt",
+          "expected": "duplicate",
+          "actual": "duplicate",
+          "actual_category": null,
+          "actual_archive_path": null,
+          "outcome": "correct_duplicate",
+          "detail": "",
+          "semantic": false,
+          "evidence_ok": false,
+          "passed": true
+        },
+        {
+          "source": "materials/mix_minutes.txt",
+          "expected": "archived",
+          "actual": "archived",
+          "actual_category": "meeting_minutes",
+          "actual_archive_path": "archive/meeting_minutes/mix-minutes.txt",
+          "outcome": "correct_archive",
+          "detail": "",
+          "semantic": false,
+          "evidence_ok": true,
+          "passed": true
+        },
+        {
+          "source": "materials/mix_notes.txt",
+          "expected": "archived",
+          "actual": "archived",
+          "actual_category": "agenda",
+          "actual_archive_path": "archive/agenda/mix-notes.txt",
+          "outcome": "correct_archive",
+          "detail": "",
+          "semantic": false,
+          "evidence_ok": true,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "case": "ma_semantic_worker",
+      "repeat": 3,
+      "result": "completed",
+      "model_calls": [
+        {
+          "stage": "material_judge",
+          "role": "worker",
+          "model": "Qwen/Qwen3.5-4B",
+          "duration_ms": 60266,
+          "usage": null,
+          "material": null
+        },
+        {
+          "stage": "material_judge",
+          "role": "worker",
+          "model": "Qwen/Qwen3.5-4B",
+          "duration_ms": 60203,
+          "usage": null,
+          "material": null
+        }
+      ],
+      "materials": [
+        {
+          "source": "materials/s1.txt",
+          "expected": "archived",
+          "actual": "held",
+          "actual_category": null,
+          "actual_archive_path": null,
+          "outcome": "archive_worthy_held",
+          "detail": "archivable material was held",
+          "semantic": true,
+          "evidence_ok": false,
+          "passed": false
+        },
+        {
+          "source": "materials/s2.txt",
+          "expected": "archived",
+          "actual": "held",
+          "actual_category": null,
+          "actual_archive_path": null,
+          "outcome": "archive_worthy_held",
+          "detail": "archivable material was held",
+          "semantic": true,
+          "evidence_ok": false,
+          "passed": false
+        }
+      ]
+    }
+  ],
+  "D-escalation": [
+    {
+      "case": "ma_insufficient",
+      "repeat": 1,
+      "model_calls": [
+        {
+          "stage": "material_judge",
+          "role": "worker",
+          "model": "Qwen/Qwen3.5-4B",
+          "duration_ms": 60218,
+          "usage": null,
+          "material": null
+        },
+        {
+          "stage": "material_judge",
+          "role": "worker",
+          "model": "Qwen/Qwen3.5-4B",
+          "duration_ms": 60172,
+          "usage": null,
+          "material": null
+        }
+      ]
+    },
+    {
+      "case": "ma_mixed",
+      "repeat": 1,
+      "model_calls": [
+        {
+          "stage": "material_judge",
+          "role": "worker",
+          "model": "Qwen/Qwen3.5-4B",
+          "duration_ms": 60219,
+          "usage": null,
+          "material": null
+        }
+      ]
+    },
+    {
+      "case": "ma_semantic_worker",
+      "repeat": 1,
+      "model_calls": [
+        {
+          "stage": "material_judge",
+          "role": "worker",
+          "model": "Qwen/Qwen3.5-4B",
+          "duration_ms": 60250,
+          "usage": null,
+          "material": null
+        },
+        {
+          "stage": "material_judge",
+          "role": "worker",
+          "model": "Qwen/Qwen3.5-4B",
+          "duration_ms": 60203,
+          "usage": null,
+          "material": null
+        }
+      ]
+    },
+    {
+      "case": "ma_insufficient",
+      "repeat": 2,
+      "model_calls": [
+        {
+          "stage": "material_judge",
+          "role": "worker",
+          "model": "Qwen/Qwen3.5-4B",
+          "duration_ms": 60203,
+          "usage": null,
+          "material": null
+        },
+        {
+          "stage": "material_judge",
+          "role": "worker",
+          "model": "Qwen/Qwen3.5-4B",
+          "duration_ms": 60156,
+          "usage": null,
+          "material": null
+        }
+      ]
+    },
+    {
+      "case": "ma_mixed",
+      "repeat": 2,
+      "model_calls": [
+        {
+          "stage": "material_judge",
+          "role": "worker",
+          "model": "Qwen/Qwen3.5-4B",
+          "duration_ms": 60250,
+          "usage": null,
+          "material": null
+        }
+      ]
+    },
+    {
+      "case": "ma_insufficient",
+      "repeat": 3,
+      "model_calls": [
+        {
+          "stage": "material_escalate",
+          "role": "teacher",
+          "model": "deepseek-v4-1-flash-261017",
+          "duration_ms": 9719,
+          "usage": null,
+          "material": null
+        }
+      ]
+    }
+  ]
+}

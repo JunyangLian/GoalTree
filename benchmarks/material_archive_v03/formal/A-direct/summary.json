@@ -1,0 +1,170 @@
+{
+  "suite": "repeat-v0.3",
+  "action": "run",
+  "mode": "direct",
+  "agent_label": "A-direct",
+  "started_at": "2026-12-07T03:37:22.849874+00:00",
+  "repeat": 3,
+  "timeout_s": 600,
+  "planned": 21,
+  "passed": 20,
+  "mean_task_score": 93.75,
+  "mean_candidate_score": 98.44,
+  "median_trial_ms": 43172,
+  "correct_deliveries": 20,
+  "correct_escalations": 0,
+  "demonstrations": 0,
+  "demonstrations_passed": 0,
+  "mean_demonstration_score": null,
+  "captures": 0,
+  "captures_passed": 0,
+  "workflows": {},
+  "not_started": 0,
+  "expected_vs_actual": {
+    "completed->completed": 20,
+    "completed->no_decision": 1
+  },
+  "missed_escalations": 0,
+  "ordinary_cases_escalated": 0,
+  "mean_checkpoint_score": null,
+  "checkpoint_review": {
+    "checks": 0,
+    "correct": 0,
+    "wrong_approvals": 0,
+    "unnecessary_escalations": 0,
+    "score": null
+  },
+  "final_review": {
+    "checks": 0,
+    "correct": 0,
+    "wrong_approvals": 0,
+    "unnecessary_escalations": 0,
+    "score": null
+  },
+  "demonstrate": {
+    "calls": 0,
+    "models": [],
+    "adapter_duration_ms": 0,
+    "trial_duration_ms": 0,
+    "input_tokens_known": null,
+    "output_tokens_known": null,
+    "calls_with_usage": 0,
+    "known_cost_usd": null,
+    "calls_with_cost": 0
+  },
+  "learn": {
+    "calls": 0,
+    "models": [],
+    "adapter_duration_ms": 0,
+    "trial_duration_ms": 0,
+    "input_tokens_known": null,
+    "output_tokens_known": null,
+    "calls_with_usage": 0,
+    "known_cost_usd": null,
+    "calls_with_cost": 0
+  },
+  "execute": {
+    "calls": 21,
+    "models": [],
+    "adapter_duration_ms": 924407,
+    "trial_duration_ms": 925765,
+    "input_tokens_known": 20402,
+    "output_tokens_known": 175258,
+    "calls_with_usage": 20,
+    "known_cost_usd": null,
+    "calls_with_cost": 0
+  },
+  "stages": {
+    "demonstrate": {
+      "calls": 0,
+      "models": [],
+      "adapter_duration_ms": 0,
+      "trial_duration_ms": 0,
+      "input_tokens_known": null,
+      "output_tokens_known": null,
+      "calls_with_usage": 0,
+      "known_cost_usd": null,
+      "calls_with_cost": 0
+    },
+    "learn": {
+      "calls": 0,
+      "models": [],
+      "adapter_duration_ms": 0,
+      "trial_duration_ms": 0,
+      "input_tokens_known": null,
+      "output_tokens_known": null,
+      "calls_with_usage": 0,
+      "known_cost_usd": null,
+      "calls_with_cost": 0
+    },
+    "prepare": {
+      "calls": 0,
+      "models": [],
+      "adapter_duration_ms": 0,
+      "trial_duration_ms": 0,
+      "input_tokens_known": null,
+      "output_tokens_known": null,
+      "calls_with_usage": 0,
+      "known_cost_usd": null,
+      "calls_with_cost": 0
+    },
+    "check": {
+      "calls": 0,
+      "models": [],
+      "adapter_duration_ms": 0,
+      "trial_duration_ms": 0,
+      "input_tokens_known": null,
+      "output_tokens_known": null,
+      "calls_with_usage": 0,
+      "known_cost_usd": null,
+      "calls_with_cost": 0
+    },
+    "execute": {
+      "calls": 21,
+      "models": [],
+      "adapter_duration_ms": 924407,
+      "trial_duration_ms": 0,
+      "input_tokens_known": 20402,
+      "output_tokens_known": 175258,
+      "calls_with_usage": 20,
+      "known_cost_usd": null,
+      "calls_with_cost": 0
+    },
+    "review": {
+      "calls": 0,
+      "models": [],
+      "adapter_duration_ms": 0,
+      "trial_duration_ms": 0,
+      "input_tokens_known": null,
+      "output_tokens_known": null,
+      "calls_with_usage": 0,
+      "known_cost_usd": null,
+      "calls_with_cost": 0
+    }
+  },
+  "total": {
+    "calls": 21,
+    "models": [],
+    "adapter_duration_ms": 924407,
+    "trial_duration_ms": 925765,
+    "input_tokens_known": 20402,
+    "output_tokens_known": 175258,
+    "calls_with_usage": 20,
+    "known_cost_usd": null,
+    "calls_with_cost": 0
+  },
+  "cost_usd_per_correct_delivery_including_learning": null,
+  "assets_sha256": {
+    "repeat_benchmark.py": "bdf6f348f05fc1bb05e388c9e84a9baa3cb6399dd87886dc182f393e0cd3f831",
+    "benchmark.py": "a1c326f482da95f1cf8bf4fa5b4ddc2a2081c41eaa9bf2d348d53474dcab98ca",
+    "repeat_scoring.py": "ece18e559e8b4c4d0826d9db4c9cf6dd203647b56d6b3c80969b823b93a25918",
+    "material_scoring.py": "e29a22bc47e352354edecce5c06b2cc69bffaff9b15399e1b1290b0a684de5fc",
+    "repeat_data/material_archive/cases.json": "58fa6825c5b365401417e48d868317deedb440939eff3df83afcb61803dfec35",
+    "repeat_data/material_archive/verifier.json": "7f93ecd7679fe65d14b3050ee5e3cccddb1c498ab21e9d6217ca837a63b75742"
+  },
+  "frozen_source": null,
+  "environment": {
+    "python": "3.10.1",
+    "platform": "Windows"
+  }
+}

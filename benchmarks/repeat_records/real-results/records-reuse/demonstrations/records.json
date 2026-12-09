@@ -1,0 +1,11 @@
+{
+  "writes": {
+    "records.json": "{\n  \"plan.txt\": {\n    \"title\": \"Access review\",\n    \"owner\": \"Mira\",\n    \"due\": \"2027-01-14\"\n  }\n}\n"
+  },
+  "activity": [
+    "list_files tool_started",
+    "read_file tool_started",
+    "write_file tool_started",
+    "read_file tool_started"
+  ]
+}

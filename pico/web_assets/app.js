@@ -132,6 +132,52 @@ function renderConnection() {
 }
 async function refreshSessions() { /* Goal conversations replace the old session list. */ }
 async function refreshTree() { state.tree=await api('/api/tree'); renderTree(); }
+function renderRepeatable() {
+  const panel=$('repeat-detail'); if(!panel)return;
+  const rows=state.config?.repeatable||[], workflows=state.config?.workflows||[];
+  if(!rows.length && !workflows.length) { panel.classList.add('hidden'); panel.replaceChildren(); return; }
+  panel.replaceChildren(node('strong','','重复流程运行'));
+  if(workflows.length) {
+    const controls=node('div','repeat-run'), select=document.createElement('select');
+    for(const workflow of workflows) {
+      const option=document.createElement('option');
+      option.value=`${workflow.name}|${workflow.version}|${workflow.sha256}`;
+      option.textContent=`${workflow.name} v${workflow.version}`;
+      select.append(option);
+    }
+    const second=node('label','muted'), box=document.createElement('input');
+    box.type='checkbox'; second.append(box,document.createTextNode(' 启用针对性二次判定（实验）'));
+    const run=node('button','primary-button','运行当前批次');
+    run.addEventListener('click',async()=>{
+      run.disabled=true;
+      const [name,version,sha256]=select.value.split('|');
+      try {
+        const job=await api('/api/tasks',{prompt:'按冻结流程整理当前材料归档批次',policy:'ask',
+          workflow:{name,version:Number(version),sha256},second_review:box.checked});
+        state.taskId=job.id; state.latestJob=job; state.base=[{role:'user',content:job.prompt}];
+        adoptGoal(job); if(isViewedJob(job))renderJob(job); setBusy(true); poll(job.id);
+        state.config=await api('/api/config').catch(()=>state.config); await renderRepeatable();
+      } catch(error) { toast(error.message); }
+      finally { run.disabled=false; }
+    });
+    controls.append(select,second,run); panel.append(controls);
+  }
+  for(const item of rows.slice(0,6)) {
+    const workflow=item.workflow||{}, summary=item.material_summary||{};
+    const status=item.status==='needs_review'?'待核对':item.status==='completed'?'已完成':(item.status||'执行中');
+    const card=node('div','repeat-run');
+    card.append(node('p','',`${workflow.name||'workflow'} v${workflow.version??'?'} · ${status}`));
+    if(item.prompt)card.append(node('p','muted',item.prompt));
+    const stages=(item.stages||[]).map(stage=>`${stage.stage}:${stage.model||'—'}`).join(' · ');
+    if(stages)card.append(node('p','muted',stages));
+    const tokens=item.usage_reported?`Token ${item.input_tokens}/${item.output_tokens}`:'Token 未报告';
+    if(summary && (summary.archived!=null || summary.duplicates!=null || summary.held!=null))
+      card.append(node('p','muted',`归档 ${summary.archived||0} · 重复 ${summary.duplicates||0} · 待核对 ${summary.held||0}`));
+    card.append(node('p','muted',`${Math.round((item.duration_ms||0)/1000)}秒 · ${tokens}`));
+    panel.append(card);
+  }
+  panel.classList.remove('hidden');
+}
 async function renderPending() {
   const panel=$('pending'), list=$('pending-list');
   const items=(state.config?.pending_requirements||[]);
@@ -226,7 +272,7 @@ async function poll(id,failures=0) {
     if(['completed','failed','stopped'].includes(job.status)) {
       const wasBusy=state.busy;
       setBusy(false); await refreshSessions().catch(error=>toast(error.message));
-      if(wasBusy) { state.config=await api('/api/config').catch(()=>state.config); await renderPending(); await renderRecovery(); }
+      if(wasBusy) { state.config=await api('/api/config').catch(()=>state.config); await renderPending(); await renderRecovery(); renderRepeatable(); }
     }
     else setTimeout(()=>poll(id),1000);
   } catch(error) {
@@ -267,6 +313,34 @@ function renderJob(job) {
   $('session-badge').textContent=globalThis.GoalTreeProgress?GoalTreeProgress.describe(job).label:(done?'已结束':'等待响应');
   $('run-error').classList.toggle('hidden',!errorText); $('run-error').textContent=errorText;
   renderApproval(job.approval);
+  renderWorkflowContinue(job);
+}
+function renderWorkflowContinue(job) {
+  const panel=$('workflow-continue'), button=$('workflow-continue-button');
+  if(!panel||!button)return;
+  const w=job.workflow_summary||{};
+  const show=job.status==='failed'&&w.manifest&&w.manifest.submitted===false&&!job.resumed_by;
+  panel.classList.toggle('hidden',!show);
+  if(!show)return;
+  const plan=job.workflow_plan;
+  if(!plan) {
+    $('workflow-continue-text').textContent='该历史任务没有持久化计划，不能自动续跑；请核对现有文件后重新运行。';
+    button.classList.add('hidden');
+    return;
+  }
+  button.classList.remove('hidden');
+  $('workflow-continue-text').textContent=`继续原计划 ${plan.plan_id}，只补缺失文件；已有相同文件不会重复写入，写入仍会重新审批。`;
+  button.disabled=false;
+  button.onclick=async()=>{
+    button.disabled=true;
+    try {
+      const resumed=await api(`/api/tasks/${job.id}/resume`,{});
+      state.taskId=resumed.id; state.latestJob=resumed;
+      if(isViewedJob(resumed)){state.base=[{role:'user',content:resumed.prompt}];renderJob(resumed);}
+      setBusy(true); poll(resumed.id);
+      toast('已继续原计划；写入类操作会重新审批。');
+    } catch(error) { button.disabled=false; toast(error.message); }
+  };
 }
 function activityCard(job) {
   const progress=GoalTreeProgress.describe(job),card=node('details','run-progress'+(progress.done?' finished':''));
@@ -278,6 +352,41 @@ function activityCard(job) {
     const list=node('ol','progress-steps');
     for(const entry of progress.entries)list.append(node('li',entry.kind,entry.text));
     card.append(list);
+  }
+  const repeat=(state.config?.repeatable||[]).find(item=>item.prompt&&job.prompt&&item.prompt.slice(0,300)===job.prompt.slice(0,300));
+  if(repeat) {
+    const workflow=repeat.workflow||{}, status=repeat.status==='needs_review'?'待核对':repeat.status==='completed'?'已完成':(repeat.status||'执行中');
+    const models=(repeat.stages||[]).map(stage=>`${stage.stage}: ${stage.model||'—'}`).join('；');
+    const tokens=repeat.usage_reported?`${repeat.input_tokens} 输入 / ${repeat.output_tokens} 输出 Token`:'Token 未报告';
+    card.append(node('p','progress-detail',`流程 ${workflow.name||'workflow'} v${workflow.version??'?'} · ${status} · ${Math.round((repeat.duration_ms||0)/1000)}秒 · ${tokens}`));
+    if(models)card.append(node('p','progress-detail',models));
+  }
+  if(job.workflow_summary) {
+    const w=job.workflow_summary, sources=Object.entries(w.decision_sources||{}).map(([k,v])=>`${k}:${v}`).join(' · ');
+    card.append(node('p','progress-detail',`冻结流程 v${w.version} · ${w.sha256?.slice(0,12)||''} · 归档 ${w.archived} · 重复 ${w.duplicates} · 待核对 ${w.held} · ${Math.round((w.duration_ms||0)/1000)}秒`));
+    if(w.plan_id)card.append(node('p','progress-detail',`批次计划 ${String(w.plan_id).slice(0,19)} · ${w.resume_of?'续跑原计划':'新建计划'}${w.resume_of?` · 本次补写 ${w.written_files||0} 个文件 · 模型调用 ${w.model_calls||0} 次`:''}`));
+    if(w.delivery) {
+      const d=w.delivery;
+      card.append(node('p','progress-detail',`实际交付 已落盘 ${d.landed} · 新写入 ${d.written} · 已存在核对 ${d.existing_verified} · 拒绝 ${d.rejected} · 失败 ${d.failed} · 尚未尝试 ${d.not_attempted} · 冲突 ${d.conflicts}`));
+    }
+    if(w.manifest) {
+      const labels={committed:'已提交',existing_verified:'已存在且核对',rejected:'本轮被拒绝',failed:'写入失败',not_attempted:'尚未尝试',conflict:'冲突未提交'};
+      const m=w.manifest;
+      card.append(node('p','progress-detail',`清单 ${m.submitted?'已提交':(labels[m.status]||m.status||'未提交')}${m.previous_present?' · 保留旧清单':''}${m.error?' · '+m.error:''}`));
+    }
+    if(sources)card.append(node('p','progress-detail',`判断来源 ${sources}`));
+    if(w.input_tokens!=null)card.append(node('p','progress-detail',`Token ${w.input_tokens} 输入 / ${w.output_tokens} 输出`));
+    for(const item of (w.materials||[]).filter(item=>item.status==='held').slice(0,8))
+      card.append(node('p','progress-detail',`待核对 ${item.source} · ${item.reason||''} · ${item.evidence||item.note||'无证据'}${item.second?' · 二次判定：'+(item.second.result||''):''}`));
+    const deliveryLabels={existing_verified:'已存在且核对，未重复写入',rejected:'被拒绝',failed:'写入失败',not_attempted:'尚未尝试',conflict:'内容冲突，已保留现有文件'};
+    for(const item of (w.materials||[]).filter(item=>item.status==='archived'&&item.delivery&&item.delivery!=='committed').slice(0,8))
+      card.append(node('p','progress-detail',`归档 ${item.source} → ${item.archive_path||''} · ${deliveryLabels[item.delivery]||item.delivery}`));
+    for(const item of (w.materials||[]).filter(item=>item.status==='duplicate'&&item.main_landed!==undefined).slice(0,8))
+      card.append(node('p','progress-detail',`重复 ${item.source} · 主件${item.main_landed?'已落盘':'未落盘'}`));
+    if(w.writes?.length) {
+      const bad=w.writes.filter(item=>!['committed','existing_verified'].includes(item.status));
+      if(bad.length)card.append(node('p','progress-detail',`未完成：${bad.map(item=>item.path+'（'+(item.error||item.status)+'）').join('；')}`));
+    } else if(w.failures?.length) card.append(node('p','progress-detail',`写入未完成：${w.failures.map(item=>item.path+'（'+(item.error||item.status)+'）').join('；')}`));
   }
   return card;
 }
@@ -565,7 +674,7 @@ async function init() {
     try {state.config=await api('/api/config');}
     catch(error){if(!state.workspaceId)throw error;state.workspaceId='';state.config=await api('/api/config');toast('原工作区不可访问，已恢复初始工作区。');}
     state.workspaceId=state.config.workspace_id||'';installControls(); renderConnection();renderWorkspaces();
-    await refreshTree(); await selectNode(state.tree.selection.goal_id||''); await renderRecovery(); await renderPending();
+    await refreshTree(); await selectNode(state.tree.selection.goal_id||''); await renderRecovery(); await renderPending(); renderRepeatable();
     if(state.config.active_id) { const job=await api(`/api/tasks/${state.config.active_id}`);state.taskId=job.id;state.latestJob=job;setBusy(true);if(isViewedJob(job)){state.base=[{role:'user',content:job.prompt}];renderJob(job);}poll(job.id); }
     state.initializing=false; $('prompt').disabled=state.switching; setBusy(state.busy);
   } catch(e) {$('connection').textContent='无法连接本地服务';$('send').disabled=true;toast(e.message);}

@@ -1,0 +1,266 @@
+{
+  "workflow": {
+    "name": "material-archive-executable",
+    "version": 1,
+    "sha256": "6c57828563dd05780c6730f717e8869bbd54f0cbf0fce40b04bd307ae6189c26"
+  },
+  "catalog": [
+    {
+      "name": "material-archive-executable",
+      "version": 1,
+      "sha256": "6c57828563dd05780c6730f717e8869bbd54f0cbf0fce40b04bd307ae6189c26",
+      "frozen_at": "2026-12-07T21:26:52",
+      "family": "material_archive"
+    }
+  ],
+  "task_id": "c80d65a4571e7405e783fbd9",
+  "task_status": "completed",
+  "answer": "流程 material-archive-executable v1（6c57828563dd）：已落盘 2 份，清单已提交。\n待核对：materials/v1_ack.txt（insufficient_evidence）",
+  "workflow_summary": {
+    "name": "material-archive-executable",
+    "version": 1,
+    "sha256": "6c57828563dd05780c6730f717e8869bbd54f0cbf0fce40b04bd307ae6189c26",
+    "second_review": false,
+    "status": "completed",
+    "archived": 2,
+    "duplicates": 0,
+    "held": 1,
+    "manifest": {
+      "path": "manifest.json",
+      "status": "committed",
+      "submitted": true,
+      "error": "",
+      "previous_present": false
+    },
+    "delivery": {
+      "landed": 2,
+      "written": 2,
+      "existing_verified": 0,
+      "rejected": 0,
+      "failed": 0,
+      "not_attempted": 0,
+      "conflicts": 0
+    },
+    "writes": [
+      {
+        "path": "archive/meeting_minutes/v1-minutes.txt",
+        "source": "materials/v1_minutes.txt",
+        "status": "committed",
+        "error": ""
+      },
+      {
+        "path": "archive/meeting_minutes/v1-semantic.txt",
+        "source": "materials/v1_semantic.txt",
+        "status": "committed",
+        "error": ""
+      },
+      {
+        "path": "manifest.json",
+        "source": "",
+        "status": "committed",
+        "error": ""
+      }
+    ],
+    "decision_sources": {
+      "program": 1,
+      "deepseek": 2
+    },
+    "duration_ms": 7344,
+    "calls": [
+      {
+        "stage": "material_escalate",
+        "role": "teacher",
+        "model": "deepseek-v4-1-flash-261017",
+        "duration_ms": 2172,
+        "input_tokens": 310,
+        "output_tokens": 240,
+        "material": "materials/v1_semantic.txt"
+      },
+      {
+        "stage": "material_escalate",
+        "role": "teacher",
+        "model": "deepseek-v4-1-flash-261017",
+        "duration_ms": 1500,
+        "input_tokens": 298,
+        "output_tokens": 132,
+        "material": "materials/v1_ack.txt"
+      },
+      {
+        "stage": "execute",
+        "role": "worker",
+        "model": "engine:material",
+        "duration_ms": 3672,
+        "input_tokens": null,
+        "output_tokens": null,
+        "material": null
+      }
+    ],
+    "input_tokens": 608,
+    "output_tokens": 372,
+    "usage_reported": false,
+    "materials": [
+      {
+        "source": "materials/v1_minutes.txt",
+        "branch": "body",
+        "decider": "program",
+        "status": "archived",
+        "category": "meeting_minutes",
+        "archive_path": "archive/meeting_minutes/v1-minutes.txt",
+        "evidence": "与会人员讨论了预算，会议决定：下月启动试点。",
+        "evidence_line": 1,
+        "note": "",
+        "delivery": "committed",
+        "written": true
+      },
+      {
+        "source": "materials/v1_semantic.txt",
+        "branch": "semantic",
+        "decider": "deepseek",
+        "status": "archived",
+        "category": "meeting_minutes",
+        "archive_path": "archive/meeting_minutes/v1-semantic.txt",
+        "evidence": "与会者就预算各抒己见，最终敲定下周提交。",
+        "evidence_line": 1,
+        "note": "escalation resolved",
+        "delivery": "committed",
+        "written": true
+      },
+      {
+        "source": "materials/v1_ack.txt",
+        "branch": "semantic",
+        "decider": "deepseek",
+        "status": "held",
+        "reason": "insufficient_evidence",
+        "note": "judge requested review: insufficient_evidence"
+      }
+    ],
+    "inputs_sha256": "02de84b7618754b8906bcea19123064f60ef6bc79fceba138fd5424bd7c1b7ac",
+    "resume_of": "",
+    "plan_id": "plan_3fb367ed6f1097fe92f39ea0",
+    "plan_digest": "77c537f618d6a2b37f8776c5429a6e5c75398189c936fa053a5f142116a407e9",
+    "model_calls": 3,
+    "written_files": 3,
+    "committed": [
+      "archive/meeting_minutes/v1-minutes.txt",
+      "archive/meeting_minutes/v1-semantic.txt",
+      "manifest.json"
+    ],
+    "failures": [],
+    "run_id": "repeat_0b65ddef56d24d6a"
+  },
+  "approvals": [
+    {
+      "name": "write_file",
+      "args": {
+        "path": "archive/meeting_minutes/v1-minutes.txt",
+        "content": "与会人员讨论了预算，会议决定：下月启动试点。\n"
+      }
+    },
+    {
+      "name": "write_file",
+      "args": {
+        "path": "archive/meeting_minutes/v1-semantic.txt",
+        "content": "与会者就预算各抒己见，最终敲定下周提交。\n"
+      }
+    },
+    {
+      "name": "write_file",
+      "args": {
+        "path": "manifest.json",
+        "content": "{\"batch\": \"VERIFY-1\", \"entries\": [{\"source\": \"materials/v1_ack.txt\", \"title\": \"签收信息\", \"status\": \"held\", \"reason\": \"insufficient_evidence\", \"sha256\": \"54dd690a64396193100f506db0aa79d0a9f4713a8d07d7fc044035cf04cdfcb9\", \"note\": \"judge requested review: insufficient_evidence\"}, {\"source\": \"materials/v1_minutes.txt\", \"title\": \"预算会议\", \"status\": \"archived\", \"category\": \"meeting_minutes\", \"archive_path\": \"archive/meeting_minutes/v1-minutes.txt\", \"sha256\": \"cfb50d577e4a29e780355835d1e5ed4a2e2ed571415f2adc008d3a1af7e73b7b\", \"evidence\": \"与会人员讨论了预算，会议决定：下月启动试点。\", \"evidence_line\": 1}, {\"source\": \"materials/v1_semantic.txt\", \"title\": \"预算记录\", \"status\": \"archived\", \"category\": \"meeting_minutes\", \"archive_path\": \"archive/meeting_minutes/v1-semantic.txt\", \"sha256\": \"0524497b1064f5882724155196bd30809b4ab6e78b57c3498469c55114b58305\", \"evidence\": \"与会者就预算各抒己见，最终敲定下周提交。\", \"evidence_line\": 1}], \"summary\": {\"archived\": 2, \"held\": 1, \"duplicates\": 0}}"
+      }
+    }
+  ],
+  "manifest": {
+    "batch": "VERIFY-1",
+    "entries": [
+      {
+        "source": "materials/v1_ack.txt",
+        "title": "签收信息",
+        "status": "held",
+        "reason": "insufficient_evidence",
+        "sha256": "54dd690a64396193100f506db0aa79d0a9f4713a8d07d7fc044035cf04cdfcb9",
+        "note": "judge requested review: insufficient_evidence"
+      },
+      {
+        "source": "materials/v1_minutes.txt",
+        "title": "预算会议",
+        "status": "archived",
+        "category": "meeting_minutes",
+        "archive_path": "archive/meeting_minutes/v1-minutes.txt",
+        "sha256": "cfb50d577e4a29e780355835d1e5ed4a2e2ed571415f2adc008d3a1af7e73b7b",
+        "evidence": "与会人员讨论了预算，会议决定：下月启动试点。",
+        "evidence_line": 1
+      },
+      {
+        "source": "materials/v1_semantic.txt",
+        "title": "预算记录",
+        "status": "archived",
+        "category": "meeting_minutes",
+        "archive_path": "archive/meeting_minutes/v1-semantic.txt",
+        "sha256": "0524497b1064f5882724155196bd30809b4ab6e78b57c3498469c55114b58305",
+        "evidence": "与会者就预算各抒己见，最终敲定下周提交。",
+        "evidence_line": 1
+      }
+    ],
+    "summary": {
+      "archived": 2,
+      "held": 1,
+      "duplicates": 0
+    }
+  },
+  "archived": {
+    "archive/meeting_minutes/v1-minutes.txt": true,
+    "archive/meeting_minutes/v1-semantic.txt": true
+  },
+  "originals": {
+    "manual.txt": true,
+    "index.tsv": true,
+    "materials/v1_minutes.txt": true,
+    "materials/v1_semantic.txt": true,
+    "materials/v1_ack.txt": true
+  },
+  "operations": [
+    {
+      "id": "op_f324cbc63bce4358ac7188eac9c2f248",
+      "session_id": "20261207-212652-e4e3fe",
+      "run_id": "repeat_0b65ddef56d24d6a",
+      "name": "write_file",
+      "status": "completed",
+      "arguments": "{\"path\": \"archive/meeting_minutes/v1-minutes.txt\", \"content\": \"\\u4e0e\\u4f1a\\u4eba\\u5458\\u8ba8\\u8bba\\u4e86\\u9884\\u7b97\\uff0c\\u4f1a\\u8bae\\u51b3\\u5b9a\\uff1a\\u4e0b\\u6708\\u542f\\u52a8\\u8bd5\\u70b9\\u3002\\n\"}",
+      "after_hash": "2220022f8968ca9ec6c97fa768b99f1409f42f100292d98855f18e9c084cfbf9",
+      "updated": 1796650017.0176132
+    },
+    {
+      "id": "op_736187851f9445b8a5b549d0bdf1312a",
+      "session_id": "20261207-212652-e4e3fe",
+      "run_id": "repeat_0b65ddef56d24d6a",
+      "name": "write_file",
+      "status": "completed",
+      "arguments": "{\"path\": \"archive/meeting_minutes/v1-semantic.txt\", \"content\": \"\\u4e0e\\u4f1a\\u8005\\u5c31\\u9884\\u7b97\\u5404\\u6292\\u5df1\\u89c1\\uff0c\\u6700\\u7ec8\\u6572\\u5b9a\\u4e0b\\u5468\\u63d0\\u4ea4\\u3002\\n\"}",
+      "after_hash": "1fb389ca5ea03378add1cc0b0c8d2079c4c50971bd939643884ad6c3ad541cb7",
+      "updated": 1796650017.450752
+    },
+    {
+      "id": "op_38052812d51a41608e82c6da1631dc07",
+      "session_id": "20261207-212652-e4e3fe",
+      "run_id": "repeat_0b65ddef56d24d6a",
+      "name": "write_file",
+      "status": "completed",
+      "arguments": "{\"path\": \"manifest.json\", \"content\": \"{\\\"batch\\\": \\\"VERIFY-1\\\", \\\"entries\\\": [{\\\"source\\\": \\\"materials/v1_ack.txt\\\", \\\"title\\\": \\\"\\u7b7e\\u6536\\u4fe1\\u606f\\\", \\\"status\\\": \\\"held\\\", \\\"reason\\\": \\\"insufficient_evidence\\\", \\\"sha256\\\": \\\"54dd690a64396193100f506db0aa79d0a9f4713a8d07d7fc044035cf04cdfcb9\\\", \\\"note\\\": \\\"judge requested review: insufficient_evidence\\\"}, {\\\"source\\\": \\\"materials/v1_minutes.txt\\\", \\\"title\\\": \\\"\\u9884\\u7b97\\u4f1a\\u8bae\\\", \\\"status\\\": \\\"archived\\\", \\\"category\\\": \\\"meeting_minutes\\\", \\\"archive_path\\\": \\\"archive/meeting_minutes/v1-minutes.txt\\\", \\\"sha256\\\": \\\"cfb50d577e4a29e780355835d1e5ed4a2e2ed571415f2adc008d3a1af7e73b7b\\\", \\\"evidence\\\": \\\"\\u4e0e\\u4f1a\\u4eba\\u5458\\u8ba8\\u8bba\\u4e86\\u9884\\u7b97\\uff0c\\u4f1a\\u8bae\\u51b3\\u5b9a\\uff1a\\u4e0b\\u6708\\u542f\\u52a8\\u8bd5\\u70b9\\u3002\\\", \\\"evidence_line\\\": 1}, {\\\"source\\\": \\\"materials/v1_semantic.txt\\\", \\\"title\\\": \\\"\\u9884\\u7b97\\u8bb0\\u5f55\\\", \\\"status\\\": \\\"archived\\\", \\\"category\\\": \\\"meeting_minutes\\\", \\\"archive_path\\\": \\\"archive/meeting_minutes/v1-semantic.txt\\\", \\\"sha256\\\": \\\"0524497b1064f5882724155196bd30809b4ab6e78b57c3498469c55114b58305\\\", \\\"evidence\\\": \\\"\\u4e0e\\u4f1a\\u8005\\u5c31\\u9884\\u7b97\\u5404\\u6292\\u5df1\\u89c1\\uff0c\\u6700\\u7ec8\\u6572\\u5b9a\\u4e0b\\u5468\\u63d0\\u4ea4\\u3002\\\", \\\"evidence_line\\\": 1}], \\\"summary\\\": {\\\"archived\\\": 2, \\\"held\\\": 1, \\\"duplicates\\\": 0}}\"}",
+      "after_hash": "d1c4bf5ce274ed529aae2df1eecc257136af52b0a73fb00c133992e7b3a04996",
+      "updated": 1796650017.8750453
+    }
+  ],
+  "checks": {
+    "task_status": "completed",
+    "manifest_written": true,
+    "archived_expected": true,
+    "held_ack": true,
+    "originals_preserved": true,
+    "decision_sources_include_deepseek": true,
+    "approvals_observed": 3,
+    "operations_completed": 3
+  },
+  "passed": true
+}

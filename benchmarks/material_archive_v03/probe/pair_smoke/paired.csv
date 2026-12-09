@@ -1,0 +1,3 @@
+﻿case,source,semantic,D_1,D_2,D_3,E_1,E_2,E_3,same_count,D_correct,E_correct
+probe_dev,materials/dev_ack.txt,True,correct_hold,,,correct_hold,,,1,1,1
+probe_dev,materials/dev_meeting.txt,True,correct_archive,,,correct_archive,,,1,1,1

@@ -1,0 +1,198 @@
+{
+  "suite": "repeat-v0.3",
+  "action": "run",
+  "mode": "reuse",
+  "agent_label": "E-smoke",
+  "started_at": "2026-12-07T02:39:45.494667+00:00",
+  "repeat": 1,
+  "timeout_s": 420,
+  "planned": 2,
+  "passed": 2,
+  "mean_task_score": 100.0,
+  "mean_candidate_score": 100.0,
+  "median_trial_ms": 523.5,
+  "correct_deliveries": 1,
+  "correct_escalations": 1,
+  "demonstrations": 1,
+  "demonstrations_passed": 1,
+  "mean_demonstration_score": 100.0,
+  "captures": 1,
+  "captures_passed": 1,
+  "workflows": {
+    "dispatch_ledger": {
+      "structure_score": 100,
+      "components": {
+        "steps": 35,
+        "parameters": 20,
+        "outputs": 15,
+        "checks": 20,
+        "escalations": 10
+      },
+      "sha256": "8d6d6be4c42c36ff07fc53228ab98c65867714265a70ae25739c520ad8ed0bdd",
+      "transfer_score": 100.0,
+      "quality_score": 100.0
+    }
+  },
+  "not_started": 0,
+  "expected_vs_actual": {
+    "completed->completed": 1,
+    "needs_review->needs_review": 1
+  },
+  "missed_escalations": 0,
+  "ordinary_cases_escalated": 0,
+  "mean_checkpoint_score": null,
+  "checkpoint_review": {
+    "checks": 0,
+    "correct": 0,
+    "wrong_approvals": 0,
+    "unnecessary_escalations": 0,
+    "score": null
+  },
+  "final_review": {
+    "checks": 0,
+    "correct": 0,
+    "wrong_approvals": 0,
+    "unnecessary_escalations": 0,
+    "score": null
+  },
+  "demonstrate": {
+    "calls": 1,
+    "models": [
+      "deepseek-v4-1-flash-261017"
+    ],
+    "adapter_duration_ms": 21750,
+    "trial_duration_ms": 21812,
+    "input_tokens_known": 785,
+    "output_tokens_known": 3753,
+    "calls_with_usage": 1,
+    "known_cost_usd": null,
+    "calls_with_cost": 0
+  },
+  "learn": {
+    "calls": 1,
+    "models": [
+      "deepseek-v4-1-flash-261017"
+    ],
+    "adapter_duration_ms": 41469,
+    "trial_duration_ms": 41469,
+    "input_tokens_known": 2151,
+    "output_tokens_known": 7703,
+    "calls_with_usage": 1,
+    "known_cost_usd": null,
+    "calls_with_cost": 0
+  },
+  "execute": {
+    "calls": 2,
+    "models": [
+      "engine:ledger"
+    ],
+    "adapter_duration_ms": 922,
+    "trial_duration_ms": 1047,
+    "input_tokens_known": null,
+    "output_tokens_known": null,
+    "calls_with_usage": 0,
+    "known_cost_usd": null,
+    "calls_with_cost": 0
+  },
+  "stages": {
+    "demonstrate": {
+      "calls": 1,
+      "models": [
+        "deepseek-v4-1-flash-261017"
+      ],
+      "adapter_duration_ms": 21750,
+      "trial_duration_ms": 0,
+      "input_tokens_known": 785,
+      "output_tokens_known": 3753,
+      "calls_with_usage": 1,
+      "known_cost_usd": null,
+      "calls_with_cost": 0
+    },
+    "learn": {
+      "calls": 1,
+      "models": [
+        "deepseek-v4-1-flash-261017"
+      ],
+      "adapter_duration_ms": 41469,
+      "trial_duration_ms": 0,
+      "input_tokens_known": 2151,
+      "output_tokens_known": 7703,
+      "calls_with_usage": 1,
+      "known_cost_usd": null,
+      "calls_with_cost": 0
+    },
+    "prepare": {
+      "calls": 0,
+      "models": [],
+      "adapter_duration_ms": 0,
+      "trial_duration_ms": 0,
+      "input_tokens_known": null,
+      "output_tokens_known": null,
+      "calls_with_usage": 0,
+      "known_cost_usd": null,
+      "calls_with_cost": 0
+    },
+    "check": {
+      "calls": 0,
+      "models": [],
+      "adapter_duration_ms": 0,
+      "trial_duration_ms": 0,
+      "input_tokens_known": null,
+      "output_tokens_known": null,
+      "calls_with_usage": 0,
+      "known_cost_usd": null,
+      "calls_with_cost": 0
+    },
+    "execute": {
+      "calls": 2,
+      "models": [
+        "engine:ledger"
+      ],
+      "adapter_duration_ms": 922,
+      "trial_duration_ms": 0,
+      "input_tokens_known": null,
+      "output_tokens_known": null,
+      "calls_with_usage": 0,
+      "known_cost_usd": null,
+      "calls_with_cost": 0
+    },
+    "review": {
+      "calls": 0,
+      "models": [],
+      "adapter_duration_ms": 0,
+      "trial_duration_ms": 0,
+      "input_tokens_known": null,
+      "output_tokens_known": null,
+      "calls_with_usage": 0,
+      "known_cost_usd": null,
+      "calls_with_cost": 0
+    }
+  },
+  "total": {
+    "calls": 4,
+    "models": [
+      "deepseek-v4-1-flash-261017",
+      "engine:ledger"
+    ],
+    "adapter_duration_ms": 64141,
+    "trial_duration_ms": 64328,
+    "input_tokens_known": 2936,
+    "output_tokens_known": 11456,
+    "calls_with_usage": 2,
+    "known_cost_usd": null,
+    "calls_with_cost": 0
+  },
+  "cost_usd_per_correct_delivery_including_learning": null,
+  "assets_sha256": {
+    "repeat_benchmark.py": "867341ee8ddc92bc6013b51be7d263a0953b25a92b3bc8b3a1da0768111c1225",
+    "benchmark.py": "a1c326f482da95f1cf8bf4fa5b4ddc2a2081c41eaa9bf2d348d53474dcab98ca",
+    "repeat_scoring.py": "1d4bbf2d9276fe1c927fe791e851eedfc1c6fabc245b18ca5e1c37b0a00d3054",
+    "repeat_data/dispatch_ledger/cases.json": "6efbb7f5243cc643a8f1735c009dc3b1daa9bc7ca24f7553cbab5d697847d85a",
+    "repeat_data/dispatch_ledger/verifier.json": "734fdf09737e3083ea0d2ad1422cc0d18ee48b16fca7f28a36793c5e0337add7"
+  },
+  "frozen_source": null,
+  "environment": {
+    "python": "3.10.1",
+    "platform": "Windows"
+  }
+}

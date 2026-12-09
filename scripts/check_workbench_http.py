@@ -76,7 +76,8 @@ def main():
             return wait(task_id, lambda j: j["status"] in {"completed", "failed", "stopped"})
 
         try:
-            assert "CodeTrail" in opener.open(base).read().decode("utf-8")
+            page = opener.open(base).read().decode("utf-8")
+            assert "GoalTree" in page or "CodeTrail" in page
             for path in ("/app.js", "/style.css"):
                 assert opener.open(base + path).status == 200
             cases.append("页面与静态资源")

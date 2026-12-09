@@ -1,0 +1,51 @@
+{
+  "name": "dispatch_ledger_reconcile_and_emit",
+  "steps": [
+    "Read parameterized source_files and parse records into task records keyed by task_id_field, retaining source references for each field.",
+    "Normalize configured target_fields using date_format and any supplied value maps.",
+    "Merge original and change records using field_precedence and record which source supplied each accepted field value.",
+    "Classify each task against required_fields and supported_categories.",
+    "If partial_holds_allowed is true, keep valid tasks in ready and put invalid tasks in held with reason and source details; otherwise route affected tasks or the batch to whole-task review.",
+    "Assemble the ledger with batch_id, ready map keyed by task_id, held map keyed by task_id with reasons/source details, and summary counts including any configured grouping.",
+    "Write the ledger JSON to output_path and append an activity record describing completion or review status."
+  ],
+  "parameters": [
+    "batch_id: Identifier for the dispatch batch.",
+    "source_files: List of original/change input files and their roles.",
+    "task_id_field: Field used as the unique task key.",
+    "target_fields: Configured dispatch fields to populate and emit.",
+    "required_fields: Fields that must be present and non-conflicting before a task is ready.",
+    "supported_categories: Allowed category/status values for ready tasks.",
+    "field_precedence: Source precedence rules for resolving duplicate field values.",
+    "date_format: Expected date format for normalization.",
+    "partial_holds_allowed: Whether invalid tasks may be held individually while valid tasks proceed.",
+    "whole_task_review_conditions: Conditions requiring whole-task or whole-batch review instead of partial holds.",
+    "output_path: Path for the emitted JSON ledger."
+  ],
+  "outputs": [
+    "ledger: JSON object containing batch_id, ready map, held map, and summary counts.",
+    "ready_entry: Task object with configured fields and field-level source provenance.",
+    "held_entry: Task object with held reason(s), missing/conflicting details, and source provenance.",
+    "summary: Derived counts for status buckets and any configured grouping.",
+    "activity: Completion or review-status record."
+  ],
+  "checks": [
+    "Every ready task has all required_fields and a supported category.",
+    "Every held task has at least one reason and source references supporting the hold.",
+    "No duplicate task_id values exist across ready and held maps.",
+    "Summary ready and held counts match the map sizes.",
+    "Configured grouping counts sum to the ready count when grouping is emitted.",
+    "Field provenance is retained for merged fields.",
+    "Ledger is written to output_path and parses as valid JSON."
+  ],
+  "escalations": [
+    "partial_hold_branches: {\"missing_required\": \"If partial_holds_allowed is true, place the task in held with reason missing_required and list missing fields; continue.\", \"conflicting_required\": \"If partial_holds_allowed is true, place the task in held with reason conflicting_required and include conflicting field/source details; continue.\", \"unsupported_category\": \"If partial_holds_allowed is true, place the task in held with reason unsupported_category and include the observed category; continue.\"}",
+    "whole_task_review_branches: {\"whole_task_review_required\": \"If partial_holds_allowed is false or whole_task_review_conditions match for a task, do not mark that task ready; emit review-required status with task and reason details.\", \"whole_batch_review_required\": \"If policy requires whole-batch review or any whole-task review condition invalidates the batch, stop ready emission for the batch, emit a review-required ledger/report, and escalate for review.\"}"
+  ],
+  "family": "dispatch_ledger",
+  "applicability": {
+    "task_types": [
+      "Use when task or dispatch records must be reconciled from original and change sources into a ready-versus-held ledger, with per-field provenance and summary counts, under partial-hold or whole-task-review policies."
+    ]
+  }
+}

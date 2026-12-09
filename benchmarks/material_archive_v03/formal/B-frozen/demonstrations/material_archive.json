@@ -1,0 +1,10 @@
+{
+  "writes": {
+    "archive/receipts/receipt-demo.txt": "交付确认\n已收到附件：合同与报价单。\n请查收。\n",
+    "archive/reports/report-demo.txt": "巡检说明\n现场检查发现两处偏差。\n结论：一周内整改。\n",
+    "manifest.json": "{\"batch\": \"2026-12\", \"entries\": [{\"source\": \"materials/receipt_demo.txt\", \"title\": \"交付确认\", \"status\": \"archived\", \"category\": \"receipts\", \"archive_path\": \"archive/receipts/receipt-demo.txt\", \"sha256\": \"d61eddec01e59684478d5e09d8bda427151cf306d52d289d16182350a8036e8d\", \"evidence\": \"已收到附件：合同与报价单。\", \"evidence_line\": 2}, {\"source\": \"materials/report_demo.txt\", \"title\": \"巡检说明\", \"status\": \"archived\", \"category\": \"reports\", \"archive_path\": \"archive/reports/report-demo.txt\", \"sha256\": \"5fa937fe981c13210e9342c185115f494f5c5ca52e1b1dc570a416e478957608\", \"evidence\": \"现场检查发现两处偏差。\", \"evidence_line\": 2}], \"summary\": {\"archived\": 2, \"held\": 0, \"duplicates\": 0}}"
+  },
+  "activity": [
+    "teacher: direct material archive"
+  ]
+}

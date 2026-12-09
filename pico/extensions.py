@@ -179,7 +179,7 @@ class StdioMCP:
             raise TimeoutError('MCP call deadline exceeded')
         try:
             handshake = request(1, 'initialize', {'protocolVersion': '2025-06-18', 'capabilities': {},
-                                                 'clientInfo': {'name': 'CodeTrail', 'version': '0.2'}})
+                                                 'clientInfo': {'name': 'GoalTree', 'version': '0.2'}})
             if handshake.get('protocolVersion') != '2025-06-18' or 'tools' not in handshake.get('capabilities', {}):
                 raise ValueError('MCP server did not negotiate supported tool protocol')
             send({'method': 'notifications/initialized'})

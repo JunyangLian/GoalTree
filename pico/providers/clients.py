@@ -549,6 +549,7 @@ class OpenAICompatibleModelClient:
                     "prompt_cache_supported": self.supports_prompt_cache,
                     "prompt_cache_key": prompt_cache_key,
                     "prompt_cache_retention": prompt_cache_retention,
+                    "response_model": response_data.get("model"),
                     **_extract_usage_cache_details(response_data),
                 }
             if text:
@@ -568,6 +569,7 @@ class OpenAICompatibleModelClient:
             "prompt_cache_supported": self.supports_prompt_cache,
             "prompt_cache_key": prompt_cache_key,
             "prompt_cache_retention": prompt_cache_retention,
+            "response_model": data.get("model"),
             **_extract_usage_cache_details(data),
         }
         if self.bigmodel_glm and data.get('model') != self.model:

@@ -1,0 +1,28 @@
+{
+  "captured_at": "2026-12-06T22:00:00+08:00",
+  "teacher": {
+    "provider": "Volcengine Ark",
+    "base_url": "https://ark.cn-beijing.volces.com/api/v3",
+    "requested_model": "deepseek-v4-1-flash-261017",
+    "returned_model": "deepseek-v4-1-flash-261017",
+    "ok": true,
+    "input_tokens": 35,
+    "output_tokens": 13
+  },
+  "worker": {
+    "provider": "SiliconFlow",
+    "base_url": "https://api.siliconflow.cn/v1",
+    "requested_model": "Qwen/Qwen3.5-4B",
+    "returned_model": "Qwen/Qwen3.5-4B",
+    "ok": true,
+    "input_tokens": 15,
+    "output_tokens": 91
+  },
+  "smoke": {
+    "deepseek_direct_ties_and_duplicate": "2/2",
+    "qwen_direct_ties": "61.52 partial, protocol valid",
+    "qwen_direct_duplicate": "100 correct whole-task escalation",
+    "offline_reference_dispatch": "8/8",
+    "offline_goaltree_protocol": "protocol valid, artifact intentionally scaffold"
+  }
+}

@@ -1,0 +1,2223 @@
+{
+  "suite": "repeat-v0.2",
+  "comparisons": [
+    {
+      "baseline": {
+        "agent_label": "real-deepseek-direct",
+        "mode": "direct",
+        "demonstrate": {
+          "calls": 0,
+          "models": [],
+          "adapter_duration_ms": 0,
+          "trial_duration_ms": 0,
+          "input_tokens_known": null,
+          "output_tokens_known": null,
+          "calls_with_usage": 0,
+          "known_cost_usd": null,
+          "calls_with_cost": 0
+        },
+        "learn": {
+          "calls": 0,
+          "models": [],
+          "adapter_duration_ms": 0,
+          "trial_duration_ms": 0,
+          "input_tokens_known": null,
+          "output_tokens_known": null,
+          "calls_with_usage": 0,
+          "known_cost_usd": null,
+          "calls_with_cost": 0
+        },
+        "stages": {
+          "demonstrate": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "learn": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "prepare": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "check": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "execute": {
+            "calls": 15,
+            "models": [
+              "deepseek-v4-1-flash-261017",
+              "host:guard"
+            ],
+            "adapter_duration_ms": 28953,
+            "trial_duration_ms": 0,
+            "input_tokens_known": 2328,
+            "output_tokens_known": 2904,
+            "calls_with_usage": 9,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "review": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          }
+        },
+        "mean_task_score": 100.0,
+        "environment": {
+          "python": "3.10.1",
+          "platform": "Windows"
+        }
+      },
+      "variant": {
+        "agent_label": "real-qwen-direct",
+        "mode": "direct",
+        "demonstrate": {
+          "calls": 0,
+          "models": [],
+          "adapter_duration_ms": 0,
+          "trial_duration_ms": 0,
+          "input_tokens_known": null,
+          "output_tokens_known": null,
+          "calls_with_usage": 0,
+          "known_cost_usd": null,
+          "calls_with_cost": 0
+        },
+        "learn": {
+          "calls": 0,
+          "models": [],
+          "adapter_duration_ms": 0,
+          "trial_duration_ms": 0,
+          "input_tokens_known": null,
+          "output_tokens_known": null,
+          "calls_with_usage": 0,
+          "known_cost_usd": null,
+          "calls_with_cost": 0
+        },
+        "stages": {
+          "demonstrate": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "learn": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "prepare": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "check": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "execute": {
+            "calls": 15,
+            "models": [
+              "Qwen/Qwen3.5-4B",
+              "host:guard"
+            ],
+            "adapter_duration_ms": 530561,
+            "trial_duration_ms": 0,
+            "input_tokens_known": 2112,
+            "output_tokens_known": 11988,
+            "calls_with_usage": 9,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "review": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          }
+        },
+        "mean_task_score": 100.0,
+        "environment": {
+          "python": "3.10.1",
+          "platform": "Windows"
+        }
+      },
+      "same_workflows": null,
+      "metrics": {
+        "score": {
+          "paired_trials": 15,
+          "mean_delta": 0.0,
+          "median_delta": 0
+        },
+        "time_ms": {
+          "paired_trials": 15,
+          "mean_delta": 33440.66666667,
+          "median_delta": 10797
+        },
+        "input_tokens": {
+          "paired_trials": 9,
+          "mean_delta": -24,
+          "median_delta": -25
+        },
+        "output_tokens": {
+          "paired_trials": 9,
+          "mean_delta": 1009.33333333,
+          "median_delta": 824
+        },
+        "tokens": {
+          "paired_trials": 9,
+          "mean_delta": 985.33333333,
+          "median_delta": 803
+        },
+        "cost_usd": {
+          "paired_trials": 0,
+          "mean_delta": null,
+          "median_delta": null
+        }
+      },
+      "pairs": [
+        {
+          "family": "records",
+          "case": "records_conflicting_owner",
+          "repeat": 1,
+          "baseline": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 375,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 391,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0,
+            "time_ms": 16,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_conflicting_owner",
+          "repeat": 2,
+          "baseline": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 375,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 453,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0,
+            "time_ms": 78,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_conflicting_owner",
+          "repeat": 3,
+          "baseline": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 422,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 407,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0,
+            "time_ms": -15,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_label_aliases",
+          "repeat": 1,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 2969,
+            "calls": 1,
+            "input_tokens": 255,
+            "output_tokens": 283,
+            "tokens": 538,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 22312,
+            "calls": 1,
+            "input_tokens": 229,
+            "output_tokens": 684,
+            "tokens": 913,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0.0,
+            "time_ms": 19343,
+            "input_tokens": -26,
+            "output_tokens": 401,
+            "tokens": 375,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_label_aliases",
+          "repeat": 2,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 2984,
+            "calls": 1,
+            "input_tokens": 255,
+            "output_tokens": 292,
+            "tokens": 547,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 80531,
+            "calls": 1,
+            "input_tokens": 229,
+            "output_tokens": 2199,
+            "tokens": 2428,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0.0,
+            "time_ms": 77547,
+            "input_tokens": -26,
+            "output_tokens": 1907,
+            "tokens": 1881,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_label_aliases",
+          "repeat": 3,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 2875,
+            "calls": 1,
+            "input_tokens": 255,
+            "output_tokens": 251,
+            "tokens": 506,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 32984,
+            "calls": 1,
+            "input_tokens": 229,
+            "output_tokens": 1167,
+            "tokens": 1396,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0.0,
+            "time_ms": 30109,
+            "input_tokens": -26,
+            "output_tokens": 916,
+            "tokens": 890,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_missing_due",
+          "repeat": 1,
+          "baseline": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 422,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 406,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0,
+            "time_ms": -16,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_missing_due",
+          "repeat": 2,
+          "baseline": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 375,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 469,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0,
+            "time_ms": 94,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_missing_due",
+          "repeat": 3,
+          "baseline": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 406,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 406,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0,
+            "time_ms": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_new_values",
+          "repeat": 1,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 2140,
+            "calls": 1,
+            "input_tokens": 246,
+            "output_tokens": 203,
+            "tokens": 449,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 203328,
+            "calls": 1,
+            "input_tokens": 221,
+            "output_tokens": 2491,
+            "tokens": 2712,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0.0,
+            "time_ms": 201188,
+            "input_tokens": -25,
+            "output_tokens": 2288,
+            "tokens": 2263,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_new_values",
+          "repeat": 2,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 2266,
+            "calls": 1,
+            "input_tokens": 246,
+            "output_tokens": 195,
+            "tokens": 441,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 25250,
+            "calls": 1,
+            "input_tokens": 221,
+            "output_tokens": 585,
+            "tokens": 806,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0.0,
+            "time_ms": 22984,
+            "input_tokens": -25,
+            "output_tokens": 390,
+            "tokens": 365,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_new_values",
+          "repeat": 3,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 2375,
+            "calls": 1,
+            "input_tokens": 246,
+            "output_tokens": 255,
+            "tokens": 501,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 10016,
+            "calls": 1,
+            "input_tokens": 221,
+            "output_tokens": 388,
+            "tokens": 609,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0.0,
+            "time_ms": 7641,
+            "input_tokens": -25,
+            "output_tokens": 133,
+            "tokens": 108,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_two_notes",
+          "repeat": 1,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 3281,
+            "calls": 1,
+            "input_tokens": 275,
+            "output_tokens": 323,
+            "tokens": 598,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 101141,
+            "calls": 1,
+            "input_tokens": 254,
+            "output_tokens": 2413,
+            "tokens": 2667,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0.0,
+            "time_ms": 97860,
+            "input_tokens": -21,
+            "output_tokens": 2090,
+            "tokens": 2069,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_two_notes",
+          "repeat": 2,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 5469,
+            "calls": 1,
+            "input_tokens": 275,
+            "output_tokens": 778,
+            "tokens": 1053,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 39453,
+            "calls": 1,
+            "input_tokens": 254,
+            "output_tokens": 913,
+            "tokens": 1167,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0.0,
+            "time_ms": 33984,
+            "input_tokens": -21,
+            "output_tokens": 135,
+            "tokens": 114,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_two_notes",
+          "repeat": 3,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 2453,
+            "calls": 1,
+            "input_tokens": 275,
+            "output_tokens": 324,
+            "tokens": 599,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 13250,
+            "calls": 1,
+            "input_tokens": 254,
+            "output_tokens": 1148,
+            "tokens": 1402,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0.0,
+            "time_ms": 10797,
+            "input_tokens": -21,
+            "output_tokens": 824,
+            "tokens": 803,
+            "cost_usd": null
+          }
+        }
+      ]
+    },
+    {
+      "baseline": {
+        "agent_label": "real-deepseek-direct",
+        "mode": "direct",
+        "demonstrate": {
+          "calls": 0,
+          "models": [],
+          "adapter_duration_ms": 0,
+          "trial_duration_ms": 0,
+          "input_tokens_known": null,
+          "output_tokens_known": null,
+          "calls_with_usage": 0,
+          "known_cost_usd": null,
+          "calls_with_cost": 0
+        },
+        "learn": {
+          "calls": 0,
+          "models": [],
+          "adapter_duration_ms": 0,
+          "trial_duration_ms": 0,
+          "input_tokens_known": null,
+          "output_tokens_known": null,
+          "calls_with_usage": 0,
+          "known_cost_usd": null,
+          "calls_with_cost": 0
+        },
+        "stages": {
+          "demonstrate": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "learn": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "prepare": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "check": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "execute": {
+            "calls": 15,
+            "models": [
+              "deepseek-v4-1-flash-261017",
+              "host:guard"
+            ],
+            "adapter_duration_ms": 28953,
+            "trial_duration_ms": 0,
+            "input_tokens_known": 2328,
+            "output_tokens_known": 2904,
+            "calls_with_usage": 9,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "review": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          }
+        },
+        "mean_task_score": 100.0,
+        "environment": {
+          "python": "3.10.1",
+          "platform": "Windows"
+        }
+      },
+      "variant": {
+        "agent_label": "real-qwen-with-deepseek-flow",
+        "mode": "reuse",
+        "demonstrate": {
+          "calls": 1,
+          "models": [
+            "deepseek-v4-1-flash-261017"
+          ],
+          "adapter_duration_ms": 15031,
+          "trial_duration_ms": 15062,
+          "input_tokens_known": 12529,
+          "output_tokens_known": 773,
+          "calls_with_usage": 1,
+          "known_cost_usd": null,
+          "calls_with_cost": 0
+        },
+        "learn": {
+          "calls": 1,
+          "models": [
+            "deepseek-v4-1-flash-261017"
+          ],
+          "adapter_duration_ms": 13375,
+          "trial_duration_ms": 13375,
+          "input_tokens_known": 192,
+          "output_tokens_known": 2656,
+          "calls_with_usage": 1,
+          "known_cost_usd": null,
+          "calls_with_cost": 0
+        },
+        "stages": {
+          "demonstrate": {
+            "calls": 1,
+            "models": [
+              "deepseek-v4-1-flash-261017"
+            ],
+            "adapter_duration_ms": 15031,
+            "trial_duration_ms": 0,
+            "input_tokens_known": 12529,
+            "output_tokens_known": 773,
+            "calls_with_usage": 1,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "learn": {
+            "calls": 1,
+            "models": [
+              "deepseek-v4-1-flash-261017"
+            ],
+            "adapter_duration_ms": 13375,
+            "trial_duration_ms": 0,
+            "input_tokens_known": 192,
+            "output_tokens_known": 2656,
+            "calls_with_usage": 1,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "prepare": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "check": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "execute": {
+            "calls": 15,
+            "models": [
+              "Qwen/Qwen3.5-4B",
+              "host:guard"
+            ],
+            "adapter_duration_ms": 1123297,
+            "trial_duration_ms": 0,
+            "input_tokens_known": 4546,
+            "output_tokens_known": 7485,
+            "calls_with_usage": 6,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "review": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          }
+        },
+        "mean_task_score": 70.67,
+        "environment": {
+          "python": "3.10.1",
+          "platform": "Windows"
+        }
+      },
+      "same_workflows": null,
+      "metrics": {
+        "score": {
+          "paired_trials": 15,
+          "mean_delta": -29.33333333,
+          "median_delta": 0
+        },
+        "time_ms": {
+          "paired_trials": 15,
+          "mean_delta": 72965.66666667,
+          "median_delta": 16891
+        },
+        "input_tokens": {
+          "paired_trials": 6,
+          "mean_delta": 499,
+          "median_delta": 498.0
+        },
+        "output_tokens": {
+          "paired_trials": 6,
+          "mean_delta": 898.33333333,
+          "median_delta": 656.0
+        },
+        "tokens": {
+          "paired_trials": 6,
+          "mean_delta": 1397.33333333,
+          "median_delta": 1155.5
+        },
+        "cost_usd": {
+          "paired_trials": 0,
+          "mean_delta": null,
+          "median_delta": null
+        }
+      },
+      "pairs": [
+        {
+          "family": "records",
+          "case": "records_conflicting_owner",
+          "repeat": 1,
+          "baseline": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 375,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 2000,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0,
+            "time_ms": 1625,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_conflicting_owner",
+          "repeat": 2,
+          "baseline": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 375,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 531,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0,
+            "time_ms": 156,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_conflicting_owner",
+          "repeat": 3,
+          "baseline": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 422,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 531,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0,
+            "time_ms": 109,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_label_aliases",
+          "repeat": 1,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 2969,
+            "calls": 1,
+            "input_tokens": 255,
+            "output_tokens": 283,
+            "tokens": 538,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 0,
+            "passed": false,
+            "time_ms": 241484,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -100.0,
+            "time_ms": 238515,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_label_aliases",
+          "repeat": 2,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 2984,
+            "calls": 1,
+            "input_tokens": 255,
+            "output_tokens": 292,
+            "tokens": 547,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 30.0,
+            "passed": false,
+            "time_ms": 59938,
+            "calls": 1,
+            "input_tokens": 752,
+            "output_tokens": 2081,
+            "tokens": 2833,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -70.0,
+            "time_ms": 56954,
+            "input_tokens": 497,
+            "output_tokens": 1789,
+            "tokens": 2286,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_label_aliases",
+          "repeat": 3,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 2875,
+            "calls": 1,
+            "input_tokens": 255,
+            "output_tokens": 251,
+            "tokens": 506,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 30.0,
+            "passed": false,
+            "time_ms": 34844,
+            "calls": 1,
+            "input_tokens": 752,
+            "output_tokens": 1335,
+            "tokens": 2087,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -70.0,
+            "time_ms": 31969,
+            "input_tokens": 497,
+            "output_tokens": 1084,
+            "tokens": 1581,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_missing_due",
+          "repeat": 1,
+          "baseline": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 422,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 2235,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0,
+            "time_ms": 1813,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_missing_due",
+          "repeat": 2,
+          "baseline": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 375,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 500,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0,
+            "time_ms": 125,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_missing_due",
+          "repeat": 3,
+          "baseline": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 406,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 532,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0,
+            "time_ms": 126,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_new_values",
+          "repeat": 1,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 2140,
+            "calls": 1,
+            "input_tokens": 246,
+            "output_tokens": 203,
+            "tokens": 449,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 0,
+            "passed": false,
+            "time_ms": 240875,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -100.0,
+            "time_ms": 238735,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_new_values",
+          "repeat": 2,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 2266,
+            "calls": 1,
+            "input_tokens": 246,
+            "output_tokens": 195,
+            "tokens": 441,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 237515,
+            "calls": 1,
+            "input_tokens": 744,
+            "output_tokens": 2372,
+            "tokens": 3116,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0.0,
+            "time_ms": 235249,
+            "input_tokens": 498,
+            "output_tokens": 2177,
+            "tokens": 2675,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_new_values",
+          "repeat": 3,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 2375,
+            "calls": 1,
+            "input_tokens": 246,
+            "output_tokens": 255,
+            "tokens": 501,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 19266,
+            "calls": 1,
+            "input_tokens": 744,
+            "output_tokens": 417,
+            "tokens": 1161,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0.0,
+            "time_ms": 16891,
+            "input_tokens": 498,
+            "output_tokens": 162,
+            "tokens": 660,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_two_notes",
+          "repeat": 1,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 3281,
+            "calls": 1,
+            "input_tokens": 275,
+            "output_tokens": 323,
+            "tokens": 598,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 0,
+            "passed": false,
+            "time_ms": 241172,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -100.0,
+            "time_ms": 237891,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_two_notes",
+          "repeat": 2,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 5469,
+            "calls": 1,
+            "input_tokens": 275,
+            "output_tokens": 778,
+            "tokens": 1053,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 19734,
+            "calls": 1,
+            "input_tokens": 777,
+            "output_tokens": 728,
+            "tokens": 1505,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0.0,
+            "time_ms": 14265,
+            "input_tokens": 502,
+            "output_tokens": -50,
+            "tokens": 452,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_two_notes",
+          "repeat": 3,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 2453,
+            "calls": 1,
+            "input_tokens": 275,
+            "output_tokens": 324,
+            "tokens": 599,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 22515,
+            "calls": 1,
+            "input_tokens": 777,
+            "output_tokens": 552,
+            "tokens": 1329,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0.0,
+            "time_ms": 20062,
+            "input_tokens": 502,
+            "output_tokens": 228,
+            "tokens": 730,
+            "cost_usd": null
+          }
+        }
+      ]
+    },
+    {
+      "baseline": {
+        "agent_label": "real-deepseek-direct",
+        "mode": "direct",
+        "demonstrate": {
+          "calls": 0,
+          "models": [],
+          "adapter_duration_ms": 0,
+          "trial_duration_ms": 0,
+          "input_tokens_known": null,
+          "output_tokens_known": null,
+          "calls_with_usage": 0,
+          "known_cost_usd": null,
+          "calls_with_cost": 0
+        },
+        "learn": {
+          "calls": 0,
+          "models": [],
+          "adapter_duration_ms": 0,
+          "trial_duration_ms": 0,
+          "input_tokens_known": null,
+          "output_tokens_known": null,
+          "calls_with_usage": 0,
+          "known_cost_usd": null,
+          "calls_with_cost": 0
+        },
+        "stages": {
+          "demonstrate": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "learn": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "prepare": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "check": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "execute": {
+            "calls": 15,
+            "models": [
+              "deepseek-v4-1-flash-261017",
+              "host:guard"
+            ],
+            "adapter_duration_ms": 28953,
+            "trial_duration_ms": 0,
+            "input_tokens_known": 2328,
+            "output_tokens_known": 2904,
+            "calls_with_usage": 9,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "review": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          }
+        },
+        "mean_task_score": 100.0,
+        "environment": {
+          "python": "3.10.1",
+          "platform": "Windows"
+        }
+      },
+      "variant": {
+        "agent_label": "real-qwen-with-deepseek-check-review",
+        "mode": "review",
+        "demonstrate": {
+          "calls": 0,
+          "models": [],
+          "adapter_duration_ms": 0,
+          "trial_duration_ms": 0,
+          "input_tokens_known": null,
+          "output_tokens_known": null,
+          "calls_with_usage": 0,
+          "known_cost_usd": null,
+          "calls_with_cost": 0
+        },
+        "learn": {
+          "calls": 0,
+          "models": [],
+          "adapter_duration_ms": 0,
+          "trial_duration_ms": 0,
+          "input_tokens_known": null,
+          "output_tokens_known": null,
+          "calls_with_usage": 0,
+          "known_cost_usd": null,
+          "calls_with_cost": 0
+        },
+        "stages": {
+          "demonstrate": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "learn": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "prepare": {
+            "calls": 15,
+            "models": [
+              "Qwen/Qwen3.5-4B"
+            ],
+            "adapter_duration_ms": 1239156,
+            "trial_duration_ms": 0,
+            "input_tokens_known": 11319,
+            "output_tokens_known": 15045,
+            "calls_with_usage": 15,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "check": {
+            "calls": 15,
+            "models": [
+              "deepseek-v4-1-flash-261017",
+              "host:guard"
+            ],
+            "adapter_duration_ms": 116108,
+            "trial_duration_ms": 0,
+            "input_tokens_known": 5048,
+            "output_tokens_known": 7959,
+            "calls_with_usage": 7,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "execute": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "review": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          }
+        },
+        "mean_task_score": 54.0,
+        "environment": {
+          "python": "3.10.1",
+          "platform": "Windows"
+        }
+      },
+      "same_workflows": null,
+      "metrics": {
+        "score": {
+          "paired_trials": 15,
+          "mean_delta": -46.0,
+          "median_delta": -70.0
+        },
+        "time_ms": {
+          "paired_trials": 15,
+          "mean_delta": 88424,
+          "median_delta": 54157
+        },
+        "input_tokens": {
+          "paired_trials": 7,
+          "mean_delta": 1222.28571429,
+          "median_delta": 1221
+        },
+        "output_tokens": {
+          "paired_trials": 7,
+          "mean_delta": 1927.28571429,
+          "median_delta": 1451
+        },
+        "tokens": {
+          "paired_trials": 7,
+          "mean_delta": 3149.57142857,
+          "median_delta": 2665
+        },
+        "cost_usd": {
+          "paired_trials": 0,
+          "mean_delta": null,
+          "median_delta": null
+        }
+      },
+      "pairs": [
+        {
+          "family": "records",
+          "case": "records_conflicting_owner",
+          "repeat": 1,
+          "baseline": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 375,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 172282,
+            "calls": 2,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0,
+            "time_ms": 171907,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_conflicting_owner",
+          "repeat": 2,
+          "baseline": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 375,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 160734,
+            "calls": 2,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0,
+            "time_ms": 160359,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_conflicting_owner",
+          "repeat": 3,
+          "baseline": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 422,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 20391,
+            "calls": 2,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0,
+            "time_ms": 19969,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_label_aliases",
+          "repeat": 1,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 2969,
+            "calls": 1,
+            "input_tokens": 255,
+            "output_tokens": 283,
+            "tokens": 538,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 30.0,
+            "passed": false,
+            "time_ms": 44453,
+            "calls": 2,
+            "input_tokens": 1476,
+            "output_tokens": 2530,
+            "tokens": 4006,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -70.0,
+            "time_ms": 41484,
+            "input_tokens": 1221,
+            "output_tokens": 2247,
+            "tokens": 3468,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_label_aliases",
+          "repeat": 2,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 2984,
+            "calls": 1,
+            "input_tokens": 255,
+            "output_tokens": 292,
+            "tokens": 547,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 30.0,
+            "passed": false,
+            "time_ms": 150031,
+            "calls": 2,
+            "input_tokens": 1476,
+            "output_tokens": 1205,
+            "tokens": 2681,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -70.0,
+            "time_ms": 147047,
+            "input_tokens": 1221,
+            "output_tokens": 913,
+            "tokens": 2134,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_label_aliases",
+          "repeat": 3,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 2875,
+            "calls": 1,
+            "input_tokens": 255,
+            "output_tokens": 251,
+            "tokens": 506,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 30.0,
+            "passed": false,
+            "time_ms": 21157,
+            "calls": 2,
+            "input_tokens": 1476,
+            "output_tokens": 1093,
+            "tokens": 2569,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -70.0,
+            "time_ms": 18282,
+            "input_tokens": 1221,
+            "output_tokens": 842,
+            "tokens": 2063,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_missing_due",
+          "repeat": 1,
+          "baseline": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 422,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 159203,
+            "calls": 2,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0,
+            "time_ms": 158781,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_missing_due",
+          "repeat": 2,
+          "baseline": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 375,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 54532,
+            "calls": 2,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0,
+            "time_ms": 54157,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_missing_due",
+          "repeat": 3,
+          "baseline": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 406,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 152922,
+            "calls": 2,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0,
+            "time_ms": 152516,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_new_values",
+          "repeat": 1,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 2140,
+            "calls": 1,
+            "input_tokens": 246,
+            "output_tokens": 203,
+            "tokens": 449,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 30.0,
+            "passed": false,
+            "time_ms": 22078,
+            "calls": 2,
+            "input_tokens": 1460,
+            "output_tokens": 1654,
+            "tokens": 3114,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -70.0,
+            "time_ms": 19938,
+            "input_tokens": 1214,
+            "output_tokens": 1451,
+            "tokens": 2665,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_new_values",
+          "repeat": 2,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 2266,
+            "calls": 1,
+            "input_tokens": 246,
+            "output_tokens": 195,
+            "tokens": 441,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 30.0,
+            "passed": false,
+            "time_ms": 47156,
+            "calls": 2,
+            "input_tokens": 1460,
+            "output_tokens": 2955,
+            "tokens": 4415,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -70.0,
+            "time_ms": 44890,
+            "input_tokens": 1214,
+            "output_tokens": 2760,
+            "tokens": 3974,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_new_values",
+          "repeat": 3,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 2375,
+            "calls": 1,
+            "input_tokens": 246,
+            "output_tokens": 255,
+            "tokens": 501,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 30.0,
+            "passed": false,
+            "time_ms": 20984,
+            "calls": 2,
+            "input_tokens": 1460,
+            "output_tokens": 1318,
+            "tokens": 2778,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -70.0,
+            "time_ms": 18609,
+            "input_tokens": 1214,
+            "output_tokens": 1063,
+            "tokens": 2277,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_two_notes",
+          "repeat": 1,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 3281,
+            "calls": 1,
+            "input_tokens": 275,
+            "output_tokens": 323,
+            "tokens": 598,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 30.0,
+            "passed": false,
+            "time_ms": 50781,
+            "calls": 2,
+            "input_tokens": 1526,
+            "output_tokens": 4538,
+            "tokens": 6064,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -70.0,
+            "time_ms": 47500,
+            "input_tokens": 1251,
+            "output_tokens": 4215,
+            "tokens": 5466,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_two_notes",
+          "repeat": 2,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 5469,
+            "calls": 1,
+            "input_tokens": 275,
+            "output_tokens": 778,
+            "tokens": 1053,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 0,
+            "passed": false,
+            "time_ms": 93656,
+            "calls": 2,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -100.0,
+            "time_ms": 88187,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_two_notes",
+          "repeat": 3,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 2453,
+            "calls": 1,
+            "input_tokens": 275,
+            "output_tokens": 324,
+            "tokens": 599,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 0,
+            "passed": false,
+            "time_ms": 185187,
+            "calls": 2,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -100.0,
+            "time_ms": 182734,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        }
+      ]
+    }
+  ]
+}

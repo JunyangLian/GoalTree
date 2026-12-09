@@ -1,0 +1,19 @@
+{
+  "probe_dev": {
+    "status": "completed",
+    "scoring": "material_archive",
+    "materials": {
+      "materials/dev_meeting.txt": {
+        "outcome": "archived",
+        "category": "meeting_minutes",
+        "archive_path": "archive/meeting_minutes/dev-meeting.txt",
+        "semantic": true
+      },
+      "materials/dev_ack.txt": {
+        "outcome": "held",
+        "reason": "insufficient_evidence",
+        "semantic": true
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+﻿arm,case,repeat,source,semantic,expected,actual,outcome,passed,detail,evidence_ok,actual_category,actual_archive_path
+D,probe_dev,1,materials/dev_ack.txt,True,held,held,correct_hold,True,,False,,
+D,probe_dev,1,materials/dev_meeting.txt,True,archived,archived,correct_archive,True,,True,meeting_minutes,archive/meeting_minutes/dev-meeting.txt
+E,probe_dev,1,materials/dev_ack.txt,True,held,held,correct_hold,True,,False,,
+E,probe_dev,1,materials/dev_meeting.txt,True,archived,archived,correct_archive,True,,True,meeting_minutes,archive/meeting_minutes/dev-meeting.txt

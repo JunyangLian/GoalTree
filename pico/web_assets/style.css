@@ -37,3 +37,5 @@
 .recovery-text strong{display:block;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .recovery-text small{display:block;margin-top:3px;font-size:11px;color:#8a805d}
 .recovery-item button{white-space:nowrap}
+
+.repeat-run{border-top:1px solid var(--line,#e5e5e5);padding:8px 0}.repeat-run p{margin:2px 0}

@@ -1,0 +1,469 @@
+{
+  "url": "http://127.0.0.1:4421",
+  "workflow": {
+    "schema": "goaltree.workflow.v1",
+    "name": "material-archive-executable",
+    "version": 1,
+    "sha256": "6c57828563dd05780c6730f717e8869bbd54f0cbf0fce40b04bd307ae6189c26",
+    "frozen_at": "2026-12-07T21:29:01",
+    "source": {
+      "verification": "browser-plan"
+    },
+    "receipt_id": "",
+    "learning_item_id": "",
+    "workflow": {
+      "name": "material-archive-executable",
+      "steps": [
+        "load: read index.tsv and every indexed material; keep originals unchanged",
+        "dedupe: group identical SHA-256 content and keep the first index row",
+        "classify: apply the manual body markers; resolve label conflicts by body",
+        "judge: call local judgment only for unresolved or ambiguous materials",
+        "validate: check allowed categories, evidence quotes, write scope and contract",
+        "emit: copy archived files and write manifest.json with sources and summary"
+      ],
+      "parameters": [
+        "index=index.tsv",
+        "materials=materials/*.txt",
+        "archive=archive/",
+        "manifest=manifest.json"
+      ],
+      "outputs": [
+        "manifest.json",
+        "archive/<category>/<safe-name>.txt"
+      ],
+      "checks": [
+        "every indexed material appears once in the manifest",
+        "archived copies equal their source bytes and stay under archive/",
+        "archived evidence quotes occur in the cited source",
+        "originals stay unchanged and held/duplicate entries are traceable"
+      ],
+      "escalations": [
+        "insufficient_evidence",
+        "conflicting_category",
+        "evidence_invalid"
+      ],
+      "family": "material_archive",
+      "applicability": {
+        "task_types": [
+          "archive indexed materials into categories with a manifest"
+        ],
+        "path_patterns": [
+          "index.tsv",
+          "materials/*",
+          "archive/*",
+          "manifest.json"
+        ],
+        "tool_names": [
+          "material_engine"
+        ]
+      },
+      "executable": {
+        "kind": "material_archive",
+        "version": 1,
+        "inputs": {
+          "index": {
+            "glob": "index.tsv",
+            "format": "tsv",
+            "header": true
+          },
+          "materials": {
+            "glob": "materials/*.txt",
+            "format": "text"
+          }
+        },
+        "index": {
+          "source_field": "source",
+          "title_field": "title",
+          "label_field": "label",
+          "batch_field": "batch"
+        },
+        "archive": {
+          "root": "archive",
+          "extension": ".txt"
+        },
+        "manifest": {
+          "path": "manifest.json",
+          "batch_key": "batch",
+          "entries_key": "entries",
+          "summary_key": "summary"
+        },
+        "category_order": [
+          "receipts",
+          "meeting_minutes",
+          "agenda",
+          "reports",
+          "memos"
+        ],
+        "categories": {
+          "receipts": {
+            "description": "确认收到并列出具体附件或项目清单。",
+            "label_aliases": [
+              "回执",
+              "签收",
+              "交付确认",
+              "receipt"
+            ],
+            "require": [
+              "收到附件|附件清单|随附清单|收到以下",
+              "收到|签收|确认收悉"
+            ],
+            "forbid": []
+          },
+          "meeting_minutes": {
+            "description": "同时记录讨论过程和形成的决定/决议。",
+            "label_aliases": [
+              "会议纪要",
+              "会议记录"
+            ],
+            "require": [
+              "讨论|交换了意见|沟通了",
+              "决定|决议|形成如下|拍板"
+            ],
+            "forbid": []
+          },
+          "agenda": {
+            "description": "只列拟讨论议题，没有讨论记录和决定。",
+            "label_aliases": [
+              "议程",
+              "议题"
+            ],
+            "require": [
+              "议题|拟讨论|议程"
+            ],
+            "forbid": [
+              "决定|决议"
+            ]
+          },
+          "reports": {
+            "description": "包含检查、调查的发现、结果或结论。",
+            "label_aliases": [
+              "报告",
+              "检查说明"
+            ],
+            "require": [
+              "发现|检查结果|调查结果|结论"
+            ],
+            "forbid": []
+          },
+          "memos": {
+            "description": "包含后续行动、负责人或跟进事项。",
+            "label_aliases": [
+              "备忘录",
+              "备忘"
+            ],
+            "require": [
+              "行动项|跟进|待办|负责人"
+            ],
+            "forbid": []
+          }
+        },
+        "held": {
+          "insufficient_reason": "insufficient_evidence",
+          "conflict_reason": "conflicting_category",
+          "evidence_invalid_reason": "evidence_invalid"
+        },
+        "dedupe": {
+          "mode": "sha256",
+          "keep": "first"
+        },
+        "semantic": {
+          "max_body_chars": 1200
+        },
+        "provenance": [
+          {
+            "condition": "正文有且只有一个类别的明确标记时",
+            "rule": "按正文归档；正文优先于标题和标签。"
+          },
+          {
+            "condition": "正文与标签冲突但正文有明确标记时",
+            "rule": "以正文为准。"
+          },
+          {
+            "condition": "正文没有明确标记、或同时命中多个类别时",
+            "rule": "进入语义判断；语义判断仍需给出正文原文证据。"
+          },
+          {
+            "condition": "仍无法确定时",
+            "rule": "待核对，不得猜测；原因只允许 insufficient_evidence、conflicting_category、evidence_invalid。"
+          },
+          {
+            "condition": "内容 SHA-256 完全相同时",
+            "rule": "索引中第一份按正常流程处理，其余记为 duplicate 并指向第一份 source；重复材料不复制。"
+          },
+          {
+            "condition": "同一内容出现不同标签且正文不能判定时",
+            "rule": "属于来源冲突 conflicting_category；升级判断可以裁决，裁决后第一份按其类别归档，其余仍记 duplicate。"
+          },
+          {
+            "condition": "生成归档文件名时",
+            "rule": "取原文件名去扩展名，转小写，非字母数字替换为连字符，空则用 material，保留 .txt；同类别重名追加 -2、-3。"
+          }
+        ]
+      }
+    },
+    "path": ".pico\\workflows\\material-archive-executable\\v1.json"
+  },
+  "partial": {
+    "task_id": "55780c39399a1ba569ca577f",
+    "status": "failed",
+    "answer": "流程 material-archive-executable v1（6c57828563dd）：已落盘 1 份，清单未提交。\n清单本轮被拒绝，未覆盖文件。\n未完成：manifest.json（approval_denied）",
+    "summary": {
+      "name": "material-archive-executable",
+      "version": 1,
+      "sha256": "6c57828563dd05780c6730f717e8869bbd54f0cbf0fce40b04bd307ae6189c26",
+      "second_review": false,
+      "status": "needs_review",
+      "archived": 1,
+      "duplicates": 0,
+      "held": 0,
+      "manifest": {
+        "path": "manifest.json",
+        "status": "rejected",
+        "submitted": false,
+        "error": "approval_denied",
+        "previous_present": false
+      },
+      "delivery": {
+        "landed": 1,
+        "written": 1,
+        "existing_verified": 0,
+        "rejected": 0,
+        "failed": 0,
+        "not_attempted": 0,
+        "conflicts": 0
+      },
+      "writes": [
+        {
+          "path": "archive/meeting_minutes/s1.txt",
+          "source": "materials/s1.txt",
+          "status": "committed",
+          "error": ""
+        },
+        {
+          "path": "manifest.json",
+          "source": "",
+          "status": "rejected",
+          "error": "approval_denied"
+        }
+      ],
+      "decision_sources": {
+        "deepseek": 1
+      },
+      "duration_ms": 0,
+      "calls": [
+        {
+          "stage": "material_escalate",
+          "role": "teacher",
+          "model": "fake:scripted",
+          "duration_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "material": "materials/s1.txt"
+        },
+        {
+          "stage": "execute",
+          "role": "worker",
+          "model": "engine:material",
+          "duration_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "material": null
+        }
+      ],
+      "input_tokens": null,
+      "output_tokens": null,
+      "usage_reported": false,
+      "materials": [
+        {
+          "source": "materials/s1.txt",
+          "branch": "semantic",
+          "decider": "deepseek",
+          "status": "archived",
+          "category": "meeting_minutes",
+          "archive_path": "archive/meeting_minutes/s1.txt",
+          "evidence": "与会者就预算各抒己见，最终敲定下周提交。",
+          "evidence_line": 1,
+          "note": "escalation resolved",
+          "delivery": "committed",
+          "written": true
+        }
+      ],
+      "inputs_sha256": "87bad47bab7fb2a9779b6207c8f6577180b34384378fcf625831745188ac5aa6",
+      "resume_of": "",
+      "plan_id": "plan_b9587f95d7b8bb8baa711bcf",
+      "plan_digest": "f0ee01956385059dc86429a699e8be748453d759d7b530758dabe6987eeba86c",
+      "model_calls": 1,
+      "written_files": 1,
+      "committed": [
+        "archive/meeting_minutes/s1.txt"
+      ],
+      "failures": [
+        {
+          "path": "manifest.json",
+          "source": "",
+          "status": "rejected",
+          "error": "approval_denied"
+        }
+      ],
+      "run_id": "repeat_3a86bfa0b6df4e08"
+    },
+    "plan_id": "plan_b9587f95d7b8bb8baa711bcf",
+    "continue_text": "继续原计划 plan_b9587f95d7b8bb8baa711bcf，只补缺失文件；已有相同文件不会重复写入，写入仍会重新审批。",
+    "approvals": [
+      "archive/meeting_minutes/s1.txt",
+      "manifest.json"
+    ],
+    "page_has_one": true,
+    "page_has_new_plan": false,
+    "disk": {
+      "meeting_minutes": true,
+      "memos": false,
+      "manifest": false
+    }
+  },
+  "completed": {
+    "task_id": "45ea159ef68c27243883e799",
+    "status": "completed",
+    "answer": "继续原计划 plan_b9587f95d7b8bb：本次补写 1 个文件，已存在核对 1 个归档，模型调用 0 次。\n流程 material-archive-executable v1（6c57828563dd）：已落盘 1 份，清单已提交。",
+    "summary": {
+      "name": "material-archive-executable",
+      "version": 1,
+      "sha256": "6c57828563dd05780c6730f717e8869bbd54f0cbf0fce40b04bd307ae6189c26",
+      "second_review": false,
+      "status": "completed",
+      "archived": 1,
+      "duplicates": 0,
+      "held": 0,
+      "manifest": {
+        "path": "manifest.json",
+        "status": "committed",
+        "submitted": true,
+        "error": "",
+        "previous_present": false
+      },
+      "delivery": {
+        "landed": 1,
+        "written": 0,
+        "existing_verified": 1,
+        "rejected": 0,
+        "failed": 0,
+        "not_attempted": 0,
+        "conflicts": 0
+      },
+      "writes": [
+        {
+          "path": "archive/meeting_minutes/s1.txt",
+          "source": "materials/s1.txt",
+          "status": "existing_verified",
+          "error": ""
+        },
+        {
+          "path": "manifest.json",
+          "source": "",
+          "status": "committed",
+          "error": ""
+        }
+      ],
+      "decision_sources": {
+        "deepseek": 1
+      },
+      "duration_ms": 0,
+      "calls": [],
+      "input_tokens": null,
+      "output_tokens": null,
+      "usage_reported": false,
+      "materials": [
+        {
+          "archive_path": "archive/meeting_minutes/s1.txt",
+          "branch": "semantic",
+          "category": "meeting_minutes",
+          "decider": "deepseek",
+          "evidence": "与会者就预算各抒己见，最终敲定下周提交。",
+          "evidence_line": 1,
+          "note": "escalation resolved",
+          "source": "materials/s1.txt",
+          "status": "archived",
+          "delivery": "existing_verified",
+          "written": false
+        }
+      ],
+      "inputs_sha256": "87bad47bab7fb2a9779b6207c8f6577180b34384378fcf625831745188ac5aa6",
+      "resume_of": "55780c39399a1ba569ca577f",
+      "plan_id": "plan_b9587f95d7b8bb8baa711bcf",
+      "plan_digest": "f0ee01956385059dc86429a699e8be748453d759d7b530758dabe6987eeba86c",
+      "model_calls": 0,
+      "written_files": 1,
+      "committed": [
+        "manifest.json"
+      ],
+      "failures": [],
+      "run_id": "resume_7bce0afeabb89a0e"
+    },
+    "approvals": [
+      "manifest.json"
+    ],
+    "page_has_resume_plan": true,
+    "page_has_backfill": true,
+    "page_has_zero_model_calls": true,
+    "page_has_manifest_submitted": true,
+    "disk": {
+      "meeting_minutes": true,
+      "memos": false,
+      "manifest": true
+    },
+    "manifest_paths": [
+      "archive/meeting_minutes/s1.txt"
+    ]
+  },
+  "first_run_id": "repeat_3a86bfa0b6df4e08",
+  "second_run_id": "resume_7bce0afeabb89a0e",
+  "model_calls": 1,
+  "operations_first": [
+    {
+      "id": "op_d52dd8e6bcae4dd4854a48d75b737874",
+      "session_id": "20261207-212905-8a9a91",
+      "run_id": "repeat_3a86bfa0b6df4e08",
+      "name": "write_file",
+      "status": "completed",
+      "arguments": "{\"path\": \"archive/meeting_minutes/s1.txt\", \"content\": \"\\u4e0e\\u4f1a\\u8005\\u5c31\\u9884\\u7b97\\u5404\\u6292\\u5df1\\u89c1\\uff0c\\u6700\\u7ec8\\u6572\\u5b9a\\u4e0b\\u5468\\u63d0\\u4ea4\\u3002\\n\"}",
+      "after_hash": "a5e1323f97826d8f1c13c8da37217b46b37b12611e36a2b371cefba938b4c3f4",
+      "updated": 1796650146.1736476
+    },
+    {
+      "id": "op_d9bc3fd4db8442309b193af8a85c470e",
+      "session_id": "20261207-212905-8a9a91",
+      "run_id": "repeat_3a86bfa0b6df4e08",
+      "name": "write_file",
+      "status": "rejected",
+      "arguments": "{\"path\": \"manifest.json\", \"content\": \"{\\\"batch\\\": \\\"BROWSER-PLAN\\\", \\\"entries\\\": [{\\\"source\\\": \\\"materials/s1.txt\\\", \\\"title\\\": \\\"\\u9884\\u7b97\\u8bb0\\u5f55\\\", \\\"status\\\": \\\"archived\\\", \\\"category\\\": \\\"meeting_minutes\\\", \\\"archive_path\\\": \\\"archive/meeting_minutes/s1.txt\\\", \\\"sha256\\\": \\\"0524497b1064f5882724155196bd30809b4ab6e78b57c3498469c55114b58305\\\", \\\"evidence\\\": \\\"\\u4e0e\\u4f1a\\u8005\\u5c31\\u9884\\u7b97\\u5404\\u6292\\u5df1\\u89c1\\uff0c\\u6700\\u7ec8\\u6572\\u5b9a\\u4e0b\\u5468\\u63d0\\u4ea4\\u3002\\\", \\\"evidence_line\\\": 1}], \\\"summary\\\": {\\\"archived\\\": 1, \\\"held\\\": 0, \\\"duplicates\\\": 0}}\"}",
+      "after_hash": "",
+      "updated": 1796650146.97076
+    }
+  ],
+  "operations_second": [
+    {
+      "id": "op_aa19706b24d04a049f75077417ce04da",
+      "session_id": "20261207-212905-8a9a91",
+      "run_id": "resume_7bce0afeabb89a0e",
+      "name": "write_file",
+      "status": "completed",
+      "arguments": "{\"path\": \"manifest.json\", \"content\": \"{\\\"batch\\\": \\\"BROWSER-PLAN\\\", \\\"entries\\\": [{\\\"source\\\": \\\"materials/s1.txt\\\", \\\"title\\\": \\\"\\u9884\\u7b97\\u8bb0\\u5f55\\\", \\\"status\\\": \\\"archived\\\", \\\"category\\\": \\\"meeting_minutes\\\", \\\"archive_path\\\": \\\"archive/meeting_minutes/s1.txt\\\", \\\"sha256\\\": \\\"0524497b1064f5882724155196bd30809b4ab6e78b57c3498469c55114b58305\\\", \\\"evidence\\\": \\\"\\u4e0e\\u4f1a\\u8005\\u5c31\\u9884\\u7b97\\u5404\\u6292\\u5df1\\u89c1\\uff0c\\u6700\\u7ec8\\u6572\\u5b9a\\u4e0b\\u5468\\u63d0\\u4ea4\\u3002\\\", \\\"evidence_line\\\": 1}], \\\"summary\\\": {\\\"archived\\\": 1, \\\"held\\\": 0, \\\"duplicates\\\": 0}}\"}",
+      "after_hash": "10b6368bc1757b1a931ef43de4082b3576e01e7732fd89e2fff23720a7a053d6",
+      "updated": 1796650150.2352548
+    }
+  ],
+  "checks": {
+    "partial_archive_only": true,
+    "partial_page_matches": true,
+    "continue_names_plan": true,
+    "no_model_call": true,
+    "same_plan": true,
+    "completed": true,
+    "only_original_archive": true,
+    "manifest_original_path": true,
+    "page_shows_resume_and_backfill": true,
+    "page_shows_zero_model_calls": true,
+    "manifest_submitted": true
+  },
+  "passed": true
+}

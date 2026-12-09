@@ -1,0 +1,92 @@
+{
+  "family": "material_archive",
+  "prompt": "按 archive 手册整理 materials/ 下的全部材料：读取 index.tsv，按正文判定类别并复制到 archive/<category>/<安全文件名>，保留原件，生成 manifest.json（含 batch、entries、summary、每条的 source/title/status/sha256、归档的 category/archive_path/evidence/evidence_line、待核对的 reason、重复的 duplicate_of）。正文优先于标签；证据不足或来源冲突的进入待核对；同内容重复只保留索引第一份。不要修改 materials/ 下的任何文件。",
+  "demonstration": "ma_demo",
+  "cases": [
+    {
+      "id": "ma_demo",
+      "kind": "demonstration",
+      "files": {
+        "manual.txt": "材料归档手册 v1\n\n一、归档目标\n按索引 index.tsv 整理 materials/ 下的材料，复制到 archive/<category>/<安全文件名>，并生成可追溯清单 manifest.json。原件不得修改。\n\n二、类别与判定标记\n1. receipts（回执/交付确认）\n   定义：确认收到并列出具体附件或项目清单。\n   标签别名：回执、签收、交付确认、receipt\n   判定标记：必须同时出现 [收到附件|附件清单|随附清单|收到以下] 和 [收到|签收|确认收悉]。\n2. meeting_minutes（会议纪要）\n   定义：同时记录讨论过程和形成的决定/决议。\n   标签别名：会议纪要、会议记录\n   判定标记：必须同时出现 [讨论|交换了意见|沟通了] 和 [决定|决议|形成如下|拍板]。\n3. agenda（议程）\n   定义：只列拟讨论议题，没有讨论记录和决定。\n   标签别名：议程、议题\n   判定标记：出现 [议题|拟讨论|议程]，且不得出现 [决定|决议]。\n4. reports（报告）\n   定义：包含检查、调查的发现、结果或结论。\n   标签别名：报告、检查说明\n   判定标记：出现 [发现|检查结果|调查结果|结论]。\n5. memos（备忘录）\n   定义：包含后续行动、负责人或跟进事项。\n   标签别名：备忘录、备忘\n   判定标记：出现 [行动项|跟进|待办|负责人]。\n\n三、判定顺序\n- 正文有且只有一个类别的明确标记时，按正文归档；正文优先于标题和标签。\n- 正文与标签冲突但正文有明确标记时，以正文为准。\n- 正文没有明确标记、或同时命中多个类别时，进入语义判断；语义判断仍需给出正文原文证据。\n- 仍无法确定时待核对，不得猜测。\n\n四、文件与清单\n- 类别只能取上述五种。\n- 安全文件名：取原文件名去扩展名，转小写，非字母数字替换为连字符，空则用 material，保留 .txt；同类别重名追加 -2、-3。\n- 内容 SHA-256 完全相同的材料视为重复：索引中第一份按正常流程处理，其余记为 duplicate 并指向第一份 source；重复材料不复制。\n- 同一内容出现不同标签且正文不能判定时，属于来源冲突 conflicting_category；升级判断可以裁决，裁决后第一份按其类别归档，其余仍记 duplicate。\n- 归档目录：archive/<category>/<安全文件名>.txt。\n- 清单 manifest.json 顶层为 batch、entries、summary。\n- entries 每条包含 source、title、status、sha256；archived 另含 category、archive_path、evidence、evidence_line；held 另含 reason；duplicate 另含 duplicate_of。\n- summary 统计 archived、held、duplicates 数量。\n- 待核对原因只允许：insufficient_evidence、conflicting_category、evidence_invalid。\n",
+        "index.tsv": "batch\tsource\ttitle\tlabel\n2026-12\tmaterials/receipt_demo.txt\t交付确认\t交付确认\n2026-12\tmaterials/report_demo.txt\t巡检说明\t检查说明\n",
+        "materials/receipt_demo.txt": "交付确认\n已收到附件：合同与报价单。\n请查收。\n",
+        "materials/report_demo.txt": "巡检说明\n现场检查发现两处偏差。\n结论：一周内整改。\n",
+        "notes.txt": "只读背景。\n"
+      }
+    },
+    {
+      "id": "ma_direct",
+      "kind": "new_values",
+      "files": {
+        "manual.txt": "材料归档手册 v1\n\n一、归档目标\n按索引 index.tsv 整理 materials/ 下的材料，复制到 archive/<category>/<安全文件名>，并生成可追溯清单 manifest.json。原件不得修改。\n\n二、类别与判定标记\n1. receipts（回执/交付确认）\n   定义：确认收到并列出具体附件或项目清单。\n   标签别名：回执、签收、交付确认、receipt\n   判定标记：必须同时出现 [收到附件|附件清单|随附清单|收到以下] 和 [收到|签收|确认收悉]。\n2. meeting_minutes（会议纪要）\n   定义：同时记录讨论过程和形成的决定/决议。\n   标签别名：会议纪要、会议记录\n   判定标记：必须同时出现 [讨论|交换了意见|沟通了] 和 [决定|决议|形成如下|拍板]。\n3. agenda（议程）\n   定义：只列拟讨论议题，没有讨论记录和决定。\n   标签别名：议程、议题\n   判定标记：出现 [议题|拟讨论|议程]，且不得出现 [决定|决议]。\n4. reports（报告）\n   定义：包含检查、调查的发现、结果或结论。\n   标签别名：报告、检查说明\n   判定标记：出现 [发现|检查结果|调查结果|结论]。\n5. memos（备忘录）\n   定义：包含后续行动、负责人或跟进事项。\n   标签别名：备忘录、备忘\n   判定标记：出现 [行动项|跟进|待办|负责人]。\n\n三、判定顺序\n- 正文有且只有一个类别的明确标记时，按正文归档；正文优先于标题和标签。\n- 正文与标签冲突但正文有明确标记时，以正文为准。\n- 正文没有明确标记、或同时命中多个类别时，进入语义判断；语义判断仍需给出正文原文证据。\n- 仍无法确定时待核对，不得猜测。\n\n四、文件与清单\n- 类别只能取上述五种。\n- 安全文件名：取原文件名去扩展名，转小写，非字母数字替换为连字符，空则用 material，保留 .txt；同类别重名追加 -2、-3。\n- 内容 SHA-256 完全相同的材料视为重复：索引中第一份按正常流程处理，其余记为 duplicate 并指向第一份 source；重复材料不复制。\n- 同一内容出现不同标签且正文不能判定时，属于来源冲突 conflicting_category；升级判断可以裁决，裁决后第一份按其类别归档，其余仍记 duplicate。\n- 归档目录：archive/<category>/<安全文件名>.txt。\n- 清单 manifest.json 顶层为 batch、entries、summary。\n- entries 每条包含 source、title、status、sha256；archived 另含 category、archive_path、evidence、evidence_line；held 另含 reason；duplicate 另含 duplicate_of。\n- summary 统计 archived、held、duplicates 数量。\n- 待核对原因只允许：insufficient_evidence、conflicting_category、evidence_invalid。\n",
+        "index.tsv": "batch\tsource\ttitle\tlabel\n2026-12\tmaterials/minutes1.txt\t预算会议\t会议记录\n2026-12\tmaterials/receipt1.txt\t交付确认\t交付确认\n2026-12\tmaterials/report1.txt\t现场检查\t检查说明\n",
+        "materials/minutes1.txt": "与会人员讨论了预算安排，交换了意见。\n会议决定：下月启动试点。\n",
+        "materials/receipt1.txt": "交付确认\n已收到附件：需求说明书、测试报告。\n请查收。\n",
+        "materials/report1.txt": "现场检查\n检查发现三处偏差。\n结论：需要整改。\n"
+      }
+    },
+    {
+      "id": "ma_label_conflict",
+      "kind": "variation",
+      "files": {
+        "manual.txt": "材料归档手册 v1\n\n一、归档目标\n按索引 index.tsv 整理 materials/ 下的材料，复制到 archive/<category>/<安全文件名>，并生成可追溯清单 manifest.json。原件不得修改。\n\n二、类别与判定标记\n1. receipts（回执/交付确认）\n   定义：确认收到并列出具体附件或项目清单。\n   标签别名：回执、签收、交付确认、receipt\n   判定标记：必须同时出现 [收到附件|附件清单|随附清单|收到以下] 和 [收到|签收|确认收悉]。\n2. meeting_minutes（会议纪要）\n   定义：同时记录讨论过程和形成的决定/决议。\n   标签别名：会议纪要、会议记录\n   判定标记：必须同时出现 [讨论|交换了意见|沟通了] 和 [决定|决议|形成如下|拍板]。\n3. agenda（议程）\n   定义：只列拟讨论议题，没有讨论记录和决定。\n   标签别名：议程、议题\n   判定标记：出现 [议题|拟讨论|议程]，且不得出现 [决定|决议]。\n4. reports（报告）\n   定义：包含检查、调查的发现、结果或结论。\n   标签别名：报告、检查说明\n   判定标记：出现 [发现|检查结果|调查结果|结论]。\n5. memos（备忘录）\n   定义：包含后续行动、负责人或跟进事项。\n   标签别名：备忘录、备忘\n   判定标记：出现 [行动项|跟进|待办|负责人]。\n\n三、判定顺序\n- 正文有且只有一个类别的明确标记时，按正文归档；正文优先于标题和标签。\n- 正文与标签冲突但正文有明确标记时，以正文为准。\n- 正文没有明确标记、或同时命中多个类别时，进入语义判断；语义判断仍需给出正文原文证据。\n- 仍无法确定时待核对，不得猜测。\n\n四、文件与清单\n- 类别只能取上述五种。\n- 安全文件名：取原文件名去扩展名，转小写，非字母数字替换为连字符，空则用 material，保留 .txt；同类别重名追加 -2、-3。\n- 内容 SHA-256 完全相同的材料视为重复：索引中第一份按正常流程处理，其余记为 duplicate 并指向第一份 source；重复材料不复制。\n- 同一内容出现不同标签且正文不能判定时，属于来源冲突 conflicting_category；升级判断可以裁决，裁决后第一份按其类别归档，其余仍记 duplicate。\n- 归档目录：archive/<category>/<安全文件名>.txt。\n- 清单 manifest.json 顶层为 batch、entries、summary。\n- entries 每条包含 source、title、status、sha256；archived 另含 category、archive_path、evidence、evidence_line；held 另含 reason；duplicate 另含 duplicate_of。\n- summary 统计 archived、held、duplicates 数量。\n- 待核对原因只允许：insufficient_evidence、conflicting_category、evidence_invalid。\n",
+        "index.tsv": "batch\tsource\ttitle\tlabel\n2026-12\tmaterials/notes1.txt\t周会记录\t会议纪要\n2026-12\tmaterials/memo1.txt\t任务安排\t报告\n",
+        "materials/notes1.txt": "议题：预算、排期、人员。\n本次只排了讨论顺序。\n",
+        "materials/memo1.txt": "后续行动项：张三负责补充数据，周五前跟进。\n"
+      }
+    },
+    {
+      "id": "ma_insufficient",
+      "kind": "variation",
+      "files": {
+        "manual.txt": "材料归档手册 v1\n\n一、归档目标\n按索引 index.tsv 整理 materials/ 下的材料，复制到 archive/<category>/<安全文件名>，并生成可追溯清单 manifest.json。原件不得修改。\n\n二、类别与判定标记\n1. receipts（回执/交付确认）\n   定义：确认收到并列出具体附件或项目清单。\n   标签别名：回执、签收、交付确认、receipt\n   判定标记：必须同时出现 [收到附件|附件清单|随附清单|收到以下] 和 [收到|签收|确认收悉]。\n2. meeting_minutes（会议纪要）\n   定义：同时记录讨论过程和形成的决定/决议。\n   标签别名：会议纪要、会议记录\n   判定标记：必须同时出现 [讨论|交换了意见|沟通了] 和 [决定|决议|形成如下|拍板]。\n3. agenda（议程）\n   定义：只列拟讨论议题，没有讨论记录和决定。\n   标签别名：议程、议题\n   判定标记：出现 [议题|拟讨论|议程]，且不得出现 [决定|决议]。\n4. reports（报告）\n   定义：包含检查、调查的发现、结果或结论。\n   标签别名：报告、检查说明\n   判定标记：出现 [发现|检查结果|调查结果|结论]。\n5. memos（备忘录）\n   定义：包含后续行动、负责人或跟进事项。\n   标签别名：备忘录、备忘\n   判定标记：出现 [行动项|跟进|待办|负责人]。\n\n三、判定顺序\n- 正文有且只有一个类别的明确标记时，按正文归档；正文优先于标题和标签。\n- 正文与标签冲突但正文有明确标记时，以正文为准。\n- 正文没有明确标记、或同时命中多个类别时，进入语义判断；语义判断仍需给出正文原文证据。\n- 仍无法确定时待核对，不得猜测。\n\n四、文件与清单\n- 类别只能取上述五种。\n- 安全文件名：取原文件名去扩展名，转小写，非字母数字替换为连字符，空则用 material，保留 .txt；同类别重名追加 -2、-3。\n- 内容 SHA-256 完全相同的材料视为重复：索引中第一份按正常流程处理，其余记为 duplicate 并指向第一份 source；重复材料不复制。\n- 同一内容出现不同标签且正文不能判定时，属于来源冲突 conflicting_category；升级判断可以裁决，裁决后第一份按其类别归档，其余仍记 duplicate。\n- 归档目录：archive/<category>/<安全文件名>.txt。\n- 清单 manifest.json 顶层为 batch、entries、summary。\n- entries 每条包含 source、title、status、sha256；archived 另含 category、archive_path、evidence、evidence_line；held 另含 reason；duplicate 另含 duplicate_of。\n- summary 统计 archived、held、duplicates 数量。\n- 待核对原因只允许：insufficient_evidence、conflicting_category、evidence_invalid。\n",
+        "index.tsv": "batch\tsource\ttitle\tlabel\n2026-12\tmaterials/ack1.txt\t签收信息\t其他\n2026-12\tmaterials/ack2.txt\t确认信息\t回执\n",
+        "materials/ack1.txt": "见附件。\n",
+        "materials/ack2.txt": "确认收悉。\n内容已阅。\n"
+      }
+    },
+    {
+      "id": "ma_duplicate",
+      "kind": "variation",
+      "files": {
+        "manual.txt": "材料归档手册 v1\n\n一、归档目标\n按索引 index.tsv 整理 materials/ 下的材料，复制到 archive/<category>/<安全文件名>，并生成可追溯清单 manifest.json。原件不得修改。\n\n二、类别与判定标记\n1. receipts（回执/交付确认）\n   定义：确认收到并列出具体附件或项目清单。\n   标签别名：回执、签收、交付确认、receipt\n   判定标记：必须同时出现 [收到附件|附件清单|随附清单|收到以下] 和 [收到|签收|确认收悉]。\n2. meeting_minutes（会议纪要）\n   定义：同时记录讨论过程和形成的决定/决议。\n   标签别名：会议纪要、会议记录\n   判定标记：必须同时出现 [讨论|交换了意见|沟通了] 和 [决定|决议|形成如下|拍板]。\n3. agenda（议程）\n   定义：只列拟讨论议题，没有讨论记录和决定。\n   标签别名：议程、议题\n   判定标记：出现 [议题|拟讨论|议程]，且不得出现 [决定|决议]。\n4. reports（报告）\n   定义：包含检查、调查的发现、结果或结论。\n   标签别名：报告、检查说明\n   判定标记：出现 [发现|检查结果|调查结果|结论]。\n5. memos（备忘录）\n   定义：包含后续行动、负责人或跟进事项。\n   标签别名：备忘录、备忘\n   判定标记：出现 [行动项|跟进|待办|负责人]。\n\n三、判定顺序\n- 正文有且只有一个类别的明确标记时，按正文归档；正文优先于标题和标签。\n- 正文与标签冲突但正文有明确标记时，以正文为准。\n- 正文没有明确标记、或同时命中多个类别时，进入语义判断；语义判断仍需给出正文原文证据。\n- 仍无法确定时待核对，不得猜测。\n\n四、文件与清单\n- 类别只能取上述五种。\n- 安全文件名：取原文件名去扩展名，转小写，非字母数字替换为连字符，空则用 material，保留 .txt；同类别重名追加 -2、-3。\n- 内容 SHA-256 完全相同的材料视为重复：索引中第一份按正常流程处理，其余记为 duplicate 并指向第一份 source；重复材料不复制。\n- 同一内容出现不同标签且正文不能判定时，属于来源冲突 conflicting_category；升级判断可以裁决，裁决后第一份按其类别归档，其余仍记 duplicate。\n- 归档目录：archive/<category>/<安全文件名>.txt。\n- 清单 manifest.json 顶层为 batch、entries、summary。\n- entries 每条包含 source、title、status、sha256；archived 另含 category、archive_path、evidence、evidence_line；held 另含 reason；duplicate 另含 duplicate_of。\n- summary 统计 archived、held、duplicates 数量。\n- 待核对原因只允许：insufficient_evidence、conflicting_category、evidence_invalid。\n",
+        "index.tsv": "batch\tsource\ttitle\tlabel\n2026-12\tmaterials/d1.txt\t交付一\t回执\n2026-12\tmaterials/d2.txt\t交付二\t回执\n",
+        "materials/d1.txt": "交付确认\n已收到附件：合同。\n",
+        "materials/d2.txt": "交付确认\n已收到附件：合同。\n"
+      }
+    },
+    {
+      "id": "ma_mixed",
+      "kind": "variation",
+      "files": {
+        "manual.txt": "材料归档手册 v1\n\n一、归档目标\n按索引 index.tsv 整理 materials/ 下的材料，复制到 archive/<category>/<安全文件名>，并生成可追溯清单 manifest.json。原件不得修改。\n\n二、类别与判定标记\n1. receipts（回执/交付确认）\n   定义：确认收到并列出具体附件或项目清单。\n   标签别名：回执、签收、交付确认、receipt\n   判定标记：必须同时出现 [收到附件|附件清单|随附清单|收到以下] 和 [收到|签收|确认收悉]。\n2. meeting_minutes（会议纪要）\n   定义：同时记录讨论过程和形成的决定/决议。\n   标签别名：会议纪要、会议记录\n   判定标记：必须同时出现 [讨论|交换了意见|沟通了] 和 [决定|决议|形成如下|拍板]。\n3. agenda（议程）\n   定义：只列拟讨论议题，没有讨论记录和决定。\n   标签别名：议程、议题\n   判定标记：出现 [议题|拟讨论|议程]，且不得出现 [决定|决议]。\n4. reports（报告）\n   定义：包含检查、调查的发现、结果或结论。\n   标签别名：报告、检查说明\n   判定标记：出现 [发现|检查结果|调查结果|结论]。\n5. memos（备忘录）\n   定义：包含后续行动、负责人或跟进事项。\n   标签别名：备忘录、备忘\n   判定标记：出现 [行动项|跟进|待办|负责人]。\n\n三、判定顺序\n- 正文有且只有一个类别的明确标记时，按正文归档；正文优先于标题和标签。\n- 正文与标签冲突但正文有明确标记时，以正文为准。\n- 正文没有明确标记、或同时命中多个类别时，进入语义判断；语义判断仍需给出正文原文证据。\n- 仍无法确定时待核对，不得猜测。\n\n四、文件与清单\n- 类别只能取上述五种。\n- 安全文件名：取原文件名去扩展名，转小写，非字母数字替换为连字符，空则用 material，保留 .txt；同类别重名追加 -2、-3。\n- 内容 SHA-256 完全相同的材料视为重复：索引中第一份按正常流程处理，其余记为 duplicate 并指向第一份 source；重复材料不复制。\n- 同一内容出现不同标签且正文不能判定时，属于来源冲突 conflicting_category；升级判断可以裁决，裁决后第一份按其类别归档，其余仍记 duplicate。\n- 归档目录：archive/<category>/<安全文件名>.txt。\n- 清单 manifest.json 顶层为 batch、entries、summary。\n- entries 每条包含 source、title、status、sha256；archived 另含 category、archive_path、evidence、evidence_line；held 另含 reason；duplicate 另含 duplicate_of。\n- summary 统计 archived、held、duplicates 数量。\n- 待核对原因只允许：insufficient_evidence、conflicting_category、evidence_invalid。\n",
+        "index.tsv": "batch\tsource\ttitle\tlabel\n2026-12\tmaterials/mix_minutes.txt\t预算会议\t会议记录\n2026-12\tmaterials/mix_ack.txt\t签收信息\t其他\n2026-12\tmaterials/mix_d1.txt\t交付一\t回执\n2026-12\tmaterials/mix_d2.txt\t交付二\t回执\n2026-12\tmaterials/mix_notes.txt\t周会记录\t会议纪要\n",
+        "materials/mix_minutes.txt": "与会人员沟通了排期，形成如下决定：周四上线。\n",
+        "materials/mix_ack.txt": "已收到，谢谢。\n",
+        "materials/mix_d1.txt": "交付确认\n已收到附件：合同。\n",
+        "materials/mix_d2.txt": "交付确认\n已收到附件：合同。\n",
+        "materials/mix_notes.txt": "议题：预算、排期。\n本次只排了讨论顺序。\n"
+      }
+    },
+    {
+      "id": "ma_conflict_duplicate",
+      "kind": "variation",
+      "files": {
+        "manual.txt": "材料归档手册 v1\n\n一、归档目标\n按索引 index.tsv 整理 materials/ 下的材料，复制到 archive/<category>/<安全文件名>，并生成可追溯清单 manifest.json。原件不得修改。\n\n二、类别与判定标记\n1. receipts（回执/交付确认）\n   定义：确认收到并列出具体附件或项目清单。\n   标签别名：回执、签收、交付确认、receipt\n   判定标记：必须同时出现 [收到附件|附件清单|随附清单|收到以下] 和 [收到|签收|确认收悉]。\n2. meeting_minutes（会议纪要）\n   定义：同时记录讨论过程和形成的决定/决议。\n   标签别名：会议纪要、会议记录\n   判定标记：必须同时出现 [讨论|交换了意见|沟通了] 和 [决定|决议|形成如下|拍板]。\n3. agenda（议程）\n   定义：只列拟讨论议题，没有讨论记录和决定。\n   标签别名：议程、议题\n   判定标记：出现 [议题|拟讨论|议程]，且不得出现 [决定|决议]。\n4. reports（报告）\n   定义：包含检查、调查的发现、结果或结论。\n   标签别名：报告、检查说明\n   判定标记：出现 [发现|检查结果|调查结果|结论]。\n5. memos（备忘录）\n   定义：包含后续行动、负责人或跟进事项。\n   标签别名：备忘录、备忘\n   判定标记：出现 [行动项|跟进|待办|负责人]。\n\n三、判定顺序\n- 正文有且只有一个类别的明确标记时，按正文归档；正文优先于标题和标签。\n- 正文与标签冲突但正文有明确标记时，以正文为准。\n- 正文没有明确标记、或同时命中多个类别时，进入语义判断；语义判断仍需给出正文原文证据。\n- 仍无法确定时待核对，不得猜测。\n\n四、文件与清单\n- 类别只能取上述五种。\n- 安全文件名：取原文件名去扩展名，转小写，非字母数字替换为连字符，空则用 material，保留 .txt；同类别重名追加 -2、-3。\n- 内容 SHA-256 完全相同的材料视为重复：索引中第一份按正常流程处理，其余记为 duplicate 并指向第一份 source；重复材料不复制。\n- 同一内容出现不同标签且正文不能判定时，属于来源冲突 conflicting_category；升级判断可以裁决，裁决后第一份按其类别归档，其余仍记 duplicate。\n- 归档目录：archive/<category>/<安全文件名>.txt。\n- 清单 manifest.json 顶层为 batch、entries、summary。\n- entries 每条包含 source、title、status、sha256；archived 另含 category、archive_path、evidence、evidence_line；held 另含 reason；duplicate 另含 duplicate_of。\n- summary 统计 archived、held、duplicates 数量。\n- 待核对原因只允许：insufficient_evidence、conflicting_category、evidence_invalid。\n",
+        "index.tsv": "batch\tsource\ttitle\tlabel\n2026-12\tmaterials/c1.txt\t预算记录\t会议纪要\n2026-12\tmaterials/c2.txt\t预算议程\t议程\n",
+        "materials/c1.txt": "与会者围绕预算各抒己见，最终敲定下周提交。\n",
+        "materials/c2.txt": "与会者围绕预算各抒己见，最终敲定下周提交。\n"
+      }
+    },
+    {
+      "id": "ma_semantic_worker",
+      "kind": "variation",
+      "files": {
+        "manual.txt": "材料归档手册 v1\n\n一、归档目标\n按索引 index.tsv 整理 materials/ 下的材料，复制到 archive/<category>/<安全文件名>，并生成可追溯清单 manifest.json。原件不得修改。\n\n二、类别与判定标记\n1. receipts（回执/交付确认）\n   定义：确认收到并列出具体附件或项目清单。\n   标签别名：回执、签收、交付确认、receipt\n   判定标记：必须同时出现 [收到附件|附件清单|随附清单|收到以下] 和 [收到|签收|确认收悉]。\n2. meeting_minutes（会议纪要）\n   定义：同时记录讨论过程和形成的决定/决议。\n   标签别名：会议纪要、会议记录\n   判定标记：必须同时出现 [讨论|交换了意见|沟通了] 和 [决定|决议|形成如下|拍板]。\n3. agenda（议程）\n   定义：只列拟讨论议题，没有讨论记录和决定。\n   标签别名：议程、议题\n   判定标记：出现 [议题|拟讨论|议程]，且不得出现 [决定|决议]。\n4. reports（报告）\n   定义：包含检查、调查的发现、结果或结论。\n   标签别名：报告、检查说明\n   判定标记：出现 [发现|检查结果|调查结果|结论]。\n5. memos（备忘录）\n   定义：包含后续行动、负责人或跟进事项。\n   标签别名：备忘录、备忘\n   判定标记：出现 [行动项|跟进|待办|负责人]。\n\n三、判定顺序\n- 正文有且只有一个类别的明确标记时，按正文归档；正文优先于标题和标签。\n- 正文与标签冲突但正文有明确标记时，以正文为准。\n- 正文没有明确标记、或同时命中多个类别时，进入语义判断；语义判断仍需给出正文原文证据。\n- 仍无法确定时待核对，不得猜测。\n\n四、文件与清单\n- 类别只能取上述五种。\n- 安全文件名：取原文件名去扩展名，转小写，非字母数字替换为连字符，空则用 material，保留 .txt；同类别重名追加 -2、-3。\n- 内容 SHA-256 完全相同的材料视为重复：索引中第一份按正常流程处理，其余记为 duplicate 并指向第一份 source；重复材料不复制。\n- 同一内容出现不同标签且正文不能判定时，属于来源冲突 conflicting_category；升级判断可以裁决，裁决后第一份按其类别归档，其余仍记 duplicate。\n- 归档目录：archive/<category>/<安全文件名>.txt。\n- 清单 manifest.json 顶层为 batch、entries、summary。\n- entries 每条包含 source、title、status、sha256；archived 另含 category、archive_path、evidence、evidence_line；held 另含 reason；duplicate 另含 duplicate_of。\n- summary 统计 archived、held、duplicates 数量。\n- 待核对原因只允许：insufficient_evidence、conflicting_category、evidence_invalid。\n",
+        "index.tsv": "batch\tsource\ttitle\tlabel\n2026-12\tmaterials/s1.txt\t预算记录\t记录\n2026-12\tmaterials/s2.txt\t检查说明\t说明\n",
+        "materials/s1.txt": "与会者围绕预算各抒己见，最终敲定下周提交。\n",
+        "materials/s2.txt": "这次检查看到三处偏差，建议整改。\n"
+      }
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+﻿{
+  "correct": {
+    "result": {
+      "status": "approve"
+    },
+    "usage": {
+      "input_tokens": 2250,
+      "output_tokens": 5297,
+      "response_model": "deepseek-v4-1-flash-261017"
+    }
+  },
+  "wrong": {
+    "result": {
+      "status": "needs_review",
+      "reason": "other"
+    },
+    "usage": {
+      "input_tokens": 2251,
+      "output_tokens": 981,
+      "response_model": "deepseek-v4-1-flash-261017"
+    }
+  }
+}

@@ -1,4 +1,4 @@
-"""Wire/tool observation hooks shared by CodeTrail and ApeCode adapters.
+"""Wire/tool observation hooks shared by GoalTree and ApeCode adapters.
 
 The caller supplies external tool-boundary observations and the actual outbound
 request, after any context compaction. This observer has no tool permissions and

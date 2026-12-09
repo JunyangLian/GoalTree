@@ -1,0 +1,23 @@
+{
+  "kind": "scripted_HTTP_acceptance_not_browser_QA",
+  "captured_at": "2026-12-05T08:33:43.577356+00:00",
+  "passed": 10,
+  "cases": [
+    "页面与静态资源",
+    "页面重连所需的活动任务和待审批状态可重新获取（API层）",
+    "并发任务拒绝",
+    "允许审批后写入和差异",
+    "历史运行及重新加载持久化状态",
+    "继续同一会话",
+    "拒绝审批不落盘",
+    "只读模式拦截写入",
+    "超时原因实时与历史一致",
+    "步数耗尽与执行槽释放"
+  ],
+  "browser_click_qa": "Separate acceptance; see workbench-browser-acceptance-2026-10-24.json",
+  "source_sha256": {
+    "pico/web.py": "75c3e2643af1703b41618538c6bf9ba8274a9b7dd95a21db1e5cf96180bb5a67",
+    "pico/web_assets/app.js": "1077dff7d2f5709a73a4830b497d808e6e1675ea926c326ee647d6f76153e955",
+    "pico/web_assets/index.html": "3de17ebba806a060276419bf30668d528891464512a1c6872ec62d3aee76978d"
+  }
+}

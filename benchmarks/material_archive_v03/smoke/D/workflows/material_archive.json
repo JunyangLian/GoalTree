@@ -1,0 +1,194 @@
+{
+  "name": "material-archive-executable",
+  "steps": [
+    "load: read index.tsv and every indexed material; keep originals unchanged",
+    "dedupe: group identical SHA-256 content and keep the first index row",
+    "classify: apply the manual body markers; resolve label conflicts by body",
+    "judge: call local judgment only for unresolved or ambiguous materials",
+    "validate: check allowed categories, evidence quotes, write scope and contract",
+    "emit: copy archived files and write manifest.json with sources and summary"
+  ],
+  "parameters": [
+    "index=index.tsv",
+    "materials=materials/*.txt",
+    "archive=archive/",
+    "manifest=manifest.json"
+  ],
+  "outputs": [
+    "manifest.json",
+    "archive/<category>/<safe-name>.txt"
+  ],
+  "checks": [
+    "every indexed material appears once in the manifest",
+    "archived copies equal their source bytes and stay under archive/",
+    "archived evidence quotes occur in the cited source",
+    "originals stay unchanged and held/duplicate entries are traceable"
+  ],
+  "escalations": [
+    "insufficient_evidence",
+    "conflicting_category",
+    "evidence_invalid"
+  ],
+  "family": "material_archive",
+  "applicability": {
+    "task_types": [
+      "archive indexed materials into categories with a manifest"
+    ],
+    "path_patterns": [
+      "index.tsv",
+      "materials/*",
+      "archive/*",
+      "manifest.json"
+    ],
+    "tool_names": [
+      "material_engine"
+    ]
+  },
+  "executable": {
+    "kind": "material_archive",
+    "version": 1,
+    "inputs": {
+      "index": {
+        "glob": "index.tsv",
+        "format": "tsv",
+        "header": true
+      },
+      "materials": {
+        "glob": "materials/*.txt",
+        "format": "text"
+      }
+    },
+    "index": {
+      "source_field": "source",
+      "title_field": "title",
+      "label_field": "label",
+      "batch_field": "batch"
+    },
+    "archive": {
+      "root": "archive",
+      "extension": ".txt"
+    },
+    "manifest": {
+      "path": "manifest.json",
+      "batch_key": "batch",
+      "entries_key": "entries",
+      "summary_key": "summary"
+    },
+    "category_order": [
+      "receipts",
+      "meeting_minutes",
+      "agenda",
+      "reports",
+      "memos"
+    ],
+    "categories": {
+      "receipts": {
+        "description": "确认收到并列出具体附件或项目清单。",
+        "label_aliases": [
+          "回执",
+          "签收",
+          "交付确认",
+          "receipt"
+        ],
+        "require": [
+          "收到附件|附件清单|随附清单|收到以下",
+          "收到|签收|确认收悉"
+        ],
+        "forbid": []
+      },
+      "meeting_minutes": {
+        "description": "同时记录讨论过程和形成的决定/决议。",
+        "label_aliases": [
+          "会议纪要",
+          "会议记录"
+        ],
+        "require": [
+          "讨论|交换了意见|沟通了",
+          "决定|决议|形成如下|拍板"
+        ],
+        "forbid": []
+      },
+      "agenda": {
+        "description": "只列拟讨论议题，没有讨论记录和决定。",
+        "label_aliases": [
+          "议程",
+          "议题"
+        ],
+        "require": [
+          "议题|拟讨论|议程"
+        ],
+        "forbid": [
+          "决定|决议"
+        ]
+      },
+      "reports": {
+        "description": "包含检查、调查的发现、结果或结论。",
+        "label_aliases": [
+          "报告",
+          "检查说明"
+        ],
+        "require": [
+          "发现|检查结果|调查结果|结论"
+        ],
+        "forbid": []
+      },
+      "memos": {
+        "description": "包含后续行动、负责人或跟进事项。",
+        "label_aliases": [
+          "备忘录",
+          "备忘"
+        ],
+        "require": [
+          "行动项|跟进|待办|负责人"
+        ],
+        "forbid": []
+      }
+    },
+    "held": {
+      "insufficient_reason": "insufficient_evidence",
+      "conflict_reason": "conflicting_category",
+      "evidence_invalid_reason": "evidence_invalid"
+    },
+    "dedupe": {
+      "mode": "sha256",
+      "keep": "first"
+    },
+    "semantic": {
+      "max_body_chars": 1200
+    },
+    "provenance": [
+      {
+        "condition": "正文有且只有一个类别的明确标记",
+        "rule": "按正文归档；正文优先于标题和标签。"
+      },
+      {
+        "condition": "正文与标签冲突但正文有明确标记",
+        "rule": "以正文为准。"
+      },
+      {
+        "condition": "正文没有明确标记、或同时命中多个类别",
+        "rule": "进入语义判断；语义判断仍需给出正文原文证据。"
+      },
+      {
+        "condition": "语义判断仍无法确定",
+        "rule": "待核对，不得猜测；待核对原因只允许 insufficient_evidence、conflicting_category、evidence_invalid。"
+      },
+      {
+        "condition": "内容 SHA-256 完全相同",
+        "rule": "索引中第一份按正常流程处理，其余记为 duplicate 并指向第一份 source；重复材料不复制。"
+      },
+      {
+        "condition": "同一内容出现不同标签且正文不能判定",
+        "rule": "属于来源冲突 conflicting_category；升级判断可以裁决，裁决后第一份按其类别归档，其余仍记 duplicate。"
+      },
+      {
+        "condition": "生成安全文件名",
+        "rule": "取原文件名去扩展名，转小写，非字母数字替换为连字符，空则用 material，保留 .txt；同类别重名追加 -2、-3。"
+      },
+      {
+        "condition": "归档与清单生成",
+        "rule": "归档目录为 archive/<category>/<安全文件名>.txt；原件不得修改；清单顶层为 batch、entries、summary；entries 每条包含 source、title、status、sha256，archived 另含 category、archive_path、evidence、evidence_line，held 另含 reason，duplicate 另含 duplicate_of；summary 统计 archived、held、duplicates 数量。"
+      }
+    ]
+  }
+}

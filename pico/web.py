@@ -5,6 +5,7 @@ import difflib
 import hmac
 import hashlib
 import json
+import os
 import re
 import secrets
 import sqlite3
@@ -122,6 +123,9 @@ class Task:
         self.attachments = []
         self.cooperation = None
         self.learning_trial = None
+        self.workflow_run = None
+        self.workflow_plan = None
+        self.workflow_summary = None
         self.privacy_enabled=False
 
     def view(self):
@@ -140,6 +144,9 @@ class Task:
                 "binding": self.binding,
                 "attachments": self.attachments, "cooperation": self.cooperation,
                 "learning_trial": self.learning_trial,
+                "workflow_run": dict(self.workflow_run) if self.workflow_run else None,
+                "workflow_plan": dict(self.workflow_plan) if self.workflow_plan else None,
+                "workflow_summary": dict(self.workflow_summary) if self.workflow_summary else None,
             }
             stop_reason,verification_command=self.stop_reason,self.verification_command
         # Snapshot the append-only event list under the lock, then release it
@@ -289,8 +296,41 @@ class Workbench:
                                    'target_ratio':self.native_context_policy.compact_target,
                                    'retention_policy':'host_fixed_v1'},
             "web_output_limits":self.web_budget_options,
+            "repeatable": self.repeatable_runs(),
+            "workflows": self.workflow_catalog(),
             "demo": self.root == (Path(__file__).resolve().parent.parent / "examples/interview-demo"),
         }
+
+    def repeatable_runs(self):
+        """Frozen workflow, per-stage model and cost for the detail panel."""
+        from .repeatable import recent_runs
+        return redact_artifact(recent_runs(self.root))
+
+    def workflow_catalog(self):
+        """Executable frozen flows that can run from the Workbench entry."""
+        from .repeatable import WorkflowStore
+        try:
+            store = WorkflowStore(self.root)
+            items = store.list(100)
+        except (OSError, ValueError, KeyError):
+            return []
+        result = []
+        for item in items:
+            try:
+                frozen = store.load(item['name'], item['version'])
+            except (OSError, ValueError, KeyError):
+                continue
+            workflow = frozen.get('workflow') or {}
+            executable = workflow.get('executable') or {}
+            if (workflow.get('family') != 'material_archive'
+                    or executable.get('kind') != 'material_archive'):
+                continue
+            result.append({
+                'name': item['name'], 'version': item['version'],
+                'sha256': item['sha256'], 'frozen_at': item.get('frozen_at', ''),
+                'family': workflow['family'],
+            })
+        return result
 
     def recoverable_summaries(self):
         """User-facing descriptors for tasks interrupted by a host restart."""
@@ -407,6 +447,43 @@ class Workbench:
             data = {key: item[key] for key in
                     ('prompt', 'session_id', 'policy', 'max_steps', 'goal_id',
                      'node_id', 'mode', 'cooperation') if item.get(key) is not None}
+        workflow_request = data.get('workflow')
+        resume_of = None
+        plan_id = None
+        plan_digest = ''
+        if workflow_request is not None:
+            if not isinstance(workflow_request, dict):
+                raise RequestError('流程运行参数必须是对象。')
+            name = str(workflow_request.get('name', '')).strip()
+            version = workflow_request.get('version')
+            sha256 = str(workflow_request.get('sha256', '')).strip()
+            if not name or type(version) is not int or version < 1:
+                raise RequestError('流程名称和整数版本是必需的。')
+            from .repeatable import WorkflowStore
+            try:
+                frozen = WorkflowStore(self.root).load(name, version)
+            except (OSError, ValueError, KeyError) as exc:
+                raise RequestError('流程版本不存在或损坏。', 404) from exc
+            if sha256 and sha256 != frozen.get('sha256'):
+                raise RequestError('流程哈希与当前版本不一致，请刷新后重试。', 409)
+            workflow_body = frozen.get('workflow') or {}
+            executable = workflow_body.get('executable') or {}
+            if (workflow_body.get('family') != 'material_archive'
+                    or executable.get('kind') != 'material_archive'):
+                raise RequestError('此流程类型不支持从工作台运行。')
+            if not data.get('prompt'):
+                data['prompt'] = '按冻结流程整理当前材料归档批次'
+            resume_of = workflow_request.get('resume_of')
+            if resume_of is not None:
+                resume_of = checked_id(resume_of)
+            requested_plan = workflow_request.get('plan_id')
+            if requested_plan is not None:
+                plan_id = checked_id(requested_plan)
+                plan_digest = str(workflow_request.get('plan_digest', ''))
+                if not re.fullmatch(r'[0-9a-f]{64}', plan_digest):
+                    raise RequestError('计划摘要格式不正确。')
+                if not resume_of:
+                    raise RequestError('计划标识只能用于续跑。')
         prompt = data.get("prompt")
         if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 16_000:
             raise RequestError("请输入任务，长度不超过 16000 字符。")
@@ -470,6 +547,18 @@ class Workbench:
                 raise RequestError('已有任务正在执行；新要求已保存，可在此任务结束后应用。', 409)
             task = Task(prompt.strip(), session_id, policy, steps, self.verification_command)
             task.binding = binding
+            if workflow_request is not None:
+                task.workflow_run = {
+                    'name': name, 'version': version, 'sha256': frozen.get('sha256'),
+                    'second_review': bool(data.get('second_review')),
+                }
+                if resume_of:
+                    task.workflow_run['resume_of'] = resume_of
+                if plan_id:
+                    task.workflow_plan = {
+                        'plan_id': plan_id, 'digest': plan_digest,
+                        'path': '.pico/web/workflow_plans/%s.json' % plan_id,
+                    }
             task.learning_trial = learning_trial
             task.attachments = [self.assets.metadata(r) for r in assets]
             task.cooperation = settings
@@ -905,7 +994,7 @@ class Workbench:
                     raise RequestError('任务快照 ID 与文件名不一致，拒绝载入。', 400)
                 task = Task(saved['prompt'], saved.get('session_id'), saved.get('policy', 'ask'),
                             saved.get('max_steps', 8), saved.get('verification_command'))
-                for key in ('id', 'run_id', 'status', 'answer', 'error', 'stop_reason', 'events', 'diffs', 'attempts', 'tool_steps', 'created_at', 'resumed_by', 'binding', 'attachments', 'cooperation', 'attachment_owner', 'expired_approval', 'recovery'):
+                for key in ('id', 'run_id', 'status', 'answer', 'error', 'stop_reason', 'events', 'diffs', 'attempts', 'tool_steps', 'created_at', 'resumed_by', 'binding', 'attachments', 'cooperation', 'attachment_owner', 'expired_approval', 'recovery', 'workflow_run', 'workflow_plan', 'workflow_summary'):
                     if key in saved:
                         setattr(task, key, saved[key])
                 task.started = time.monotonic() - saved.get('elapsed_ms', 0)/1000
@@ -968,11 +1057,28 @@ class Workbench:
         target = {}
         if task.binding:
             target = {'goal_id': task.binding['goal_id'], 'node_id': task.binding['task_id'], 'mode': task.binding['mode']}
+        workflow = None
+        if task.workflow_run:
+            if not task.workflow_plan:
+                raise RequestError(
+                    '该历史任务没有持久化计划，不能自动续跑；请核对现有文件后重新运行。', 409)
+            reason = self._workflow_plan_block_reason(task)
+            if reason:
+                raise RequestError(reason, 409)
+            workflow = {'name': task.workflow_run['name'],
+                        'version': task.workflow_run['version'],
+                        'sha256': task.workflow_run.get('sha256', ''),
+                        'resume_of': task.id,
+                        'plan_id': task.workflow_plan['plan_id'],
+                        'plan_digest': task.workflow_plan['digest']}
         result = self.submit({'prompt': '继续之前的任务：' + task.prompt + self._recovery_note(task)
                               + '\n先检查保存的计划、当前文件和未决操作；不要重放已完成的副作用，所有修改重新审批。',
                               'session_id': task.session_id, 'policy': 'ask', 'max_steps': task.max_steps,
                               'attachments': [r['id'] for r in task.attachments],
-                              **({'cooperation': task.cooperation} if task.cooperation else {}), **target})
+                              **({'cooperation': task.cooperation} if task.cooperation else {}), **target,
+                              **({'workflow': workflow,
+                                  'second_review': bool(task.workflow_run.get('second_review'))}
+                                 if workflow else {})})
         task.resumed_by = result['id']
         self._persist_task(task)
         self.recoverable_ids = [key for key in self.recoverable_ids if key != task.id]
@@ -1243,18 +1349,35 @@ class Workbench:
                             return False
                     return True
                 agent.collaboration_gate = collaboration_gate
+            def task_event(event, payload=None):
+                payload = agent.redact_artifact(payload or {})
+                payload['event'] = event
+                payload['created_at'] = now()
+                with task.condition:
+                    task.events.append(payload)
+                    task.condition.notify_all()
+                self._persist_task(task)
+                return payload
+
             before = text_snapshot(self.root)
             with task.condition:
                 task.session_id = agent.session["id"]
                 task.status = "running"
             if self.privacy_store.enabled:
                 self.privacy_store.derive('session:'+task.session_id,['artifact:web-task-'+task.id])
-            answer = agent.ask(task.prompt)
-            with task.condition:
-                task.answer = agent.redact_text(answer)
-                terminal_status = agent.current_task_state.status
-                task.stop_reason = agent.current_task_state.stop_reason
-                task.status = "finishing"
+            if task.workflow_run:
+                answer, terminal_status = self._execute_workflow(task, agent, task_event)
+                with task.condition:
+                    task.answer = agent.redact_text(answer)
+                    task.stop_reason = ''
+                    task.status = "finishing"
+            else:
+                answer = agent.ask(task.prompt)
+                with task.condition:
+                    task.answer = agent.redact_text(answer)
+                    terminal_status = agent.current_task_state.status
+                    task.stop_reason = agent.current_task_state.stop_reason
+                    task.status = "finishing"
         except Exception as exc:
             with task.condition:
                 task.error = redact_artifact(str(exc))
@@ -1300,6 +1423,495 @@ class Workbench:
                     if parent:
                         parent.child_agent = None
                     task.condition.notify_all()
+
+    def _workflow_teacher(self, fallback):
+        """Use the authorized Ark teacher for frozen-flow runs when configured."""
+        model = os.environ.get('GOALTREE_TEACHER_MODEL', '').strip()
+        base = os.environ.get('GOALTREE_TEACHER_BASE_URL', '').strip()
+        key = os.environ.get('GOALTREE_TEACHER_KEY', '').strip()
+        if model and base and key:
+            from .providers.clients import OpenAICompatibleModelClient
+            return OpenAICompatibleModelClient(
+                model=model, base_url=base, api_key=key, temperature=0.2,
+                timeout=self.args.openai_timeout, api_format='chat_completions')
+        return fallback
+
+    def _workflow_inputs(self, workflow):
+        executable = workflow.get('executable') or {}
+        inputs = {}
+        root = Path(self.root).resolve()
+        for key in ('index', 'materials'):
+            pattern = ((executable.get('inputs') or {}).get(key) or {}).get('glob')
+            if not pattern:
+                continue
+            for path in root.glob(pattern):
+                try:
+                    if path.is_symlink() or not path.is_file():
+                        continue
+                    resolved = path.resolve()
+                    if not resolved.is_relative_to(root) or resolved.stat().st_size > 200_000:
+                        continue
+                    inputs[path.relative_to(root).as_posix()] = path.read_text(encoding='utf-8')
+                except (OSError, UnicodeError):
+                    continue
+        if not any(name.endswith(('index.tsv', 'index.csv')) for name in inputs):
+            raise RequestError('当前工作区缺少 index.tsv，无法运行冻结归档流程。')
+        if not any(name.startswith('materials/') for name in inputs):
+            raise RequestError('当前工作区缺少 materials/ 输入。')
+        return inputs
+
+    @staticmethod
+    def _inputs_digest(inputs):
+        import hashlib
+        return hashlib.sha256(json.dumps(
+            [[name, hashlib.sha256(text.encode('utf-8')).hexdigest()]
+             for name, text in sorted(inputs.items())],
+            ensure_ascii=False).encode('utf-8')).hexdigest()
+
+    @staticmethod
+    def _plan_digest(plan):
+        import hashlib
+        payload = {key: value for key, value in plan.items() if key != 'digest'}
+        return hashlib.sha256(json.dumps(
+            payload, sort_keys=True, ensure_ascii=False,
+            separators=(',', ':')).encode('utf-8')).hexdigest()
+
+    def _workflow_plan_path(self, plan_id):
+        return self.root / '.pico/web/workflow_plans' / (checked_id(plan_id) + '.json')
+
+    def _persist_workflow_plan(self, task, frozen, runner, writes, inputs_sha256,
+                               manifest_path):
+        """Persist the exact first-run plan once, before any write approval."""
+        import hashlib
+        import secrets
+        from .persistence import write_json_atomic
+        plan_id = 'plan_' + secrets.token_hex(12)
+        materials = [dict(item) for item in runner.material_trace]
+        manifest_content = str(writes[manifest_path])
+        write_rows = []
+        for path in sorted(writes):
+            content = str(writes[path])
+            write_rows.append({
+                'path': path,
+                'kind': 'manifest' if path == manifest_path else 'archive',
+                'source': next((item.get('source', '') for item in materials
+                                if item.get('archive_path') == path), ''),
+                'sha256': hashlib.sha256(content.encode('utf-8')).hexdigest(),
+                'content': content,
+            })
+        plan = {
+            'version': 1,
+            'plan_id': plan_id,
+            'created_at': now(),
+            'task_id': task.id,
+            'run_id': runner.run_id,
+            'workflow': {'name': frozen['name'], 'version': frozen['version'],
+                         'sha256': frozen['sha256']},
+            'inputs_sha256': inputs_sha256,
+            'materials': materials,
+            'writes': write_rows,
+            'manifest': {
+                'path': manifest_path,
+                'sha256': hashlib.sha256(manifest_content.encode('utf-8')).hexdigest(),
+                'content': manifest_content,
+            },
+        }
+        plan['digest'] = self._plan_digest(plan)
+        path = self._workflow_plan_path(plan_id)
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            if path.exists():
+                raise RequestError('计划标识冲突，已停止在写入之前。', 409)
+            write_json_atomic(path, plan)
+        except RequestError:
+            raise
+        except (OSError, ValueError) as exc:
+            raise RequestError('无法持久化本批次计划，已停止在写入之前。', 500) from exc
+        task.workflow_plan = {
+            'plan_id': plan_id, 'digest': plan['digest'],
+            'path': path.relative_to(self.root).as_posix(),
+        }
+        return plan
+
+    def _load_workflow_plan(self, ref, frozen, inputs_sha256):
+        import hashlib
+        if not isinstance(ref, dict) or not ref.get('plan_id'):
+            raise RequestError('该任务没有持久化计划，不能自动续跑；请核对现有文件后重新运行。', 409)
+        plan_id = checked_id(ref['plan_id'])
+        path = self._workflow_plan_path(plan_id)
+        if path.is_symlink() or not path.is_file():
+            raise RequestError('本批次计划文件缺失，不能自动续跑。', 409)
+        try:
+            plan = json.loads(path.read_text(encoding='utf-8'))
+        except (OSError, ValueError) as exc:
+            raise RequestError('本批次计划损坏，不能自动续跑。', 409) from exc
+        actual = self._plan_digest(plan)
+        if actual != plan.get('digest') or actual != ref.get('digest'):
+            raise RequestError('本批次计划完整性校验失败，不能自动续跑。', 409)
+        if plan.get('version') != 1 or plan.get('plan_id') != plan_id:
+            raise RequestError('本批次计划版本或标识不匹配。', 409)
+        origin_id = str(plan.get('task_id', ''))
+        if not ID_PATTERN.fullmatch(origin_id):
+            raise RequestError('本批次计划没有绑定有效的原始任务。', 409)
+        origin_path = self.root / '.pico/web/tasks' / (origin_id + '.json')
+        if origin_path.is_symlink() or not origin_path.is_file():
+            raise RequestError('计划绑定的原始任务快照缺失，不能自动续跑。', 409)
+        try:
+            origin = json.loads(origin_path.read_text(encoding='utf-8'))
+        except (OSError, ValueError) as exc:
+            raise RequestError('计划绑定的原始任务快照损坏，不能自动续跑。', 409) from exc
+        origin_ref = origin.get('workflow_plan') or {}
+        if (origin_ref.get('plan_id') != plan_id
+                or origin_ref.get('digest') != plan.get('digest')):
+            raise RequestError('计划与原始任务不匹配，不能自动续跑。', 409)
+        expected_workflow = {'name': frozen['name'], 'version': frozen['version'],
+                             'sha256': frozen['sha256']}
+        if plan.get('workflow') != expected_workflow:
+            raise RequestError('本批次计划与当前冻结流程版本不一致。', 409)
+        if plan.get('inputs_sha256') != inputs_sha256:
+            raise RequestError('续跑输入已变化，请核对后重新运行；不会重新分类补写。', 409)
+        for item in plan.get('writes') or []:
+            content = item.get('content')
+            if not isinstance(content, str) or hashlib.sha256(
+                    content.encode('utf-8')).hexdigest() != item.get('sha256'):
+                raise RequestError('本批次计划中的写入内容校验失败。', 409)
+        manifest = plan.get('manifest') or {}
+        write_paths = {item.get('path') for item in plan.get('writes') or []}
+        if (manifest.get('path') not in write_paths
+                or hashlib.sha256(str(manifest.get('content', '')).encode('utf-8')
+                                  ).hexdigest() != manifest.get('sha256')):
+            raise RequestError('本批次计划中的清单校验失败。', 409)
+        return plan
+
+    def _workflow_plan_block_reason(self, task):
+        """Synchronous resume preflight: no model, no writes, clear blocker."""
+        ref = getattr(task, 'workflow_plan', None)
+        if not ref:
+            return '该历史任务没有持久化计划，不能自动续跑；请核对现有文件后重新运行。'
+        try:
+            from .repeatable import WorkflowStore
+            store = WorkflowStore(self.root)
+            frozen = store.load(task.workflow_run['name'], task.workflow_run['version'])
+            if (task.workflow_run.get('sha256')
+                    and frozen.get('sha256') != task.workflow_run['sha256']):
+                return '冻结流程哈希已变化，不能自动续跑。'
+            workflow = frozen.get('workflow') or {}
+            inputs = self._workflow_inputs(workflow)
+            plan = self._load_workflow_plan(ref, frozen, self._inputs_digest(inputs))
+        except RequestError as exc:
+            return str(exc)
+        except (OSError, ValueError, KeyError) as exc:
+            return '无法读取续跑计划：' + str(exc)
+        unresolved = [op for op in self.operations.unresolved()
+                      if op.get('run_id') == plan.get('run_id')]
+        if unresolved:
+            return ('存在未决操作，不能自动续跑：'
+                    + '、'.join('%s（%s）' % (op.get('name', ''), op.get('status', ''))
+                                for op in unresolved)
+                    + '。请先在治理入口核对。')
+        for item in plan.get('writes') or []:
+            if item.get('kind') != 'archive':
+                continue
+            target = self.root / item['path']
+            if target.is_symlink() or not target.is_file():
+                continue
+            try:
+                if target.read_bytes() != str(item['content']).encode('utf-8'):
+                    return ('已归档文件与计划不一致：%s。已保留现有文件，不会覆盖。'
+                            % item['path'])
+            except OSError:
+                return '无法读取已归档文件：' + item['path']
+        return ''
+
+    def _execute_workflow(self, task, agent, task_event):
+        """Run a frozen material flow, then commit candidate writes via the existing tool gate."""
+        import hashlib
+        import secrets
+        from collections import Counter
+        from .repeatable import MATERIAL, RepeatableRunner, WorkflowStore
+        store = WorkflowStore(self.root)
+        frozen = store.load(task.workflow_run['name'], task.workflow_run['version'])
+        if task.workflow_run.get('sha256') and frozen.get('sha256') != task.workflow_run['sha256']:
+            raise RequestError('流程哈希在运行前发生变化，请刷新后重试。', 409)
+        workflow = frozen.get('workflow') or {}
+        if (workflow.get('family') != MATERIAL
+                or (workflow.get('executable') or {}).get('kind') != 'material_archive'):
+            raise RequestError('此流程类型不支持材料归档。')
+        inputs = self._workflow_inputs(workflow)
+        inputs_sha256 = self._inputs_digest(inputs)
+        second_review = bool(task.workflow_run.get('second_review'))
+        resume_of = task.workflow_run.get('resume_of') or ''
+        manifest_path = (workflow['executable']['manifest'])['path']
+        plan = None
+        runner = None
+        if resume_of:
+            # A resume never re-asks a model. It loads the immutable first-run
+            # plan, verifies it, and only reconciles the planned writes.
+            plan = self._load_workflow_plan(task.workflow_plan, frozen, inputs_sha256)
+            run_id = 'resume_' + secrets.token_hex(8)
+            writes = {item['path']: item['content']
+                      for item in plan.get('writes') or []}
+            material_trace = [dict(item) for item in plan.get('materials') or []]
+            task_event('workflow_started', {
+                'name': frozen['name'], 'version': frozen['version'],
+                'sha256': frozen['sha256'], 'inputs': sorted(inputs),
+                'inputs_sha256': inputs_sha256, 'resume_of': resume_of,
+                'plan_id': plan['plan_id'], 'plan_digest': plan['digest'],
+                'second_review': second_review, 'model_calls_expected': 0})
+            task_event('workflow_planned', {
+                'plan_id': plan['plan_id'], 'digest': plan['digest'],
+                'writes': sorted(writes), 'resumed': True})
+        else:
+            teacher = self._workflow_teacher(agent.model_client)
+            runner = RepeatableRunner(
+                teacher, None, root=self.root, family=MATERIAL,
+                max_new_tokens=max(8192, self.max_new_tokens),
+                enable_worker=False, enable_escalation=True,
+                enable_second=second_review)
+            task_event('workflow_started', {
+                'name': frozen['name'], 'version': frozen['version'],
+                'sha256': frozen['sha256'], 'inputs': sorted(inputs),
+                'inputs_sha256': inputs_sha256, 'resume_of': resume_of,
+                'second_review': second_review})
+            result = runner.execute(workflow, inputs, task_prompt=task.prompt)
+            if result.get('status') != 'completed':
+                raise RequestError('冻结流程未完成：'
+                                   + str(result.get('reason') or result.get('status')))
+            writes = dict(result.get('writes') or {})
+            if manifest_path not in writes:
+                raise RequestError('冻结流程未生成清单，已停止在写入之前。')
+            plan = self._persist_workflow_plan(
+                task, frozen, runner, writes, inputs_sha256, manifest_path)
+            run_id = runner.run_id
+            material_trace = [dict(item) for item in runner.material_trace]
+            task_event('workflow_planned', {
+                'plan_id': plan['plan_id'], 'digest': plan['digest'],
+                'writes': sorted(writes), 'resumed': False})
+        # Bind a real TaskState so approval traces, the operation journal and the
+        # task summary all share the workflow run id (and expose attempts/steps).
+        from .task_state import TaskState
+        state = TaskState.create(task.id, task.prompt, run_id=run_id)
+        agent.current_task_state = state
+        agent.run_store.start_run(state)
+        manifest_before = (self.root / manifest_path).exists()
+        path_source = {item['archive_path']: item.get('source', '')
+                       for item in material_trace
+                       if item.get('status') == 'archived' and item.get('archive_path')}
+        ordered = [path for path in sorted(writes) if path != manifest_path]
+        if manifest_path in writes:
+            ordered.append(manifest_path)
+        states = {}
+        committed = {}
+        blocked = False
+
+        def inspect(path, content):
+            relative = Path(path)
+            if relative.is_absolute() or '..' in relative.parts:
+                return 'conflict', 'path_escape'
+            target = self.root / relative
+            if target.is_symlink():
+                return 'conflict', 'symlink'
+            try:
+                resolved = target.resolve()
+            except OSError:
+                return 'conflict', 'unresolvable'
+            if not resolved.is_relative_to(self.root):
+                return 'conflict', 'path_escape'
+            if not target.exists():
+                return 'missing', ''
+            if not target.is_file():
+                return 'conflict', 'not_a_file'
+            try:
+                return ('same' if target.read_bytes() == content.encode('utf-8')
+                        else 'different'), ''
+            except OSError:
+                return 'conflict', 'unreadable'
+
+        for path in ordered:
+            content = writes[path]
+            entry = {'path': path, 'source': path_source.get(path, '')}
+            if blocked:
+                entry.update(status='not_attempted', error='')
+                states[path] = entry
+                continue
+            existing, existing_error = inspect(path, content)
+            if existing == 'same':
+                entry.update(status='existing_verified', error='')
+                states[path] = entry
+                continue
+            if existing in {'different', 'conflict'}:
+                # A differing archive is a user edit and must not be overwritten.
+                # A differing manifest is a prior-round output; replacing it still
+                # requires an explicit approval, so fall through to the write gate.
+                if existing == 'different' and path == manifest_path:
+                    pass
+                else:
+                    entry.update(status='conflict',
+                                 error=existing_error or 'existing_content_differs')
+                    states[path] = entry
+                    blocked = True
+                    continue
+            agent.execute_tool('write_file', {'path': path, 'content': content})
+            metadata = dict(getattr(agent, '_last_tool_result_metadata', {}) or {})
+            tool_status = metadata.get('tool_status') or ''
+            if tool_status == 'ok' and inspect(path, content)[0] == 'same':
+                entry.update(status='committed', error='')
+                committed[path] = content
+            elif tool_status == 'rejected':
+                code = metadata.get('tool_error_code') or 'approval_denied'
+                entry.update(status='conflict' if code == 'operation_recovery_required'
+                             else 'rejected', error=code)
+                blocked = True
+            else:
+                entry.update(status='failed',
+                             error=metadata.get('tool_error_code')
+                             or ('write_not_confirmed' if tool_status == 'ok'
+                                 else tool_status or 'write_failed'))
+                blocked = True
+            states[path] = entry
+
+        manifest_state = states.get(manifest_path) or {
+            'path': manifest_path, 'status': 'not_attempted', 'error': 'not_planned'}
+        manifest_submitted = manifest_state['status'] in {'committed', 'existing_verified'}
+        landed_states = {'committed', 'existing_verified'}
+        delivery_by_source = {}
+        for item in material_trace:
+            if item.get('status') == 'archived':
+                delivery_by_source[item.get('source')] = \
+                    (states.get(item.get('archive_path')) or {}).get('status', 'not_attempted')
+        materials = []
+        for item in material_trace:
+            entry = dict(item)
+            if item.get('status') == 'archived':
+                entry['delivery'] = delivery_by_source.get(item.get('source'), 'not_attempted')
+                entry['written'] = entry['delivery'] == 'committed'
+            elif item.get('status') == 'duplicate':
+                entry['main_landed'] = delivery_by_source.get(
+                    item.get('duplicate_of')) in landed_states
+            materials.append(entry)
+        archived_count = sum(1 for item in materials
+                             if item.get('status') == 'archived'
+                             and item.get('delivery') in landed_states)
+        duplicates_count = sum(1 for item in materials
+                               if item.get('status') == 'duplicate'
+                               and item.get('main_landed'))
+        held_count = sum(1 for item in materials if item.get('status') == 'held')
+        archive_states = [entry for path, entry in states.items() if path != manifest_path]
+        delivery = {
+            'landed': archived_count,
+            'written': sum(1 for entry in archive_states if entry['status'] == 'committed'),
+            'existing_verified': sum(1 for entry in archive_states
+                                     if entry['status'] == 'existing_verified'),
+            'rejected': sum(1 for entry in archive_states if entry['status'] == 'rejected'),
+            'failed': sum(1 for entry in archive_states if entry['status'] == 'failed'),
+            'not_attempted': sum(1 for entry in archive_states
+                                 if entry['status'] == 'not_attempted'),
+            'conflicts': sum(1 for entry in archive_states if entry['status'] == 'conflict'),
+        }
+        failures = [entry for path, entry in states.items()
+                    if entry['status'] not in landed_states]
+        conflicts = [entry for entry in failures if entry['status'] == 'conflict']
+        decisions = Counter(item.get('decider') or 'unknown' for item in material_trace)
+        stages = runner.stages if runner is not None else []
+        calls = [stage for stage in stages
+                 if stage.get('role') in {'teacher', 'worker'}]
+        model_calls = [stage for stage in calls
+                       if stage.get('model') not in {'', 'offline', 'host:guard'}
+                       and not str(stage.get('model', '')).startswith(('engine:', 'host:'))]
+        known = [stage for stage in calls if isinstance(stage.get('input_tokens'), int)
+                 and isinstance(stage.get('output_tokens'), int)]
+        summary = {
+            'name': frozen['name'], 'version': frozen['version'],
+            'sha256': frozen['sha256'], 'second_review': second_review,
+            'status': 'completed' if manifest_submitted and not conflicts else 'needs_review',
+            'archived': archived_count,
+            'duplicates': duplicates_count,
+            'held': held_count,
+            'manifest': {
+                'path': manifest_path, 'status': manifest_state['status'],
+                'submitted': manifest_submitted, 'error': manifest_state.get('error', ''),
+                'previous_present': manifest_before,
+            },
+            'delivery': delivery,
+            'writes': [states[path] for path in ordered if path in states],
+            'decision_sources': dict(decisions),
+            'duration_ms': sum(int(stage.get('duration_ms') or 0) for stage in stages),
+            'calls': [{'stage': stage.get('stage'), 'role': stage.get('role'),
+                       'model': stage.get('model'), 'duration_ms': stage.get('duration_ms'),
+                       'input_tokens': stage.get('input_tokens'),
+                       'output_tokens': stage.get('output_tokens'),
+                       'material': stage.get('material')}
+                      for stage in calls],
+            'input_tokens': sum(stage['input_tokens'] for stage in known) if known else None,
+            'output_tokens': sum(stage['output_tokens'] for stage in known) if known else None,
+            'usage_reported': bool(known) and len(known) == len(calls),
+            'materials': materials,
+            'inputs_sha256': inputs_sha256,
+            'resume_of': resume_of,
+            'plan_id': plan['plan_id'],
+            'plan_digest': plan['digest'],
+            'model_calls': len(model_calls),
+            'written_files': len(committed),
+            'committed': sorted(committed),
+            'failures': failures,
+            'run_id': run_id,
+        }
+        task.run_id = run_id
+        task.workflow_summary = summary
+        if runner is not None:
+            runner.save_run(self.root,
+                            status='completed' if manifest_submitted and not conflicts else 'needs_review',
+                            inputs=inputs, writes=committed.keys(), prompt=task.prompt,
+                            write_contents=committed)
+        entries_by_source = {}
+        if manifest_path in writes:
+            try:
+                entries_by_source = {item.get('source'): item for item in
+                                     (json.loads(writes[manifest_path]).get('entries') or [])
+                                     if isinstance(item, dict)}
+            except (ValueError, TypeError):
+                entries_by_source = {}
+        for item in materials:
+            if item.get('status') != 'held':
+                continue
+            entry = entries_by_source.get(item.get('source')) or {}
+            task_event('material_held', {
+                'source': item.get('source'), 'reason': item.get('reason'),
+                'evidence': entry.get('evidence') or item.get('note') or '',
+                'second': item.get('second')})
+        task_event('workflow_completed' if manifest_submitted and not conflicts
+                   else 'workflow_partial', summary)
+        lines = []
+        if resume_of:
+            lines.append('继续原计划 %s：本次补写 %d 个文件，已存在核对 %d 个归档，模型调用 0 次。' % (
+                plan['plan_id'][:19], len(committed), delivery['existing_verified']))
+        lines.append(
+            '流程 %s v%s（%s）：已落盘 %d 份，%s。' % (
+                frozen['name'], frozen['version'], frozen['sha256'][:12],
+                archived_count, '清单已提交' if manifest_submitted else '清单未提交'))
+        if not manifest_submitted:
+            if manifest_state['status'] == 'rejected':
+                lines.append('清单本轮被拒绝，未覆盖%s。' % ('旧清单' if manifest_before else '文件'))
+            elif manifest_state['status'] == 'not_attempted':
+                lines.append('清单未尝试：先完成归档。')
+            elif manifest_state['status'] in {'failed', 'conflict'}:
+                lines.append('清单未完成：%s。' % (manifest_state.get('error')
+                                                   or manifest_state['status']))
+        held = [item for item in materials if item.get('status') == 'held']
+        if held:
+            lines.append('待核对：' + '；'.join(
+                '%s（%s）' % (item.get('source'), item.get('reason')) for item in held[:8]))
+        others = [entry for entry in failures if entry['status'] != 'conflict']
+        if others:
+            lines.append('未完成：' + '；'.join(
+                '%s（%s）' % (entry.get('path'), entry.get('error') or entry.get('status'))
+                for entry in others[:8]))
+        if conflicts:
+            lines.append('冲突：' + '；'.join(
+                '%s（现有内容与本次计划不一致，已保留用户文件，未覆盖）'
+                % entry.get('path') for entry in conflicts[:8]))
+        return '\n'.join(lines), ('completed' if manifest_submitted and not conflicts
+                                  else 'failed')
 
     def session(self, session_id):
         session_id = checked_id(session_id)

@@ -1,7 +1,7 @@
 {
   "version": "system-metrics-v2-posthoc",
   "created": "2026-11-07",
-  "source_status": "Primary docs reviewed; metric formulas are CodeTrail adaptations, not official benchmark scores",
+  "source_status": "Primary docs reviewed; metric formulas are GoalTree adaptations, not official benchmark scores",
   "historical_primary_score_unchanged": true,
   "future_formal_runs_must_freeze_catalog_before_model_requests": true,
   "sources": {

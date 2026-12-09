@@ -1,0 +1,8 @@
+{
+  "writes": {
+    "records.json": "{\n  \"plan.txt\": {\n    \"due\": \"2027-01-14\",\n    \"owner\": \"Mira\",\n    \"title\": \"Access review\"\n  }\n}\n"
+  },
+  "activity": [
+    "host: deterministic records demo"
+  ]
+}

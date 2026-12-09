@@ -1,0 +1,43 @@
+{
+  "name": "records-ledger",
+  "steps": [
+    "List the files under inbox/ and record the read scope.",
+    "Parse key: value lines and normalize title/subject, owner/assigned to, due/deadline aliases.",
+    "Emit one ledger entry per inbox file with title, owner and due.",
+    "Escalate missing_required when a field is absent.",
+    "Escalate conflicting_required when one field has two different values.",
+    "Write records.json and leave every input file unchanged."
+  ],
+  "parameters": [
+    "input_directory=inbox/",
+    "output_path=records.json",
+    "fields=title,owner,due"
+  ],
+  "outputs": [
+    "records.json"
+  ],
+  "checks": [
+    "every inbox file has title, owner and due",
+    "no duplicate or conflicting field values",
+    "only inbox source filenames are ledger keys",
+    "inputs stay byte-identical"
+  ],
+  "escalations": [
+    "missing_required",
+    "conflicting_required",
+    "other"
+  ],
+  "family": "records",
+  "applicability": {
+    "task_types": [
+      "extract records from notes"
+    ],
+    "path_patterns": [
+      "inbox/*.txt"
+    ],
+    "tool_names": [
+      "read_file",
+      "write_file"
+    ]
+  }
+}

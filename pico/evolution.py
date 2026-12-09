@@ -124,6 +124,11 @@ class EvolutionStore:
             result = validate_skill_body(body)
             self.text(encoded(result), 6000)
             return result
+        if kind == 'workflow':
+            from .workflow_schema import validate_workflow
+            result = validate_workflow(body)
+            self.text(encoded(result), 8192)
+            return result
         raise ValueError('Unknown learning kind or payload fields; executable skills are not supported')
 
     @staticmethod

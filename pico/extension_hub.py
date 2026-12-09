@@ -24,7 +24,7 @@ SERVERS = [
     {'id': 'exa', 'title': 'Exa Search', 'description': '搜索公开网页与一手资料。', 'transport': 'streamable-http',
      'url': 'https://mcp.exa.ai/mcp', 'source_url': 'https://github.com/exa-labs/exa-mcp-server', 'license': '见上游许可', 'supported': True, 'default': False},
     {'id': 'local-docs', 'title': '本地文档', 'description': '通过现有只读MCP查询当前工作区README和docs。',
-     'transport': 'stdio', 'source_url': 'https://github.com/JunyangLian/CodeTrail', 'license': '项目源码', 'supported': True, 'default': True},
+     'transport': 'stdio', 'source_url': 'https://github.com/JunyangLian/GoalTree', 'license': '项目源码', 'supported': True, 'default': True},
     {'id': 'context7', 'title': 'Context7', 'description': '查询软件库的最新文档与示例。', 'transport': 'streamable-http',
      'url': 'https://mcp.context7.com/mcp', 'source_url': 'https://github.com/upstash/context7', 'license': 'MIT', 'supported': True, 'default': False,
      'credential_env': 'CONTEXT7_API_KEY', 'credential_required': False},

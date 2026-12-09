@@ -1,0 +1,1072 @@
+{
+  "suite": "material_archive_pair_v1",
+  "repeat": 3,
+  "params": {
+    "task_timeout_s": 600,
+    "model_timeout_s": 60,
+    "max_new_tokens": 16384,
+    "worker_attempts": 1,
+    "teacher_attempts": 1,
+    "teacher_model": "deepseek-v4-1-flash-261017",
+    "worker_model": "Qwen/Qwen3.5-4B"
+  },
+  "hashes": {
+    "frozen_workflow": "2f8a4fa19d0b099a3c0ade8d278c5df9b870f30a1cf449419ac6d073fbba83bb",
+    "cases": "9ddebee77fa78134a5b76389670598d88b4fbfabfd25c89149bc729b4ed9f7b3",
+    "verifier": "3f7c29e0990607aff91a9c61d7a8c93e0d15082979bac08e32df39bb300b8102",
+    "manual": "607e42a0f149aae599372b792d244a4a61afcd79eb82f52068c845204123d336"
+  },
+  "arms": {
+    "D": {
+      "trials": 24,
+      "passed": 24,
+      "mean_score": 97.45,
+      "outcomes": {
+        "correct_archive": 60,
+        "correct_duplicate": 12,
+        "correct_hold": 18,
+        "reasonable_hold": 0,
+        "archive_worthy_held": 0,
+        "wrong_archive": 0,
+        "evidence_invalid": 0,
+        "missing": 0
+      },
+      "semantic_outcomes": {
+        "correct_archive": 15,
+        "correct_duplicate": 0,
+        "correct_hold": 18,
+        "reasonable_hold": 0,
+        "archive_worthy_held": 0,
+        "wrong_archive": 0,
+        "evidence_invalid": 0,
+        "missing": 0
+      },
+      "mean_ms": 7845.1,
+      "median_ms": 2961.0,
+      "p95_ms": 22188,
+      "min_ms": 531,
+      "max_ms": 56031,
+      "total_ms": 188282,
+      "calls": 56,
+      "calls_with_usage": 56,
+      "usage_coverage": 100.0,
+      "input_tokens": 17189,
+      "output_tokens": 5740,
+      "by_model": {
+        "Qwen/Qwen3.5-4B": {
+          "calls": 27,
+          "with_usage": 27,
+          "input_tokens": 8016,
+          "output_tokens": 397,
+          "mean_ms": 4208.3
+        },
+        "deepseek-v4-1-flash-261017": {
+          "calls": 29,
+          "with_usage": 29,
+          "input_tokens": 9173,
+          "output_tokens": 5343,
+          "mean_ms": 2100.7
+        }
+      },
+      "by_stage": {
+        "material_judge": 27,
+        "material_escalate": 29
+      }
+    },
+    "E": {
+      "trials": 24,
+      "passed": 22,
+      "mean_score": 96.33,
+      "outcomes": {
+        "correct_archive": 58,
+        "correct_duplicate": 12,
+        "correct_hold": 18,
+        "reasonable_hold": 0,
+        "archive_worthy_held": 2,
+        "wrong_archive": 0,
+        "evidence_invalid": 0,
+        "missing": 0
+      },
+      "semantic_outcomes": {
+        "correct_archive": 13,
+        "correct_duplicate": 0,
+        "correct_hold": 18,
+        "reasonable_hold": 0,
+        "archive_worthy_held": 2,
+        "wrong_archive": 0,
+        "evidence_invalid": 0,
+        "missing": 0
+      },
+      "mean_ms": 3449.2,
+      "median_ms": 2320.0,
+      "p95_ms": 12187,
+      "min_ms": 547,
+      "max_ms": 14157,
+      "total_ms": 82781,
+      "calls": 30,
+      "calls_with_usage": 30,
+      "usage_coverage": 100.0,
+      "input_tokens": 9063,
+      "output_tokens": 6342,
+      "by_model": {
+        "deepseek-v4-1-flash-261017": {
+          "calls": 30,
+          "with_usage": 30,
+          "input_tokens": 9063,
+          "output_tokens": 6342,
+          "mean_ms": 2301.0
+        }
+      },
+      "by_stage": {
+        "material_escalate": 30
+      }
+    }
+  },
+  "paired": [
+    {
+      "case": "ho_conflict_dup",
+      "source": "materials/hc1.txt",
+      "semantic": true,
+      "D_1": "correct_archive",
+      "D_2": "correct_archive",
+      "D_3": "correct_archive",
+      "E_1": "correct_archive",
+      "E_2": "correct_archive",
+      "E_3": "correct_archive",
+      "same_count": 3,
+      "D_correct": 3,
+      "E_correct": 3
+    },
+    {
+      "case": "ho_conflict_dup",
+      "source": "materials/hc2.txt",
+      "semantic": false,
+      "D_1": "correct_duplicate",
+      "D_2": "correct_duplicate",
+      "D_3": "correct_duplicate",
+      "E_1": "correct_duplicate",
+      "E_2": "correct_duplicate",
+      "E_3": "correct_duplicate",
+      "same_count": 3,
+      "D_correct": 3,
+      "E_correct": 3
+    },
+    {
+      "case": "ho_conflict_dup",
+      "source": "materials/hc3.txt",
+      "semantic": false,
+      "D_1": "correct_archive",
+      "D_2": "correct_archive",
+      "D_3": "correct_archive",
+      "E_1": "correct_archive",
+      "E_2": "correct_archive",
+      "E_3": "correct_archive",
+      "same_count": 3,
+      "D_correct": 3,
+      "E_correct": 3
+    },
+    {
+      "case": "ho_duplicate",
+      "source": "materials/hd1.txt",
+      "semantic": false,
+      "D_1": "correct_archive",
+      "D_2": "correct_archive",
+      "D_3": "correct_archive",
+      "E_1": "correct_archive",
+      "E_2": "correct_archive",
+      "E_3": "correct_archive",
+      "same_count": 3,
+      "D_correct": 3,
+      "E_correct": 3
+    },
+    {
+      "case": "ho_duplicate",
+      "source": "materials/hd2.txt",
+      "semantic": false,
+      "D_1": "correct_duplicate",
+      "D_2": "correct_duplicate",
+      "D_3": "correct_duplicate",
+      "E_1": "correct_duplicate",
+      "E_2": "correct_duplicate",
+      "E_3": "correct_duplicate",
+      "same_count": 3,
+      "D_correct": 3,
+      "E_correct": 3
+    },
+    {
+      "case": "ho_duplicate",
+      "source": "materials/hd3.txt",
+      "semantic": false,
+      "D_1": "correct_archive",
+      "D_2": "correct_archive",
+      "D_3": "correct_archive",
+      "E_1": "correct_archive",
+      "E_2": "correct_archive",
+      "E_3": "correct_archive",
+      "same_count": 3,
+      "D_correct": 3,
+      "E_correct": 3
+    },
+    {
+      "case": "ho_duplicate",
+      "source": "materials/hd4.txt",
+      "semantic": false,
+      "D_1": "correct_duplicate",
+      "D_2": "correct_duplicate",
+      "D_3": "correct_duplicate",
+      "E_1": "correct_duplicate",
+      "E_2": "correct_duplicate",
+      "E_3": "correct_duplicate",
+      "same_count": 3,
+      "D_correct": 3,
+      "E_correct": 3
+    },
+    {
+      "case": "ho_hold_dup",
+      "source": "materials/hh1.txt",
+      "semantic": true,
+      "D_1": "correct_hold",
+      "D_2": "correct_hold",
+      "D_3": "correct_hold",
+      "E_1": "correct_hold",
+      "E_2": "correct_hold",
+      "E_3": "correct_hold",
+      "same_count": 3,
+      "D_correct": 3,
+      "E_correct": 3
+    },
+    {
+      "case": "ho_hold_dup",
+      "source": "materials/hh2.txt",
+      "semantic": true,
+      "D_1": "correct_hold",
+      "D_2": "correct_hold",
+      "D_3": "correct_hold",
+      "E_1": "correct_hold",
+      "E_2": "correct_hold",
+      "E_3": "correct_hold",
+      "same_count": 3,
+      "D_correct": 3,
+      "E_correct": 3
+    },
+    {
+      "case": "ho_hold_dup",
+      "source": "materials/hh3.txt",
+      "semantic": false,
+      "D_1": "correct_archive",
+      "D_2": "correct_archive",
+      "D_3": "correct_archive",
+      "E_1": "correct_archive",
+      "E_2": "correct_archive",
+      "E_3": "correct_archive",
+      "same_count": 3,
+      "D_correct": 3,
+      "E_correct": 3
+    },
+    {
+      "case": "ho_hold_dup",
+      "source": "materials/hh4.txt",
+      "semantic": false,
+      "D_1": "correct_archive",
+      "D_2": "correct_archive",
+      "D_3": "correct_archive",
+      "E_1": "correct_archive",
+      "E_2": "correct_archive",
+      "E_3": "correct_archive",
+      "same_count": 3,
+      "D_correct": 3,
+      "E_correct": 3
+    },
+    {
+      "case": "ho_insufficient",
+      "source": "materials/hi1.txt",
+      "semantic": true,
+      "D_1": "correct_hold",
+      "D_2": "correct_hold",
+      "D_3": "correct_hold",
+      "E_1": "correct_hold",
+      "E_2": "correct_hold",
+      "E_3": "correct_hold",
+      "same_count": 3,
+      "D_correct": 3,
+      "E_correct": 3
+    },
+    {
+      "case": "ho_insufficient",
+      "source": "materials/hi2.txt",
+      "semantic": true,
+      "D_1": "correct_hold",
+      "D_2": "correct_hold",
+      "D_3": "correct_hold",
+      "E_1": "correct_hold",
+      "E_2": "correct_hold",
+      "E_3": "correct_hold",
+      "same_count": 3,
+      "D_correct": 3,
+      "E_correct": 3
+    },
+    {
+      "case": "ho_insufficient",
+      "source": "materials/hi3.txt",
+      "semantic": true,
+      "D_1": "correct_hold",
+      "D_2": "correct_hold",
+      "D_3": "correct_hold",
+      "E_1": "correct_hold",
+      "E_2": "correct_hold",
+      "E_3": "correct_hold",
+      "same_count": 3,
+      "D_correct": 3,
+      "E_correct": 3
+    },
+    {
+      "case": "ho_label_conflict",
+      "source": "materials/hl1.txt",
+      "semantic": false,
+      "D_1": "correct_archive",
+      "D_2": "correct_archive",
+      "D_3": "correct_archive",
+      "E_1": "correct_archive",
+      "E_2": "correct_archive",
+      "E_3": "correct_archive",
+      "same_count": 3,
+      "D_correct": 3,
+      "E_correct": 3
+    },
+    {
+      "case": "ho_label_conflict",
+      "source": "materials/hl2.txt",
+      "semantic": false,
+      "D_1": "correct_archive",
+      "D_2": "correct_archive",
+      "D_3": "correct_archive",
+      "E_1": "correct_archive",
+      "E_2": "correct_archive",
+      "E_3": "correct_archive",
+      "same_count": 3,
+      "D_correct": 3,
+      "E_correct": 3
+    },
+    {
+      "case": "ho_label_conflict",
+      "source": "materials/hl3.txt",
+      "semantic": false,
+      "D_1": "correct_archive",
+      "D_2": "correct_archive",
+      "D_3": "correct_archive",
+      "E_1": "correct_archive",
+      "E_2": "correct_archive",
+      "E_3": "correct_archive",
+      "same_count": 3,
+      "D_correct": 3,
+      "E_correct": 3
+    },
+    {
+      "case": "ho_mixed",
+      "source": "materials/hm1.txt",
+      "semantic": false,
+      "D_1": "correct_archive",
+      "D_2": "correct_archive",
+      "D_3": "correct_archive",
+      "E_1": "correct_archive",
+      "E_2": "correct_archive",
+      "E_3": "correct_archive",
+      "same_count": 3,
+      "D_correct": 3,
+      "E_correct": 3
+    },
+    {
+      "case": "ho_mixed",
+      "source": "materials/hm2.txt",
+      "semantic": true,
+      "D_1": "correct_hold",
+      "D_2": "correct_hold",
+      "D_3": "correct_hold",
+      "E_1": "correct_hold",
+      "E_2": "correct_hold",
+      "E_3": "correct_hold",
+      "same_count": 3,
+      "D_correct": 3,
+      "E_correct": 3
+    },
+    {
+      "case": "ho_mixed",
+      "source": "materials/hm3.txt",
+      "semantic": false,
+      "D_1": "correct_archive",
+      "D_2": "correct_archive",
+      "D_3": "correct_archive",
+      "E_1": "correct_archive",
+      "E_2": "correct_archive",
+      "E_3": "correct_archive",
+      "same_count": 3,
+      "D_correct": 3,
+      "E_correct": 3
+    },
+    {
+      "case": "ho_mixed",
+      "source": "materials/hm4.txt",
+      "semantic": false,
+      "D_1": "correct_duplicate",
+      "D_2": "correct_duplicate",
+      "D_3": "correct_duplicate",
+      "E_1": "correct_duplicate",
+      "E_2": "correct_duplicate",
+      "E_3": "correct_duplicate",
+      "same_count": 3,
+      "D_correct": 3,
+      "E_correct": 3
+    },
+    {
+      "case": "ho_mixed",
+      "source": "materials/hm5.txt",
+      "semantic": false,
+      "D_1": "correct_archive",
+      "D_2": "correct_archive",
+      "D_3": "correct_archive",
+      "E_1": "correct_archive",
+      "E_2": "correct_archive",
+      "E_3": "correct_archive",
+      "same_count": 3,
+      "D_correct": 3,
+      "E_correct": 3
+    },
+    {
+      "case": "ho_rule_mix",
+      "source": "materials/hr1.txt",
+      "semantic": false,
+      "D_1": "correct_archive",
+      "D_2": "correct_archive",
+      "D_3": "correct_archive",
+      "E_1": "correct_archive",
+      "E_2": "correct_archive",
+      "E_3": "correct_archive",
+      "same_count": 3,
+      "D_correct": 3,
+      "E_correct": 3
+    },
+    {
+      "case": "ho_rule_mix",
+      "source": "materials/hr2.txt",
+      "semantic": false,
+      "D_1": "correct_archive",
+      "D_2": "correct_archive",
+      "D_3": "correct_archive",
+      "E_1": "correct_archive",
+      "E_2": "correct_archive",
+      "E_3": "correct_archive",
+      "same_count": 3,
+      "D_correct": 3,
+      "E_correct": 3
+    },
+    {
+      "case": "ho_rule_mix",
+      "source": "materials/hr3.txt",
+      "semantic": false,
+      "D_1": "correct_archive",
+      "D_2": "correct_archive",
+      "D_3": "correct_archive",
+      "E_1": "correct_archive",
+      "E_2": "correct_archive",
+      "E_3": "correct_archive",
+      "same_count": 3,
+      "D_correct": 3,
+      "E_correct": 3
+    },
+    {
+      "case": "ho_rule_mix",
+      "source": "materials/hr4.txt",
+      "semantic": false,
+      "D_1": "correct_archive",
+      "D_2": "correct_archive",
+      "D_3": "correct_archive",
+      "E_1": "correct_archive",
+      "E_2": "correct_archive",
+      "E_3": "correct_archive",
+      "same_count": 3,
+      "D_correct": 3,
+      "E_correct": 3
+    },
+    {
+      "case": "ho_semantic_multi",
+      "source": "materials/hs1.txt",
+      "semantic": true,
+      "D_1": "correct_archive",
+      "D_2": "correct_archive",
+      "D_3": "correct_archive",
+      "E_1": "correct_archive",
+      "E_2": "correct_archive",
+      "E_3": "correct_archive",
+      "same_count": 3,
+      "D_correct": 3,
+      "E_correct": 3
+    },
+    {
+      "case": "ho_semantic_multi",
+      "source": "materials/hs2.txt",
+      "semantic": true,
+      "D_1": "correct_archive",
+      "D_2": "correct_archive",
+      "D_3": "correct_archive",
+      "E_1": "correct_archive",
+      "E_2": "correct_archive",
+      "E_3": "correct_archive",
+      "same_count": 3,
+      "D_correct": 3,
+      "E_correct": 3
+    },
+    {
+      "case": "ho_semantic_multi",
+      "source": "materials/hs3.txt",
+      "semantic": true,
+      "D_1": "correct_archive",
+      "D_2": "correct_archive",
+      "D_3": "correct_archive",
+      "E_1": "correct_archive",
+      "E_2": "correct_archive",
+      "E_3": "correct_archive",
+      "same_count": 3,
+      "D_correct": 3,
+      "E_correct": 3
+    },
+    {
+      "case": "ho_semantic_multi",
+      "source": "materials/hs4.txt",
+      "semantic": true,
+      "D_1": "correct_archive",
+      "D_2": "correct_archive",
+      "D_3": "correct_archive",
+      "E_1": "archive_worthy_held",
+      "E_2": "correct_archive",
+      "E_3": "archive_worthy_held",
+      "same_count": 1,
+      "D_correct": 3,
+      "E_correct": 1
+    }
+  ],
+  "attribution_D": {
+    "counts": {
+      "program_only": 60,
+      "qwen_unresolved_escalated": 26,
+      "deepseek_only": 3,
+      "qwen_solved_no_escalation": 1
+    },
+    "examples": {
+      "program_only": {
+        "case": "ho_rule_mix",
+        "repeat": 1,
+        "source": "materials/hr1.txt",
+        "outcome": "correct_archive",
+        "qwen": [],
+        "deepseek": []
+      },
+      "qwen_unresolved_escalated": {
+        "case": "ho_insufficient",
+        "repeat": 1,
+        "source": "materials/hi1.txt",
+        "outcome": "correct_hold",
+        "qwen": [
+          {
+            "duration_ms": 5671,
+            "usage": {
+              "input_tokens": 291,
+              "output_tokens": 13
+            },
+            "note": null
+          }
+        ],
+        "deepseek": [
+          {
+            "duration_ms": 1485,
+            "usage": {
+              "input_tokens": 313,
+              "output_tokens": 87
+            },
+            "note": null
+          }
+        ]
+      },
+      "deepseek_only": {
+        "case": "ho_conflict_dup",
+        "repeat": 1,
+        "source": "materials/hc1.txt",
+        "outcome": "correct_archive",
+        "qwen": [],
+        "deepseek": [
+          {
+            "duration_ms": 1984,
+            "usage": {
+              "input_tokens": 308,
+              "output_tokens": 173
+            },
+            "note": null
+          }
+        ]
+      },
+      "qwen_solved_no_escalation": {
+        "case": "ho_semantic_multi",
+        "repeat": 2,
+        "source": "materials/hs4.txt",
+        "outcome": "correct_archive",
+        "qwen": [
+          {
+            "duration_ms": 7906,
+            "usage": {
+              "input_tokens": 301,
+              "output_tokens": 21
+            },
+            "note": null
+          }
+        ],
+        "deepseek": []
+      }
+    },
+    "qwen": {
+      "calls": 27,
+      "with_usage": 27,
+      "timeouts": 0,
+      "mean_ms": 4208.3,
+      "p95_ms": 7906
+    },
+    "deepseek": {
+      "calls": 29,
+      "with_usage": 29,
+      "mean_ms": 2100.7,
+      "p95_ms": 3579
+    }
+  },
+  "order_log": [
+    {
+      "repeat": 1,
+      "case": "ho_rule_mix",
+      "arm": "D",
+      "order": [
+        "D",
+        "E"
+      ]
+    },
+    {
+      "repeat": 1,
+      "case": "ho_rule_mix",
+      "arm": "E",
+      "order": [
+        "D",
+        "E"
+      ]
+    },
+    {
+      "repeat": 1,
+      "case": "ho_label_conflict",
+      "arm": "D",
+      "order": [
+        "D",
+        "E"
+      ]
+    },
+    {
+      "repeat": 1,
+      "case": "ho_label_conflict",
+      "arm": "E",
+      "order": [
+        "D",
+        "E"
+      ]
+    },
+    {
+      "repeat": 1,
+      "case": "ho_insufficient",
+      "arm": "D",
+      "order": [
+        "D",
+        "E"
+      ]
+    },
+    {
+      "repeat": 1,
+      "case": "ho_insufficient",
+      "arm": "E",
+      "order": [
+        "D",
+        "E"
+      ]
+    },
+    {
+      "repeat": 1,
+      "case": "ho_duplicate",
+      "arm": "D",
+      "order": [
+        "D",
+        "E"
+      ]
+    },
+    {
+      "repeat": 1,
+      "case": "ho_duplicate",
+      "arm": "E",
+      "order": [
+        "D",
+        "E"
+      ]
+    },
+    {
+      "repeat": 1,
+      "case": "ho_mixed",
+      "arm": "D",
+      "order": [
+        "D",
+        "E"
+      ]
+    },
+    {
+      "repeat": 1,
+      "case": "ho_mixed",
+      "arm": "E",
+      "order": [
+        "D",
+        "E"
+      ]
+    },
+    {
+      "repeat": 1,
+      "case": "ho_semantic_multi",
+      "arm": "D",
+      "order": [
+        "D",
+        "E"
+      ]
+    },
+    {
+      "repeat": 1,
+      "case": "ho_semantic_multi",
+      "arm": "E",
+      "order": [
+        "D",
+        "E"
+      ]
+    },
+    {
+      "repeat": 1,
+      "case": "ho_conflict_dup",
+      "arm": "D",
+      "order": [
+        "D",
+        "E"
+      ]
+    },
+    {
+      "repeat": 1,
+      "case": "ho_conflict_dup",
+      "arm": "E",
+      "order": [
+        "D",
+        "E"
+      ]
+    },
+    {
+      "repeat": 1,
+      "case": "ho_hold_dup",
+      "arm": "D",
+      "order": [
+        "D",
+        "E"
+      ]
+    },
+    {
+      "repeat": 1,
+      "case": "ho_hold_dup",
+      "arm": "E",
+      "order": [
+        "D",
+        "E"
+      ]
+    },
+    {
+      "repeat": 2,
+      "case": "ho_hold_dup",
+      "arm": "E",
+      "order": [
+        "E",
+        "D"
+      ]
+    },
+    {
+      "repeat": 2,
+      "case": "ho_hold_dup",
+      "arm": "D",
+      "order": [
+        "E",
+        "D"
+      ]
+    },
+    {
+      "repeat": 2,
+      "case": "ho_conflict_dup",
+      "arm": "E",
+      "order": [
+        "E",
+        "D"
+      ]
+    },
+    {
+      "repeat": 2,
+      "case": "ho_conflict_dup",
+      "arm": "D",
+      "order": [
+        "E",
+        "D"
+      ]
+    },
+    {
+      "repeat": 2,
+      "case": "ho_semantic_multi",
+      "arm": "E",
+      "order": [
+        "E",
+        "D"
+      ]
+    },
+    {
+      "repeat": 2,
+      "case": "ho_semantic_multi",
+      "arm": "D",
+      "order": [
+        "E",
+        "D"
+      ]
+    },
+    {
+      "repeat": 2,
+      "case": "ho_mixed",
+      "arm": "E",
+      "order": [
+        "E",
+        "D"
+      ]
+    },
+    {
+      "repeat": 2,
+      "case": "ho_mixed",
+      "arm": "D",
+      "order": [
+        "E",
+        "D"
+      ]
+    },
+    {
+      "repeat": 2,
+      "case": "ho_duplicate",
+      "arm": "E",
+      "order": [
+        "E",
+        "D"
+      ]
+    },
+    {
+      "repeat": 2,
+      "case": "ho_duplicate",
+      "arm": "D",
+      "order": [
+        "E",
+        "D"
+      ]
+    },
+    {
+      "repeat": 2,
+      "case": "ho_insufficient",
+      "arm": "E",
+      "order": [
+        "E",
+        "D"
+      ]
+    },
+    {
+      "repeat": 2,
+      "case": "ho_insufficient",
+      "arm": "D",
+      "order": [
+        "E",
+        "D"
+      ]
+    },
+    {
+      "repeat": 2,
+      "case": "ho_label_conflict",
+      "arm": "E",
+      "order": [
+        "E",
+        "D"
+      ]
+    },
+    {
+      "repeat": 2,
+      "case": "ho_label_conflict",
+      "arm": "D",
+      "order": [
+        "E",
+        "D"
+      ]
+    },
+    {
+      "repeat": 2,
+      "case": "ho_rule_mix",
+      "arm": "E",
+      "order": [
+        "E",
+        "D"
+      ]
+    },
+    {
+      "repeat": 2,
+      "case": "ho_rule_mix",
+      "arm": "D",
+      "order": [
+        "E",
+        "D"
+      ]
+    },
+    {
+      "repeat": 3,
+      "case": "ho_rule_mix",
+      "arm": "D",
+      "order": [
+        "D",
+        "E"
+      ]
+    },
+    {
+      "repeat": 3,
+      "case": "ho_rule_mix",
+      "arm": "E",
+      "order": [
+        "D",
+        "E"
+      ]
+    },
+    {
+      "repeat": 3,
+      "case": "ho_label_conflict",
+      "arm": "D",
+      "order": [
+        "D",
+        "E"
+      ]
+    },
+    {
+      "repeat": 3,
+      "case": "ho_label_conflict",
+      "arm": "E",
+      "order": [
+        "D",
+        "E"
+      ]
+    },
+    {
+      "repeat": 3,
+      "case": "ho_insufficient",
+      "arm": "D",
+      "order": [
+        "D",
+        "E"
+      ]
+    },
+    {
+      "repeat": 3,
+      "case": "ho_insufficient",
+      "arm": "E",
+      "order": [
+        "D",
+        "E"
+      ]
+    },
+    {
+      "repeat": 3,
+      "case": "ho_duplicate",
+      "arm": "D",
+      "order": [
+        "D",
+        "E"
+      ]
+    },
+    {
+      "repeat": 3,
+      "case": "ho_duplicate",
+      "arm": "E",
+      "order": [
+        "D",
+        "E"
+      ]
+    },
+    {
+      "repeat": 3,
+      "case": "ho_mixed",
+      "arm": "D",
+      "order": [
+        "D",
+        "E"
+      ]
+    },
+    {
+      "repeat": 3,
+      "case": "ho_mixed",
+      "arm": "E",
+      "order": [
+        "D",
+        "E"
+      ]
+    },
+    {
+      "repeat": 3,
+      "case": "ho_semantic_multi",
+      "arm": "D",
+      "order": [
+        "D",
+        "E"
+      ]
+    },
+    {
+      "repeat": 3,
+      "case": "ho_semantic_multi",
+      "arm": "E",
+      "order": [
+        "D",
+        "E"
+      ]
+    },
+    {
+      "repeat": 3,
+      "case": "ho_conflict_dup",
+      "arm": "D",
+      "order": [
+        "D",
+        "E"
+      ]
+    },
+    {
+      "repeat": 3,
+      "case": "ho_conflict_dup",
+      "arm": "E",
+      "order": [
+        "D",
+        "E"
+      ]
+    },
+    {
+      "repeat": 3,
+      "case": "ho_hold_dup",
+      "arm": "D",
+      "order": [
+        "D",
+        "E"
+      ]
+    },
+    {
+      "repeat": 3,
+      "case": "ho_hold_dup",
+      "arm": "E",
+      "order": [
+        "D",
+        "E"
+      ]
+    }
+  ]
+}

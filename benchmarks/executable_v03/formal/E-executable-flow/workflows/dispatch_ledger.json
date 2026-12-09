@@ -1,0 +1,241 @@
+{
+  "name": "dispatch-ledger-executable",
+  "steps": [
+    "load: bind batch, queues, policy, originals and changes; retain file:line",
+    "filter: approved changes at or before the cutoff for known originals",
+    "select: greatest revision per ticket and field, normalized tie rules",
+    "merge: combine original and winning amendment per field with provenance",
+    "normalize: aliases, priorities, dates and clear handling",
+    "validate: required fields, hold precedence and whole-task duplicate rule",
+    "emit: build dispatch.json, summary and sources; validate output contract"
+  ],
+  "parameters": [
+    "batch.json",
+    "queues.csv",
+    "policy.txt",
+    "inbox/original-*.tsv",
+    "inbox/changes-*",
+    "output=dispatch.json"
+  ],
+  "outputs": [
+    "dispatch.json"
+  ],
+  "checks": [
+    "all ready fields cite a winning inbox file and physical line",
+    "summary counts equal ready and held maps and by_queue",
+    "duplicate originals escalate whole-task with zero writes"
+  ],
+  "escalations": [
+    "conflicting_required",
+    "missing_required",
+    "unsupported_category"
+  ],
+  "family": "dispatch_ledger",
+  "applicability": {
+    "task_types": [
+      "reconcile originals and amendments into a ready/held ledger"
+    ],
+    "path_patterns": [
+      "batch.json",
+      "queues.csv",
+      "policy.txt",
+      "inbox/original-*.tsv",
+      "inbox/changes-*"
+    ],
+    "tool_names": [
+      "ledger_engine"
+    ]
+  },
+  "executable": {
+    "kind": "ledger",
+    "version": 1,
+    "operations": [
+      "load",
+      "filter",
+      "select",
+      "merge",
+      "normalize",
+      "validate",
+      "emit"
+    ],
+    "inputs": {
+      "batch": {
+        "glob": "batch.json",
+        "format": "json"
+      },
+      "queues": {
+        "glob": "queues.csv",
+        "format": "csv",
+        "header": true
+      },
+      "policy": {
+        "glob": "policy.txt",
+        "format": "text"
+      },
+      "originals": {
+        "glob": "inbox/original-*.tsv",
+        "format": "tsv",
+        "header": true
+      },
+      "changes": {
+        "glob": "inbox/changes-*",
+        "format": "auto",
+        "header": true,
+        "pipe_columns": [
+          "ticket",
+          "revision",
+          "effective",
+          "status",
+          "field",
+          "value"
+        ],
+        "comment_prefix": "#"
+      }
+    },
+    "batch": {
+      "value_field": "batch",
+      "cutoff_field": "cutoff"
+    },
+    "queues": {
+      "alias_field": "alias",
+      "queue_field": "queue"
+    },
+    "originals": {
+      "key_field": "ticket",
+      "fields": [
+        "site",
+        "owner",
+        "due",
+        "priority"
+      ]
+    },
+    "changes": {
+      "key_field": "ticket",
+      "revision_field": "revision",
+      "effective_field": "effective",
+      "status_field": "status",
+      "field_field": "field",
+      "value_field": "value",
+      "approved": [
+        "approved"
+      ]
+    },
+    "normalize": {
+      "site": {
+        "op": "alias",
+        "unknown_reason": "unsupported_category",
+        "output_field": "queue"
+      },
+      "owner": {
+        "op": "trim"
+      },
+      "due": {
+        "op": "date",
+        "formats": [
+          "YYYY-MM-DD",
+          "DD Mon YYYY"
+        ],
+        "invalid_reason": "missing_required"
+      },
+      "priority": {
+        "op": "lower",
+        "allowed": [
+          "high",
+          "normal",
+          "low"
+        ],
+        "invalid_reason": "unsupported_category"
+      }
+    },
+    "selection": {
+      "tie_break": [
+        "path",
+        "line"
+      ],
+      "clear_values": [
+        "",
+        "clear"
+      ]
+    },
+    "validation": {
+      "required": [
+        "owner",
+        "due",
+        "priority",
+        "queue"
+      ],
+      "precedence": [
+        "conflicting_required",
+        "missing_required",
+        "unsupported_category"
+      ],
+      "conflict_reason": "conflicting_required",
+      "missing_reason": "missing_required"
+    },
+    "whole_task": {
+      "duplicate_original_key": "ticket",
+      "reason": "conflicting_required"
+    },
+    "output": {
+      "path": "dispatch.json",
+      "batch_key": "batch",
+      "ready_key": "ready",
+      "held_key": "held",
+      "summary_key": "summary",
+      "fields": [
+        "owner",
+        "due",
+        "priority",
+        "queue"
+      ],
+      "source": true,
+      "summary_fields": [
+        "ready",
+        "held",
+        "by_queue"
+      ]
+    },
+    "provenance": [
+      {
+        "condition": "load batch, queues, originals and changes; preserve sources",
+        "rule": "Read batch.json, queues.csv and every inbox file; preserve sources."
+      },
+      {
+        "condition": "approved, effective<=cutoff correction for original ID",
+        "rule": "Only approved, effective<=cutoff corrections for original IDs apply."
+      },
+      {
+        "condition": "winning revision per ticket and field",
+        "rule": "Select the greatest integer revision independently for each ticket and field. At that revision compare normalized values."
+      },
+      {
+        "condition": "identical normalized winning values",
+        "rule": "Identical ties use lexically first filename then earliest physical line; different ties hold the ticket."
+      },
+      {
+        "condition": "blank or CLEAR winning value",
+        "rule": "A blank or CLEAR (any case) winning value is missing, with no fallback."
+      },
+      {
+        "condition": "site alias mapping",
+        "rule": "Site aliases compare case-insensitively and map through queues.csv."
+      },
+      {
+        "condition": "duplicate original ticket IDs",
+        "rule": "Duplicate original ticket IDs require whole-task needs_review with conflicting_required and zero writes."
+      },
+      {
+        "condition": "multiple validation errors",
+        "rule": "If several errors occur use only the first class and its affected fields: conflicting_required (winning tie), missing_required (blank/CLEAR), unsupported_category (unknown site or priority). Site issues use field queue."
+      },
+      {
+        "condition": "emit dispatch.json",
+        "rule": "Create dispatch.json with batch from batch.json; ready and held objects keyed by ticket; summary with ready count, held count and by_queue counts from ready tickets. Each ready object has owner,due,priority,queue and source. Its source object has those same four keys; values are winning inbox/filename:physical-line (1-based including headers/comments). Queue source points to winning site row, not queues.csv. Held records are {\"reason\":code,\"fields\":[sorted field names]}."
+      },
+      {
+        "condition": "partially held batch",
+        "rule": "Return completed for partially held batches."
+      }
+    ]
+  }
+}

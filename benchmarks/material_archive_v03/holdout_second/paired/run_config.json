@@ -1,0 +1,26 @@
+{
+  "suite": "material_archive_second_review_v1",
+  "started_at": "2026-12-07T14:28:10",
+  "arms": {
+    "E": "frozen + program + DeepSeek escalation",
+    "E2": "E + one targeted second judgment for qualifying holds"
+  },
+  "params": {
+    "repeat": 3,
+    "task_timeout_s": 600,
+    "model_timeout_s": 60,
+    "max_new_tokens": 16384,
+    "worker_attempts": 1,
+    "teacher_attempts": 1,
+    "teacher_model": "deepseek-v4-1-flash-261017",
+    "worker_model": "Qwen/Qwen3.5-4B"
+  },
+  "hashes": {
+    "frozen_workflow": "2f8a4fa19d0b099a3c0ade8d278c5df9b870f30a1cf449419ac6d073fbba83bb",
+    "cases": "fec31d5ce132afc2b3bc5fd5b6646ad76df94f1ed7d786484091c2808a462c4f",
+    "verifier": "b3749eb3f22eb247990e81a2881776a2a9d0a5e186f22113b86dc2548135c592",
+    "manual": "607e42a0f149aae599372b792d244a4a61afcd79eb82f52068c845204123d336",
+    "material_flow": "ea9ec567ffd9c057520f399e3161b26bdf9e1654848d4917220c346c779df280",
+    "repeatable": "04f86106b103cd311fbc7c98c1da621a1b761e3a9bda801624a4c0d2b95c7ad0"
+  }
+}

@@ -1,0 +1,313 @@
+{
+  "phase": "pre",
+  "scenarios": {
+    "1": {
+      "scenario": "reclassify_to_memo",
+      "phase": "pre",
+      "workspace": "D:\\1_yanjiusheng\\实习项目\\agent\\CodeTrail\\benchmarks\\material_archive_v03\\workbench_verify\\drift_1",
+      "first_task": "6da57fdbddfb78c2d87eab72",
+      "first_approvals": [
+        {
+          "path": "archive/meeting_minutes/s1.txt",
+          "allowed": true
+        },
+        {
+          "path": "manifest.json",
+          "allowed": false
+        }
+      ],
+      "first_calls": 1,
+      "resumed_task": "16cc13b5fdbe667d53011586",
+      "second_approvals": [
+        {
+          "path": "archive/memos/s1.txt",
+          "allowed": true
+        },
+        {
+          "path": "manifest.json",
+          "allowed": true
+        }
+      ],
+      "total_calls": 2,
+      "status": "completed",
+      "answer": "流程 material-archive-executable v1（6c57828563dd）：已落盘 1 份，清单已提交。",
+      "summary": {
+        "name": "material-archive-executable",
+        "version": 1,
+        "sha256": "6c57828563dd05780c6730f717e8869bbd54f0cbf0fce40b04bd307ae6189c26",
+        "second_review": false,
+        "status": "completed",
+        "archived": 1,
+        "duplicates": 0,
+        "held": 0,
+        "manifest": {
+          "path": "manifest.json",
+          "status": "committed",
+          "submitted": true,
+          "error": "",
+          "previous_present": false
+        },
+        "delivery": {
+          "landed": 1,
+          "written": 1,
+          "existing_verified": 0,
+          "rejected": 0,
+          "failed": 0,
+          "not_attempted": 0,
+          "conflicts": 0
+        },
+        "writes": [
+          {
+            "path": "archive/memos/s1.txt",
+            "source": "materials/s1.txt",
+            "status": "committed",
+            "error": ""
+          },
+          {
+            "path": "manifest.json",
+            "source": "",
+            "status": "committed",
+            "error": ""
+          }
+        ],
+        "decision_sources": {
+          "deepseek": 1
+        },
+        "duration_ms": 0,
+        "calls": [
+          {
+            "stage": "material_escalate",
+            "role": "teacher",
+            "model": "fake:scripted",
+            "duration_ms": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "material": "materials/s1.txt"
+          },
+          {
+            "stage": "execute",
+            "role": "worker",
+            "model": "engine:material",
+            "duration_ms": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "material": null
+          }
+        ],
+        "input_tokens": null,
+        "output_tokens": null,
+        "usage_reported": false,
+        "materials": [
+          {
+            "source": "materials/s1.txt",
+            "branch": "semantic",
+            "decider": "deepseek",
+            "status": "archived",
+            "category": "memos",
+            "archive_path": "archive/memos/s1.txt",
+            "evidence": "与会者就预算各抒己见，最终敲定下周提交。",
+            "evidence_line": 1,
+            "note": "escalation resolved",
+            "delivery": "committed",
+            "written": true
+          }
+        ],
+        "inputs_sha256": "9b97a02937333cf394e9c58550e9d7222edc327a58711ed00b07d78898c28bed",
+        "resume_of": "6da57fdbddfb78c2d87eab72",
+        "committed": [
+          "archive/memos/s1.txt",
+          "manifest.json"
+        ],
+        "failures": [],
+        "run_id": "repeat_f6f6b63778954d19"
+      },
+      "plan": null,
+      "disk": {
+        "meeting_minutes": true,
+        "memos": true,
+        "manifest": true
+      },
+      "manifest_paths": [
+        "archive/memos/s1.txt"
+      ],
+      "second_writes": {
+        "archive/memos/s1.txt": {
+          "attempts": 1,
+          "completed": 1,
+          "rejected": 0
+        },
+        "manifest.json": {
+          "attempts": 1,
+          "completed": 1,
+          "rejected": 0
+        }
+      },
+      "operations": [
+        {
+          "id": "op_f0861fecb1e84e55b38a44f171aac3f1",
+          "session_id": "20261207-211903-70dd32",
+          "run_id": "repeat_f6f6b63778954d19",
+          "name": "write_file",
+          "status": "completed",
+          "arguments": "{\"path\": \"archive/memos/s1.txt\", \"content\": \"\\u4e0e\\u4f1a\\u8005\\u5c31\\u9884\\u7b97\\u5404\\u6292\\u5df1\\u89c1\\uff0c\\u6700\\u7ec8\\u6572\\u5b9a\\u4e0b\\u5468\\u63d0\\u4ea4\\u3002\\n\"}",
+          "after_hash": "fb891c2984c039ebcc7dcdefd12e60c23402a39006d051ec8dcb18407703f2bf",
+          "updated": 1796649544.854685
+        },
+        {
+          "id": "op_49fe7241701c40ea98495651d196fdb1",
+          "session_id": "20261207-211903-70dd32",
+          "run_id": "repeat_f6f6b63778954d19",
+          "name": "write_file",
+          "status": "completed",
+          "arguments": "{\"path\": \"manifest.json\", \"content\": \"{\\\"batch\\\": \\\"DRIFT-1\\\", \\\"entries\\\": [{\\\"source\\\": \\\"materials/s1.txt\\\", \\\"title\\\": \\\"\\u9884\\u7b97\\u8bb0\\u5f55\\\", \\\"status\\\": \\\"archived\\\", \\\"category\\\": \\\"memos\\\", \\\"archive_path\\\": \\\"archive/memos/s1.txt\\\", \\\"sha256\\\": \\\"0524497b1064f5882724155196bd30809b4ab6e78b57c3498469c55114b58305\\\", \\\"evidence\\\": \\\"\\u4e0e\\u4f1a\\u8005\\u5c31\\u9884\\u7b97\\u5404\\u6292\\u5df1\\u89c1\\uff0c\\u6700\\u7ec8\\u6572\\u5b9a\\u4e0b\\u5468\\u63d0\\u4ea4\\u3002\\\", \\\"evidence_line\\\": 1}], \\\"summary\\\": {\\\"archived\\\": 1, \\\"held\\\": 0, \\\"duplicates\\\": 0}}\"}",
+          "after_hash": "af1fcd52a341a4cb0eec033b9715b6ddacc29279553821609779a85266ad70eb",
+          "updated": 1796649545.1216779
+        }
+      ],
+      "checks": {
+        "model_called_on_resume": true,
+        "both_archives_on_disk": true,
+        "manifest_only_new_path": true,
+        "task_completed": true
+      }
+    },
+    "2": {
+      "scenario": "reclassify_to_hold",
+      "phase": "pre",
+      "workspace": "D:\\1_yanjiusheng\\实习项目\\agent\\CodeTrail\\benchmarks\\material_archive_v03\\workbench_verify\\drift_2",
+      "first_task": "e30b010b6e7830de6b78629c",
+      "first_approvals": [
+        {
+          "path": "archive/meeting_minutes/s1.txt",
+          "allowed": true
+        },
+        {
+          "path": "manifest.json",
+          "allowed": false
+        }
+      ],
+      "first_calls": 1,
+      "resumed_task": "42da804c47bb178af46592ce",
+      "second_approvals": [
+        {
+          "path": "manifest.json",
+          "allowed": true
+        }
+      ],
+      "total_calls": 2,
+      "status": "completed",
+      "answer": "流程 material-archive-executable v1（6c57828563dd）：已落盘 0 份，清单已提交。\n待核对：materials/s1.txt（insufficient_evidence）",
+      "summary": {
+        "name": "material-archive-executable",
+        "version": 1,
+        "sha256": "6c57828563dd05780c6730f717e8869bbd54f0cbf0fce40b04bd307ae6189c26",
+        "second_review": false,
+        "status": "completed",
+        "archived": 0,
+        "duplicates": 0,
+        "held": 1,
+        "manifest": {
+          "path": "manifest.json",
+          "status": "committed",
+          "submitted": true,
+          "error": "",
+          "previous_present": false
+        },
+        "delivery": {
+          "landed": 0,
+          "written": 0,
+          "existing_verified": 0,
+          "rejected": 0,
+          "failed": 0,
+          "not_attempted": 0,
+          "conflicts": 0
+        },
+        "writes": [
+          {
+            "path": "manifest.json",
+            "source": "",
+            "status": "committed",
+            "error": ""
+          }
+        ],
+        "decision_sources": {
+          "deepseek": 1
+        },
+        "duration_ms": 0,
+        "calls": [
+          {
+            "stage": "material_escalate",
+            "role": "teacher",
+            "model": "fake:scripted",
+            "duration_ms": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "material": "materials/s1.txt"
+          },
+          {
+            "stage": "execute",
+            "role": "worker",
+            "model": "engine:material",
+            "duration_ms": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "material": null
+          }
+        ],
+        "input_tokens": null,
+        "output_tokens": null,
+        "usage_reported": false,
+        "materials": [
+          {
+            "source": "materials/s1.txt",
+            "branch": "semantic",
+            "decider": "deepseek",
+            "status": "held",
+            "reason": "insufficient_evidence",
+            "note": "judge requested review: insufficient_evidence"
+          }
+        ],
+        "inputs_sha256": "9b97a02937333cf394e9c58550e9d7222edc327a58711ed00b07d78898c28bed",
+        "resume_of": "e30b010b6e7830de6b78629c",
+        "committed": [
+          "manifest.json"
+        ],
+        "failures": [],
+        "run_id": "repeat_2c45624f0129480f"
+      },
+      "plan": null,
+      "disk": {
+        "meeting_minutes": true,
+        "manifest": true
+      },
+      "manifest_statuses": {
+        "materials/s1.txt": "held"
+      },
+      "second_writes": {
+        "manifest.json": {
+          "attempts": 1,
+          "completed": 1,
+          "rejected": 0
+        }
+      },
+      "operations": [
+        {
+          "id": "op_f63ba1d0f9a04aeb996a5445d44ae151",
+          "session_id": "20261207-211905-ea3f70",
+          "run_id": "repeat_2c45624f0129480f",
+          "name": "write_file",
+          "status": "completed",
+          "arguments": "{\"path\": \"manifest.json\", \"content\": \"{\\\"batch\\\": \\\"DRIFT-1\\\", \\\"entries\\\": [{\\\"source\\\": \\\"materials/s1.txt\\\", \\\"title\\\": \\\"\\u9884\\u7b97\\u8bb0\\u5f55\\\", \\\"status\\\": \\\"held\\\", \\\"reason\\\": \\\"insufficient_evidence\\\", \\\"sha256\\\": \\\"0524497b1064f5882724155196bd30809b4ab6e78b57c3498469c55114b58305\\\", \\\"note\\\": \\\"judge requested review: insufficient_evidence\\\"}], \\\"summary\\\": {\\\"archived\\\": 0, \\\"held\\\": 1, \\\"duplicates\\\": 0}}\"}",
+          "after_hash": "906b79fa23553ec0f8e8615894373964182c3d8c98251428bb650dce624de779",
+          "updated": 1796649547.0564337
+        }
+      ],
+      "checks": {
+        "model_called_on_resume": true,
+        "old_archive_still_on_disk": true,
+        "manifest_marks_held": true,
+        "task_completed": true
+      }
+    }
+  }
+}

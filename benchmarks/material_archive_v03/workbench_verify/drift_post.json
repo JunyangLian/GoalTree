@@ -1,0 +1,667 @@
+{
+  "phase": "post",
+  "scenarios": {
+    "1": {
+      "scenario": "reclassify_to_memo",
+      "phase": "post",
+      "workspace": "D:\\1_yanjiusheng\\实习项目\\agent\\CodeTrail\\benchmarks\\material_archive_v03\\workbench_verify\\drift_1",
+      "first_task": "dde41fb3e4147f1e17e28c2c",
+      "first_approvals": [
+        {
+          "path": "archive/meeting_minutes/s1.txt",
+          "allowed": true
+        },
+        {
+          "path": "manifest.json",
+          "allowed": false
+        }
+      ],
+      "first_calls": 1,
+      "resumed_task": "5d205ebd9a28ab3d3cad4d78",
+      "second_approvals": [
+        {
+          "path": "manifest.json",
+          "allowed": true
+        }
+      ],
+      "total_calls": 1,
+      "status": "completed",
+      "answer": "继续原计划 plan_e406ef1f6f0448：本次补写 1 个文件，已存在核对 1 个归档，模型调用 0 次。\n流程 material-archive-executable v1（6c57828563dd）：已落盘 1 份，清单已提交。",
+      "summary": {
+        "name": "material-archive-executable",
+        "version": 1,
+        "sha256": "6c57828563dd05780c6730f717e8869bbd54f0cbf0fce40b04bd307ae6189c26",
+        "second_review": false,
+        "status": "completed",
+        "archived": 1,
+        "duplicates": 0,
+        "held": 0,
+        "manifest": {
+          "path": "manifest.json",
+          "status": "committed",
+          "submitted": true,
+          "error": "",
+          "previous_present": false
+        },
+        "delivery": {
+          "landed": 1,
+          "written": 0,
+          "existing_verified": 1,
+          "rejected": 0,
+          "failed": 0,
+          "not_attempted": 0,
+          "conflicts": 0
+        },
+        "writes": [
+          {
+            "path": "archive/meeting_minutes/s1.txt",
+            "source": "materials/s1.txt",
+            "status": "existing_verified",
+            "error": ""
+          },
+          {
+            "path": "manifest.json",
+            "source": "",
+            "status": "committed",
+            "error": ""
+          }
+        ],
+        "decision_sources": {
+          "deepseek": 1
+        },
+        "duration_ms": 0,
+        "calls": [],
+        "input_tokens": null,
+        "output_tokens": null,
+        "usage_reported": false,
+        "materials": [
+          {
+            "archive_path": "archive/meeting_minutes/s1.txt",
+            "branch": "semantic",
+            "category": "meeting_minutes",
+            "decider": "deepseek",
+            "evidence": "与会者就预算各抒己见，最终敲定下周提交。",
+            "evidence_line": 1,
+            "note": "escalation resolved",
+            "source": "materials/s1.txt",
+            "status": "archived",
+            "delivery": "existing_verified",
+            "written": false
+          }
+        ],
+        "inputs_sha256": "9b97a02937333cf394e9c58550e9d7222edc327a58711ed00b07d78898c28bed",
+        "resume_of": "dde41fb3e4147f1e17e28c2c",
+        "plan_id": "plan_e406ef1f6f0448cdca7d4a75",
+        "plan_digest": "2b29dd9016871957aafc2ea2b5f8c2322324ac448669c064363dad618b9d332d",
+        "model_calls": 0,
+        "written_files": 1,
+        "committed": [
+          "manifest.json"
+        ],
+        "failures": [],
+        "run_id": "resume_be71be616d2bbf36"
+      },
+      "plan": {
+        "plan_id": "plan_e406ef1f6f0448cdca7d4a75",
+        "digest": "2b29dd9016871957aafc2ea2b5f8c2322324ac448669c064363dad618b9d332d",
+        "path": ".pico/web/workflow_plans/plan_e406ef1f6f0448cdca7d4a75.json"
+      },
+      "disk": {
+        "meeting_minutes": true,
+        "memos": false,
+        "manifest": true
+      },
+      "manifest_paths": [
+        "archive/meeting_minutes/s1.txt"
+      ],
+      "second_writes": {
+        "manifest.json": {
+          "attempts": 1,
+          "completed": 1,
+          "rejected": 0
+        }
+      },
+      "operations": [
+        {
+          "id": "op_8c90be87ab6b48fbbf5e3d9c20214fcd",
+          "session_id": "20261207-212943-a0c5f1",
+          "run_id": "resume_be71be616d2bbf36",
+          "name": "write_file",
+          "status": "completed",
+          "arguments": "{\"path\": \"manifest.json\", \"content\": \"{\\\"batch\\\": \\\"DRIFT-1\\\", \\\"entries\\\": [{\\\"source\\\": \\\"materials/s1.txt\\\", \\\"title\\\": \\\"\\u9884\\u7b97\\u8bb0\\u5f55\\\", \\\"status\\\": \\\"archived\\\", \\\"category\\\": \\\"meeting_minutes\\\", \\\"archive_path\\\": \\\"archive/meeting_minutes/s1.txt\\\", \\\"sha256\\\": \\\"0524497b1064f5882724155196bd30809b4ab6e78b57c3498469c55114b58305\\\", \\\"evidence\\\": \\\"\\u4e0e\\u4f1a\\u8005\\u5c31\\u9884\\u7b97\\u5404\\u6292\\u5df1\\u89c1\\uff0c\\u6700\\u7ec8\\u6572\\u5b9a\\u4e0b\\u5468\\u63d0\\u4ea4\\u3002\\\", \\\"evidence_line\\\": 1}], \\\"summary\\\": {\\\"archived\\\": 1, \\\"held\\\": 0, \\\"duplicates\\\": 0}}\"}",
+          "after_hash": "1fe42b4ed2afdf978ae802f5d3be2b270e2d523dc79736e9c0249b891561ebef",
+          "updated": 1796650184.7988098
+        }
+      ],
+      "checks": {
+        "no_model_call_on_resume": true,
+        "only_original_archive": true,
+        "manifest_original_path": true,
+        "task_completed": true,
+        "plan_id_present": true,
+        "plan_id_stable": true,
+        "existing_verified": true,
+        "manifest_written_once": true,
+        "no_archive_rewrite": true
+      }
+    },
+    "2": {
+      "scenario": "reclassify_to_hold",
+      "phase": "post",
+      "workspace": "D:\\1_yanjiusheng\\实习项目\\agent\\CodeTrail\\benchmarks\\material_archive_v03\\workbench_verify\\drift_2",
+      "first_task": "2ddf90288fd6a8d580c27a99",
+      "first_approvals": [
+        {
+          "path": "archive/meeting_minutes/s1.txt",
+          "allowed": true
+        },
+        {
+          "path": "manifest.json",
+          "allowed": false
+        }
+      ],
+      "first_calls": 1,
+      "resumed_task": "0136af4fc7150623647f10b5",
+      "second_approvals": [
+        {
+          "path": "manifest.json",
+          "allowed": true
+        }
+      ],
+      "total_calls": 1,
+      "status": "completed",
+      "answer": "继续原计划 plan_77fa7a0c8ce55f：本次补写 1 个文件，已存在核对 1 个归档，模型调用 0 次。\n流程 material-archive-executable v1（6c57828563dd）：已落盘 1 份，清单已提交。",
+      "summary": {
+        "name": "material-archive-executable",
+        "version": 1,
+        "sha256": "6c57828563dd05780c6730f717e8869bbd54f0cbf0fce40b04bd307ae6189c26",
+        "second_review": false,
+        "status": "completed",
+        "archived": 1,
+        "duplicates": 0,
+        "held": 0,
+        "manifest": {
+          "path": "manifest.json",
+          "status": "committed",
+          "submitted": true,
+          "error": "",
+          "previous_present": false
+        },
+        "delivery": {
+          "landed": 1,
+          "written": 0,
+          "existing_verified": 1,
+          "rejected": 0,
+          "failed": 0,
+          "not_attempted": 0,
+          "conflicts": 0
+        },
+        "writes": [
+          {
+            "path": "archive/meeting_minutes/s1.txt",
+            "source": "materials/s1.txt",
+            "status": "existing_verified",
+            "error": ""
+          },
+          {
+            "path": "manifest.json",
+            "source": "",
+            "status": "committed",
+            "error": ""
+          }
+        ],
+        "decision_sources": {
+          "deepseek": 1
+        },
+        "duration_ms": 0,
+        "calls": [],
+        "input_tokens": null,
+        "output_tokens": null,
+        "usage_reported": false,
+        "materials": [
+          {
+            "archive_path": "archive/meeting_minutes/s1.txt",
+            "branch": "semantic",
+            "category": "meeting_minutes",
+            "decider": "deepseek",
+            "evidence": "与会者就预算各抒己见，最终敲定下周提交。",
+            "evidence_line": 1,
+            "note": "escalation resolved",
+            "source": "materials/s1.txt",
+            "status": "archived",
+            "delivery": "existing_verified",
+            "written": false
+          }
+        ],
+        "inputs_sha256": "9b97a02937333cf394e9c58550e9d7222edc327a58711ed00b07d78898c28bed",
+        "resume_of": "2ddf90288fd6a8d580c27a99",
+        "plan_id": "plan_77fa7a0c8ce55f7c380609a0",
+        "plan_digest": "c2dc3e369d0b9972a0a06b09330f1bf9554e277afb6fcedf407b9f3d364ef590",
+        "model_calls": 0,
+        "written_files": 1,
+        "committed": [
+          "manifest.json"
+        ],
+        "failures": [],
+        "run_id": "resume_4001c5c18711c921"
+      },
+      "plan": {
+        "plan_id": "plan_77fa7a0c8ce55f7c380609a0",
+        "digest": "c2dc3e369d0b9972a0a06b09330f1bf9554e277afb6fcedf407b9f3d364ef590",
+        "path": ".pico/web/workflow_plans/plan_77fa7a0c8ce55f7c380609a0.json"
+      },
+      "disk": {
+        "meeting_minutes": true,
+        "manifest": true
+      },
+      "manifest_statuses": {
+        "materials/s1.txt": "archived"
+      },
+      "second_writes": {
+        "manifest.json": {
+          "attempts": 1,
+          "completed": 1,
+          "rejected": 0
+        }
+      },
+      "operations": [
+        {
+          "id": "op_abad46379e4e49599ea73255f24e9f70",
+          "session_id": "20261207-212945-519c93",
+          "run_id": "resume_4001c5c18711c921",
+          "name": "write_file",
+          "status": "completed",
+          "arguments": "{\"path\": \"manifest.json\", \"content\": \"{\\\"batch\\\": \\\"DRIFT-1\\\", \\\"entries\\\": [{\\\"source\\\": \\\"materials/s1.txt\\\", \\\"title\\\": \\\"\\u9884\\u7b97\\u8bb0\\u5f55\\\", \\\"status\\\": \\\"archived\\\", \\\"category\\\": \\\"meeting_minutes\\\", \\\"archive_path\\\": \\\"archive/meeting_minutes/s1.txt\\\", \\\"sha256\\\": \\\"0524497b1064f5882724155196bd30809b4ab6e78b57c3498469c55114b58305\\\", \\\"evidence\\\": \\\"\\u4e0e\\u4f1a\\u8005\\u5c31\\u9884\\u7b97\\u5404\\u6292\\u5df1\\u89c1\\uff0c\\u6700\\u7ec8\\u6572\\u5b9a\\u4e0b\\u5468\\u63d0\\u4ea4\\u3002\\\", \\\"evidence_line\\\": 1}], \\\"summary\\\": {\\\"archived\\\": 1, \\\"held\\\": 0, \\\"duplicates\\\": 0}}\"}",
+          "after_hash": "1fe42b4ed2afdf978ae802f5d3be2b270e2d523dc79736e9c0249b891561ebef",
+          "updated": 1796650187.248465
+        }
+      ],
+      "checks": {
+        "no_model_call_on_resume": true,
+        "old_archive_still_on_disk": true,
+        "manifest_keeps_archive": true,
+        "manifest_original_path": true,
+        "task_completed": true,
+        "existing_verified": true,
+        "plan_id_stable": true
+      }
+    },
+    "3": {
+      "scenario": "host_restart",
+      "workspace": "D:\\1_yanjiusheng\\实习项目\\agent\\CodeTrail\\benchmarks\\material_archive_v03\\workbench_verify\\drift_restart",
+      "ready": {
+        "task_id": "a19a581c26bfa285b15668db",
+        "approval_id": "ffd18b1614f26149",
+        "run_id": "repeat_5e61d30c44fa4f8c",
+        "plan_id": "plan_12430ab4c56c0b15c4521edd",
+        "workspace": "D:\\1_yanjiusheng\\实习项目\\agent\\CodeTrail\\benchmarks\\material_archive_v03\\workbench_verify\\drift_restart"
+      },
+      "before_resume": {
+        "saved_status": "waiting_approval",
+        "saved_stop_reason": "",
+        "recoverable_ids": [
+          "a19a581c26bfa285b15668db"
+        ],
+        "status": "stopped",
+        "recoverable": true,
+        "manifest_exists": false,
+        "archive_exists": true,
+        "completed_operations": 1,
+        "expired_approval": {
+          "args": {
+            "content": "{\"batch\": \"DRIFT-1\", \"entries\": [{\"source\": \"materials/s1.txt\", \"title\": \"预算记录\", \"status\": \"archived\", \"category\": \"meeting_minutes\", \"archive_path\": \"archive/meeting_minutes/s1.txt\", \"sha256\": \"0524497b1064f5882724155196bd30809b4ab6e78b57c3498469c55114b58305\", \"evidence\": \"与会者就预算各抒己见，最终敲定下周提交。\", \"evidence_line\": 1}], \"summary\": {\"archived\": 1, \"held\": 0, \"duplicates\": 0}}",
+            "path": "manifest.json"
+          },
+          "id": "ffd18b1614f26149",
+          "kind": "safety",
+          "name": "write_file",
+          "expired": true,
+          "reason": "server_restarted"
+        }
+      },
+      "old_approval_blocked": true,
+      "resumed_task": "34c95b96454558d87b10b3f7",
+      "approvals": [
+        {
+          "path": "manifest.json",
+          "allowed": true
+        }
+      ],
+      "total_calls": 0,
+      "status": "completed",
+      "answer": "继续原计划 plan_12430ab4c56c0b：本次补写 1 个文件，已存在核对 1 个归档，模型调用 0 次。\n流程 material-archive-executable v1（6c57828563dd）：已落盘 1 份，清单已提交。",
+      "summary": {
+        "name": "material-archive-executable",
+        "version": 1,
+        "sha256": "6c57828563dd05780c6730f717e8869bbd54f0cbf0fce40b04bd307ae6189c26",
+        "second_review": false,
+        "status": "completed",
+        "archived": 1,
+        "duplicates": 0,
+        "held": 0,
+        "manifest": {
+          "path": "manifest.json",
+          "status": "committed",
+          "submitted": true,
+          "error": "",
+          "previous_present": false
+        },
+        "delivery": {
+          "landed": 1,
+          "written": 0,
+          "existing_verified": 1,
+          "rejected": 0,
+          "failed": 0,
+          "not_attempted": 0,
+          "conflicts": 0
+        },
+        "writes": [
+          {
+            "path": "archive/meeting_minutes/s1.txt",
+            "source": "materials/s1.txt",
+            "status": "existing_verified",
+            "error": ""
+          },
+          {
+            "path": "manifest.json",
+            "source": "",
+            "status": "committed",
+            "error": ""
+          }
+        ],
+        "decision_sources": {
+          "deepseek": 1
+        },
+        "duration_ms": 0,
+        "calls": [],
+        "input_tokens": null,
+        "output_tokens": null,
+        "usage_reported": false,
+        "materials": [
+          {
+            "archive_path": "archive/meeting_minutes/s1.txt",
+            "branch": "semantic",
+            "category": "meeting_minutes",
+            "decider": "deepseek",
+            "evidence": "与会者就预算各抒己见，最终敲定下周提交。",
+            "evidence_line": 1,
+            "note": "escalation resolved",
+            "source": "materials/s1.txt",
+            "status": "archived",
+            "delivery": "existing_verified",
+            "written": false
+          }
+        ],
+        "inputs_sha256": "9b97a02937333cf394e9c58550e9d7222edc327a58711ed00b07d78898c28bed",
+        "resume_of": "a19a581c26bfa285b15668db",
+        "plan_id": "plan_12430ab4c56c0b15c4521edd",
+        "plan_digest": "87e972184d30c9a3bd1b6044235c982db6fb3587f8c66199456d6be088b30e54",
+        "model_calls": 0,
+        "written_files": 1,
+        "committed": [
+          "manifest.json"
+        ],
+        "failures": [],
+        "run_id": "resume_ec3699f935e6c422"
+      },
+      "plan": {
+        "plan_id": "plan_12430ab4c56c0b15c4521edd",
+        "digest": "87e972184d30c9a3bd1b6044235c982db6fb3587f8c66199456d6be088b30e54",
+        "path": ".pico/web/workflow_plans/plan_12430ab4c56c0b15c4521edd.json"
+      },
+      "disk": {
+        "meeting_minutes": true,
+        "manifest": true
+      },
+      "manifest_paths": [
+        "archive/meeting_minutes/s1.txt"
+      ],
+      "second_writes": {
+        "manifest.json": {
+          "attempts": 1,
+          "completed": 1,
+          "rejected": 0
+        }
+      },
+      "checks": {
+        "restart_did_not_backfill": true,
+        "restart_task_recoverable": true,
+        "old_approval_blocked": true,
+        "same_plan": true,
+        "no_model_call": true,
+        "completed": true,
+        "manifest_original_path": true,
+        "confirmed_archive_not_rewritten": true,
+        "manifest_written_once": true
+      }
+    },
+    "4": {
+      "scenario": "blocked_resume_cases",
+      "cases": [
+        {
+          "scenario": "4_input",
+          "workspace": "D:\\1_yanjiusheng\\实习项目\\agent\\CodeTrail\\benchmarks\\material_archive_v03\\workbench_verify\\drift_4_input",
+          "blocked": "续跑输入已变化，请核对后重新运行；不会重新分类补写。",
+          "expected_fragment": "输入",
+          "calls_before": 1,
+          "calls_after": 1,
+          "task_count_before": 1,
+          "task_count_after": 1,
+          "disk": {
+            "meeting_minutes": true,
+            "memos": false,
+            "manifest": false
+          },
+          "manifest_entries": [],
+          "plan": {
+            "plan_id": "plan_0b0e9961a1db503947504573",
+            "digest": "e8614ba5b859fa37944db79f7e874b1ea109a3d4795a60fe08a28a0b750b6cde",
+            "path": ".pico/web/workflow_plans/plan_0b0e9961a1db503947504573.json"
+          },
+          "checks": {
+            "blocked_with_reason": true,
+            "no_model_call": true,
+            "no_new_task": true,
+            "no_manifest": true,
+            "user_file_preserved": true
+          }
+        },
+        {
+          "scenario": "4_file",
+          "workspace": "D:\\1_yanjiusheng\\实习项目\\agent\\CodeTrail\\benchmarks\\material_archive_v03\\workbench_verify\\drift_4_file",
+          "blocked": "已归档文件与计划不一致：archive/meeting_minutes/s1.txt。已保留现有文件，不会覆盖。",
+          "expected_fragment": "不一致",
+          "calls_before": 1,
+          "calls_after": 1,
+          "task_count_before": 1,
+          "task_count_after": 1,
+          "disk": {
+            "meeting_minutes": true,
+            "memos": false,
+            "manifest": false
+          },
+          "manifest_entries": [],
+          "plan": {
+            "plan_id": "plan_d65e4d15205e0acfdc60ce11",
+            "digest": "9ce1b2dfbbad820a75548b8e1d9a4dac75625f5a062feae7c99cb3f0e4d0d50a",
+            "path": ".pico/web/workflow_plans/plan_d65e4d15205e0acfdc60ce11.json"
+          },
+          "checks": {
+            "blocked_with_reason": true,
+            "no_model_call": true,
+            "no_new_task": true,
+            "no_manifest": true,
+            "user_file_preserved": true
+          }
+        },
+        {
+          "scenario": "4_plan",
+          "workspace": "D:\\1_yanjiusheng\\实习项目\\agent\\CodeTrail\\benchmarks\\material_archive_v03\\workbench_verify\\drift_4_plan",
+          "blocked": "本批次计划完整性校验失败，不能自动续跑。",
+          "expected_fragment": "完整性",
+          "calls_before": 1,
+          "calls_after": 1,
+          "task_count_before": 1,
+          "task_count_after": 1,
+          "disk": {
+            "meeting_minutes": true,
+            "memos": false,
+            "manifest": false
+          },
+          "manifest_entries": [],
+          "plan": {
+            "plan_id": "plan_a811819e32952eb9929e6944",
+            "digest": "72bd4df3d65c22d8b7b803279d38b5c3201226bad72926c768e7f2bb75eb9c39",
+            "path": ".pico/web/workflow_plans/plan_a811819e32952eb9929e6944.json"
+          },
+          "checks": {
+            "blocked_with_reason": true,
+            "no_model_call": true,
+            "no_new_task": true,
+            "no_manifest": true,
+            "user_file_preserved": true
+          }
+        }
+      ],
+      "checks": {
+        "4_input.blocked_with_reason": true,
+        "4_input.no_model_call": true,
+        "4_input.no_new_task": true,
+        "4_input.no_manifest": true,
+        "4_input.user_file_preserved": true,
+        "4_file.blocked_with_reason": true,
+        "4_file.no_model_call": true,
+        "4_file.no_new_task": true,
+        "4_file.no_manifest": true,
+        "4_file.user_file_preserved": true,
+        "4_plan.blocked_with_reason": true,
+        "4_plan.no_model_call": true,
+        "4_plan.no_new_task": true,
+        "4_plan.no_manifest": true,
+        "4_plan.user_file_preserved": true
+      }
+    },
+    "5": {
+      "scenario": "existing_five_replays",
+      "returncode": 0,
+      "stdout": "PASS scenario 1\nPASS scenario 2\nPASS scenario 3\nPASS scenario 4\nPASS scenario 5\nwritten D:\\1_yanjiusheng\\实习项目\\agent\\CodeTrail\\benchmarks\\material_archive_v03\\workbench_verify\\replay_drift_regression.json\n",
+      "stderr": "",
+      "checks": {
+        "five_replays_pass": true
+      }
+    },
+    "6": {
+      "scenario": "plan_persist_failure",
+      "workspace": "D:\\1_yanjiusheng\\实习项目\\agent\\CodeTrail\\benchmarks\\material_archive_v03\\workbench_verify\\drift_6",
+      "status": "failed",
+      "error": "无法持久化本批次计划，已停止在写入之前。",
+      "answer": "",
+      "approvals": [],
+      "calls": 1,
+      "disk": {
+        "meeting_minutes": false,
+        "manifest": false
+      },
+      "plan": null,
+      "checks": {
+        "task_failed_before_writes": true,
+        "error_mentions_plan": true,
+        "no_archive": true,
+        "no_manifest": true,
+        "no_approval": true
+      }
+    },
+    "7": {
+      "scenario": "multiple_resumes",
+      "workspace": "D:\\1_yanjiusheng\\实习项目\\agent\\CodeTrail\\benchmarks\\material_archive_v03\\workbench_verify\\drift_7",
+      "plan_ids": [
+        "plan_701785cfcd15535422a68ab4",
+        "plan_701785cfcd15535422a68ab4",
+        "plan_701785cfcd15535422a68ab4"
+      ],
+      "calls": 1,
+      "first_resume": {
+        "status": "failed",
+        "approvals": [
+          {
+            "path": "manifest.json",
+            "allowed": false
+          }
+        ]
+      },
+      "second_resume": {
+        "status": "completed",
+        "approvals": [
+          {
+            "path": "manifest.json",
+            "allowed": true
+          }
+        ],
+        "answer": "继续原计划 plan_701785cfcd1553：本次补写 1 个文件，已存在核对 1 个归档，模型调用 0 次。\n流程 material-archive-executable v1（6c57828563dd）：已落盘 1 份，清单已提交。"
+      },
+      "disk": {
+        "meeting_minutes": true,
+        "memos": false,
+        "manifest": true
+      },
+      "manifest_paths": [
+        "archive/meeting_minutes/s1.txt"
+      ],
+      "plan_unchanged": true,
+      "checks": {
+        "no_model_call": true,
+        "same_plan_across_resumes": true,
+        "first_resume_failed": true,
+        "second_resume_completed": true,
+        "plan_file_unchanged": true,
+        "only_original_archive": true,
+        "manifest_original_path": true
+      }
+    },
+    "8": {
+      "scenario": "uncertain_operation",
+      "workspace": "D:\\1_yanjiusheng\\实习项目\\agent\\CodeTrail\\benchmarks\\material_archive_v03\\workbench_verify\\drift_8",
+      "blocked": "存在未决操作，不能自动续跑：write_file（uncertain）。请先在治理入口核对。",
+      "calls_before": 1,
+      "calls_after": 1,
+      "task_count_before": 1,
+      "task_count_after": 1,
+      "disk": {
+        "meeting_minutes": true,
+        "uncertain": false,
+        "manifest": false
+      },
+      "checks": {
+        "blocked_with_unresolved_reason": true,
+        "no_model_call": true,
+        "no_new_task": true,
+        "no_replay": true,
+        "no_manifest": true
+      }
+    },
+    "9": {
+      "scenario": "legacy_without_plan",
+      "workspace": "D:\\1_yanjiusheng\\实习项目\\agent\\CodeTrail\\benchmarks\\material_archive_v03\\workbench_verify\\drift_9",
+      "readable_prompt": "按冻结流程整理当前材料归档批次",
+      "readable_status": "failed",
+      "blocked": "该历史任务没有持久化计划，不能自动续跑；请核对现有文件后重新运行。",
+      "calls_before": 1,
+      "calls_after": 1,
+      "task_count_before": 1,
+      "task_count_after": 1,
+      "disk": {
+        "meeting_minutes": true,
+        "memos": false,
+        "manifest": false
+      },
+      "checks": {
+        "still_readable": true,
+        "blocked_with_legacy_reason": true,
+        "no_model_call": true,
+        "no_new_task": true,
+        "no_new_archive": true,
+        "no_manifest": true
+      }
+    }
+  }
+}

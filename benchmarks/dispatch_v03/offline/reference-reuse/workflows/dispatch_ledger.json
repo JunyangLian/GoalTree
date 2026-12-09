@@ -1,0 +1,20 @@
+{
+  "steps": [
+    {
+      "operation": "dispatch"
+    }
+  ],
+  "parameters": [
+    "inputs",
+    "field and category aliases"
+  ],
+  "outputs": [
+    "family deliverables"
+  ],
+  "checks": [
+    "verify output content and input preservation"
+  ],
+  "escalations": [
+    "missing, conflicting or unsupported input"
+  ]
+}

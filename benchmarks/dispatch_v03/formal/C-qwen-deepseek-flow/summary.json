@@ -1,0 +1,199 @@
+{
+  "suite": "repeat-v0.3",
+  "action": "run",
+  "mode": "reuse",
+  "agent_label": "C-qwen-deepseek-flow",
+  "started_at": "2026-12-05T14:33:07.543649+00:00",
+  "repeat": 3,
+  "timeout_s": 420,
+  "planned": 24,
+  "passed": 0,
+  "mean_task_score": 60.8,
+  "mean_candidate_score": 60.8,
+  "median_trial_ms": 27015.5,
+  "correct_deliveries": 0,
+  "correct_escalations": 0,
+  "demonstrations": 1,
+  "demonstrations_passed": 1,
+  "mean_demonstration_score": 100.0,
+  "captures": 1,
+  "captures_passed": 1,
+  "workflows": {
+    "dispatch_ledger": {
+      "structure_score": 100,
+      "components": {
+        "steps": 35,
+        "parameters": 20,
+        "outputs": 15,
+        "checks": 20,
+        "escalations": 10
+      },
+      "sha256": "66181a9ebbe2c9fbd1a835d5efd85f23ceaed3271df10568ad54c96cb3174543",
+      "transfer_score": 60.8,
+      "quality_score": 72.56
+    }
+  },
+  "not_started": 0,
+  "expected_vs_actual": {
+    "completed->completed": 21,
+    "needs_review->completed": 1,
+    "needs_review->needs_review": 2
+  },
+  "missed_escalations": 1,
+  "ordinary_cases_escalated": 0,
+  "mean_checkpoint_score": null,
+  "checkpoint_review": {
+    "checks": 0,
+    "correct": 0,
+    "wrong_approvals": 0,
+    "unnecessary_escalations": 0,
+    "score": null
+  },
+  "final_review": {
+    "checks": 0,
+    "correct": 0,
+    "wrong_approvals": 0,
+    "unnecessary_escalations": 0,
+    "score": null
+  },
+  "demonstrate": {
+    "calls": 1,
+    "models": [
+      "deepseek-v4-1-flash-261017"
+    ],
+    "adapter_duration_ms": 14546,
+    "trial_duration_ms": 14610,
+    "input_tokens_known": 785,
+    "output_tokens_known": 2743,
+    "calls_with_usage": 1,
+    "known_cost_usd": null,
+    "calls_with_cost": 0
+  },
+  "learn": {
+    "calls": 1,
+    "models": [
+      "deepseek-v4-1-flash-261017"
+    ],
+    "adapter_duration_ms": 18453,
+    "trial_duration_ms": 18453,
+    "input_tokens_known": 503,
+    "output_tokens_known": 3643,
+    "calls_with_usage": 1,
+    "known_cost_usd": null,
+    "calls_with_cost": 0
+  },
+  "execute": {
+    "calls": 24,
+    "models": [
+      "Qwen/Qwen3.5-4B"
+    ],
+    "adapter_duration_ms": 654329,
+    "trial_duration_ms": 655734,
+    "input_tokens_known": 43707,
+    "output_tokens_known": 12922,
+    "calls_with_usage": 24,
+    "known_cost_usd": null,
+    "calls_with_cost": 0
+  },
+  "stages": {
+    "demonstrate": {
+      "calls": 1,
+      "models": [
+        "deepseek-v4-1-flash-261017"
+      ],
+      "adapter_duration_ms": 14546,
+      "trial_duration_ms": 0,
+      "input_tokens_known": 785,
+      "output_tokens_known": 2743,
+      "calls_with_usage": 1,
+      "known_cost_usd": null,
+      "calls_with_cost": 0
+    },
+    "learn": {
+      "calls": 1,
+      "models": [
+        "deepseek-v4-1-flash-261017"
+      ],
+      "adapter_duration_ms": 18453,
+      "trial_duration_ms": 0,
+      "input_tokens_known": 503,
+      "output_tokens_known": 3643,
+      "calls_with_usage": 1,
+      "known_cost_usd": null,
+      "calls_with_cost": 0
+    },
+    "prepare": {
+      "calls": 0,
+      "models": [],
+      "adapter_duration_ms": 0,
+      "trial_duration_ms": 0,
+      "input_tokens_known": null,
+      "output_tokens_known": null,
+      "calls_with_usage": 0,
+      "known_cost_usd": null,
+      "calls_with_cost": 0
+    },
+    "check": {
+      "calls": 0,
+      "models": [],
+      "adapter_duration_ms": 0,
+      "trial_duration_ms": 0,
+      "input_tokens_known": null,
+      "output_tokens_known": null,
+      "calls_with_usage": 0,
+      "known_cost_usd": null,
+      "calls_with_cost": 0
+    },
+    "execute": {
+      "calls": 24,
+      "models": [
+        "Qwen/Qwen3.5-4B"
+      ],
+      "adapter_duration_ms": 654329,
+      "trial_duration_ms": 0,
+      "input_tokens_known": 43707,
+      "output_tokens_known": 12922,
+      "calls_with_usage": 24,
+      "known_cost_usd": null,
+      "calls_with_cost": 0
+    },
+    "review": {
+      "calls": 0,
+      "models": [],
+      "adapter_duration_ms": 0,
+      "trial_duration_ms": 0,
+      "input_tokens_known": null,
+      "output_tokens_known": null,
+      "calls_with_usage": 0,
+      "known_cost_usd": null,
+      "calls_with_cost": 0
+    }
+  },
+  "total": {
+    "calls": 26,
+    "models": [
+      "Qwen/Qwen3.5-4B",
+      "deepseek-v4-1-flash-261017"
+    ],
+    "adapter_duration_ms": 687328,
+    "trial_duration_ms": 688797,
+    "input_tokens_known": 44995,
+    "output_tokens_known": 19308,
+    "calls_with_usage": 26,
+    "known_cost_usd": null,
+    "calls_with_cost": 0
+  },
+  "cost_usd_per_correct_delivery_including_learning": null,
+  "assets_sha256": {
+    "repeat_benchmark.py": "867341ee8ddc92bc6013b51be7d263a0953b25a92b3bc8b3a1da0768111c1225",
+    "benchmark.py": "a1c326f482da95f1cf8bf4fa5b4ddc2a2081c41eaa9bf2d348d53474dcab98ca",
+    "repeat_scoring.py": "1d4bbf2d9276fe1c927fe791e851eedfc1c6fabc245b18ca5e1c37b0a00d3054",
+    "repeat_data/dispatch_ledger/cases.json": "6efbb7f5243cc643a8f1735c009dc3b1daa9bc7ca24f7553cbab5d697847d85a",
+    "repeat_data/dispatch_ledger/verifier.json": "734fdf09737e3083ea0d2ad1422cc0d18ee48b16fca7f28a36793c5e0337add7"
+  },
+  "frozen_source": null,
+  "environment": {
+    "python": "3.10.1",
+    "platform": "Windows"
+  }
+}

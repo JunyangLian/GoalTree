@@ -1,0 +1,3112 @@
+{
+  "suite": "repeat-v0.3",
+  "comparisons": [
+    {
+      "baseline": {
+        "agent_label": "A-deepseek-direct",
+        "mode": "direct",
+        "demonstrate": {
+          "calls": 0,
+          "models": [],
+          "adapter_duration_ms": 0,
+          "trial_duration_ms": 0,
+          "input_tokens_known": null,
+          "output_tokens_known": null,
+          "calls_with_usage": 0,
+          "known_cost_usd": null,
+          "calls_with_cost": 0
+        },
+        "learn": {
+          "calls": 0,
+          "models": [],
+          "adapter_duration_ms": 0,
+          "trial_duration_ms": 0,
+          "input_tokens_known": null,
+          "output_tokens_known": null,
+          "calls_with_usage": 0,
+          "known_cost_usd": null,
+          "calls_with_cost": 0
+        },
+        "stages": {
+          "demonstrate": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "learn": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "prepare": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "check": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "execute": {
+            "calls": 24,
+            "models": [
+              "deepseek-v4-1-flash-261017"
+            ],
+            "adapter_duration_ms": 927089,
+            "trial_duration_ms": 0,
+            "input_tokens_known": 24093,
+            "output_tokens_known": 190401,
+            "calls_with_usage": 24,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "review": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          }
+        },
+        "mean_task_score": 100.0,
+        "environment": {
+          "python": "3.10.1",
+          "platform": "Windows"
+        }
+      },
+      "variant": {
+        "agent_label": "B-qwen-direct",
+        "mode": "direct",
+        "demonstrate": {
+          "calls": 0,
+          "models": [],
+          "adapter_duration_ms": 0,
+          "trial_duration_ms": 0,
+          "input_tokens_known": null,
+          "output_tokens_known": null,
+          "calls_with_usage": 0,
+          "known_cost_usd": null,
+          "calls_with_cost": 0
+        },
+        "learn": {
+          "calls": 0,
+          "models": [],
+          "adapter_duration_ms": 0,
+          "trial_duration_ms": 0,
+          "input_tokens_known": null,
+          "output_tokens_known": null,
+          "calls_with_usage": 0,
+          "known_cost_usd": null,
+          "calls_with_cost": 0
+        },
+        "stages": {
+          "demonstrate": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "learn": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "prepare": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "check": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "execute": {
+            "calls": 24,
+            "models": [
+              "Qwen/Qwen3.5-4B"
+            ],
+            "adapter_duration_ms": 382985,
+            "trial_duration_ms": 0,
+            "input_tokens_known": 22908,
+            "output_tokens_known": 11455,
+            "calls_with_usage": 22,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "review": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          }
+        },
+        "mean_task_score": 61.09,
+        "environment": {
+          "python": "3.10.1",
+          "platform": "Windows"
+        }
+      },
+      "same_workflows": null,
+      "metrics": {
+        "score": {
+          "paired_trials": 24,
+          "mean_delta": -38.91166667,
+          "median_delta": -39.635
+        },
+        "time_ms": {
+          "paired_trials": 24,
+          "mean_delta": -22673.16666667,
+          "median_delta": -23555.0
+        },
+        "input_tokens": {
+          "paired_trials": 22,
+          "mean_delta": 38.36363636,
+          "median_delta": 41.0
+        },
+        "output_tokens": {
+          "paired_trials": 22,
+          "mean_delta": -7360.45454545,
+          "median_delta": -7727.0
+        },
+        "tokens": {
+          "paired_trials": 22,
+          "mean_delta": -7322.09090909,
+          "median_delta": -7670.0
+        },
+        "cost_usd": {
+          "paired_trials": 0,
+          "mean_delta": null,
+          "median_delta": null
+        }
+      },
+      "pairs": [
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_clears",
+          "repeat": 1,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 49672,
+            "calls": 1,
+            "input_tokens": 996,
+            "output_tokens": 6647,
+            "tokens": 7643,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 58.65,
+            "passed": false,
+            "time_ms": 19672,
+            "calls": 1,
+            "input_tokens": 1037,
+            "output_tokens": 738,
+            "tokens": 1775,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -41.35,
+            "time_ms": -30000,
+            "input_tokens": 41,
+            "output_tokens": -5909,
+            "tokens": -5868,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_clears",
+          "repeat": 2,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 39157,
+            "calls": 1,
+            "input_tokens": 996,
+            "output_tokens": 7474,
+            "tokens": 8470,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 60.26,
+            "passed": false,
+            "time_ms": 19500,
+            "calls": 1,
+            "input_tokens": 1037,
+            "output_tokens": 484,
+            "tokens": 1521,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -39.74,
+            "time_ms": -19657,
+            "input_tokens": 41,
+            "output_tokens": -6990,
+            "tokens": -6949,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_clears",
+          "repeat": 3,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 40563,
+            "calls": 1,
+            "input_tokens": 996,
+            "output_tokens": 7720,
+            "tokens": 8716,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 58.33,
+            "passed": false,
+            "time_ms": 30734,
+            "calls": 1,
+            "input_tokens": 1037,
+            "output_tokens": 775,
+            "tokens": 1812,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -41.67,
+            "time_ms": -9829,
+            "input_tokens": 41,
+            "output_tokens": -6945,
+            "tokens": -6904,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_cutoff",
+          "repeat": 1,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 42796,
+            "calls": 1,
+            "input_tokens": 979,
+            "output_tokens": 9180,
+            "tokens": 10159,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 0,
+            "passed": false,
+            "time_ms": 8407,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -100.0,
+            "time_ms": -34389,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_cutoff",
+          "repeat": 2,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 32844,
+            "calls": 1,
+            "input_tokens": 979,
+            "output_tokens": 7169,
+            "tokens": 8148,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 62.39,
+            "passed": false,
+            "time_ms": 14797,
+            "calls": 1,
+            "input_tokens": 1021,
+            "output_tokens": 495,
+            "tokens": 1516,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -37.61,
+            "time_ms": -18047,
+            "input_tokens": 42,
+            "output_tokens": -6674,
+            "tokens": -6632,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_cutoff",
+          "repeat": 3,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 32953,
+            "calls": 1,
+            "input_tokens": 979,
+            "output_tokens": 7200,
+            "tokens": 8179,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 62.62,
+            "passed": false,
+            "time_ms": 9015,
+            "calls": 1,
+            "input_tokens": 1021,
+            "output_tokens": 493,
+            "tokens": 1514,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -37.38,
+            "time_ms": -23938,
+            "input_tokens": 42,
+            "output_tokens": -6707,
+            "tokens": -6665,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_duplicate",
+          "repeat": 1,
+          "baseline": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 2890,
+            "calls": 1,
+            "input_tokens": 816,
+            "output_tokens": 243,
+            "tokens": 1059,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 1422,
+            "calls": 1,
+            "input_tokens": 804,
+            "output_tokens": 12,
+            "tokens": 816,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0,
+            "time_ms": -1468,
+            "input_tokens": -12,
+            "output_tokens": -231,
+            "tokens": -243,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_duplicate",
+          "repeat": 2,
+          "baseline": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 2781,
+            "calls": 1,
+            "input_tokens": 816,
+            "output_tokens": 190,
+            "tokens": 1006,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 1719,
+            "calls": 1,
+            "input_tokens": 804,
+            "output_tokens": 12,
+            "tokens": 816,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0,
+            "time_ms": -1062,
+            "input_tokens": -12,
+            "output_tokens": -178,
+            "tokens": -190,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_duplicate",
+          "repeat": 3,
+          "baseline": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 2250,
+            "calls": 1,
+            "input_tokens": 816,
+            "output_tokens": 201,
+            "tokens": 1017,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 1812,
+            "calls": 1,
+            "input_tokens": 804,
+            "output_tokens": 12,
+            "tokens": 816,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0,
+            "time_ms": -438,
+            "input_tokens": -12,
+            "output_tokens": -189,
+            "tokens": -201,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_mixed_exceptions",
+          "repeat": 1,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 46703,
+            "calls": 1,
+            "input_tokens": 995,
+            "output_tokens": 9609,
+            "tokens": 10604,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 60.13,
+            "passed": false,
+            "time_ms": 23812,
+            "calls": 1,
+            "input_tokens": 1029,
+            "output_tokens": 769,
+            "tokens": 1798,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -39.87,
+            "time_ms": -22891,
+            "input_tokens": 34,
+            "output_tokens": -8840,
+            "tokens": -8806,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_mixed_exceptions",
+          "repeat": 2,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 54500,
+            "calls": 1,
+            "input_tokens": 995,
+            "output_tokens": 11733,
+            "tokens": 12728,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 60.47,
+            "passed": false,
+            "time_ms": 30812,
+            "calls": 1,
+            "input_tokens": 1029,
+            "output_tokens": 734,
+            "tokens": 1763,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -39.53,
+            "time_ms": -23688,
+            "input_tokens": 34,
+            "output_tokens": -10999,
+            "tokens": -10965,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_mixed_exceptions",
+          "repeat": 3,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 35422,
+            "calls": 1,
+            "input_tokens": 995,
+            "output_tokens": 7647,
+            "tokens": 8642,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 60.0,
+            "passed": false,
+            "time_ms": 20547,
+            "calls": 1,
+            "input_tokens": 1029,
+            "output_tokens": 771,
+            "tokens": 1800,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -40.0,
+            "time_ms": -14875,
+            "input_tokens": 34,
+            "output_tokens": -6876,
+            "tokens": -6842,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_new_cutoff",
+          "repeat": 1,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 43016,
+            "calls": 1,
+            "input_tokens": 1074,
+            "output_tokens": 8405,
+            "tokens": 9479,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 59.56,
+            "passed": false,
+            "time_ms": 13703,
+            "calls": 1,
+            "input_tokens": 1129,
+            "output_tokens": 466,
+            "tokens": 1595,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -40.44,
+            "time_ms": -29313,
+            "input_tokens": 55,
+            "output_tokens": -7939,
+            "tokens": -7884,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_new_cutoff",
+          "repeat": 2,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 51625,
+            "calls": 1,
+            "input_tokens": 1074,
+            "output_tokens": 10845,
+            "tokens": 11919,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 66.63,
+            "passed": false,
+            "time_ms": 13016,
+            "calls": 1,
+            "input_tokens": 1129,
+            "output_tokens": 561,
+            "tokens": 1690,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -33.37,
+            "time_ms": -38609,
+            "input_tokens": 55,
+            "output_tokens": -10284,
+            "tokens": -10229,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_new_cutoff",
+          "repeat": 3,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 57328,
+            "calls": 1,
+            "input_tokens": 1074,
+            "output_tokens": 12724,
+            "tokens": 13798,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 58.75,
+            "passed": false,
+            "time_ms": 13188,
+            "calls": 1,
+            "input_tokens": 1129,
+            "output_tokens": 492,
+            "tokens": 1621,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -41.25,
+            "time_ms": -44140,
+            "input_tokens": 55,
+            "output_tokens": -12232,
+            "tokens": -12177,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_revisions",
+          "repeat": 1,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 37094,
+            "calls": 1,
+            "input_tokens": 1050,
+            "output_tokens": 8027,
+            "tokens": 9077,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 69.61,
+            "passed": false,
+            "time_ms": 14984,
+            "calls": 1,
+            "input_tokens": 1106,
+            "output_tokens": 493,
+            "tokens": 1599,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -30.39,
+            "time_ms": -22110,
+            "input_tokens": 56,
+            "output_tokens": -7534,
+            "tokens": -7478,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_revisions",
+          "repeat": 2,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 39516,
+            "calls": 1,
+            "input_tokens": 1050,
+            "output_tokens": 7836,
+            "tokens": 8886,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 0,
+            "passed": false,
+            "time_ms": 31563,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -100.0,
+            "time_ms": -7953,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_revisions",
+          "repeat": 3,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 47828,
+            "calls": 1,
+            "input_tokens": 1050,
+            "output_tokens": 10138,
+            "tokens": 11188,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 67.21,
+            "passed": false,
+            "time_ms": 13016,
+            "calls": 1,
+            "input_tokens": 1106,
+            "output_tokens": 689,
+            "tokens": 1795,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -32.79,
+            "time_ms": -34812,
+            "input_tokens": 56,
+            "output_tokens": -9449,
+            "tokens": -9393,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_sources",
+          "repeat": 1,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 38641,
+            "calls": 1,
+            "input_tokens": 1107,
+            "output_tokens": 8544,
+            "tokens": 9651,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 56.47,
+            "passed": false,
+            "time_ms": 13735,
+            "calls": 1,
+            "input_tokens": 1165,
+            "output_tokens": 624,
+            "tokens": 1789,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -43.53,
+            "time_ms": -24906,
+            "input_tokens": 58,
+            "output_tokens": -7920,
+            "tokens": -7862,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_sources",
+          "repeat": 2,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 46953,
+            "calls": 1,
+            "input_tokens": 1107,
+            "output_tokens": 9599,
+            "tokens": 10706,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 56.47,
+            "passed": false,
+            "time_ms": 18641,
+            "calls": 1,
+            "input_tokens": 1165,
+            "output_tokens": 633,
+            "tokens": 1798,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -43.53,
+            "time_ms": -28312,
+            "input_tokens": 58,
+            "output_tokens": -8966,
+            "tokens": -8908,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_sources",
+          "repeat": 3,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 40469,
+            "calls": 1,
+            "input_tokens": 1107,
+            "output_tokens": 8640,
+            "tokens": 9747,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 56.47,
+            "passed": false,
+            "time_ms": 17047,
+            "calls": 1,
+            "input_tokens": 1165,
+            "output_tokens": 634,
+            "tokens": 1799,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -43.53,
+            "time_ms": -23422,
+            "input_tokens": 58,
+            "output_tokens": -8006,
+            "tokens": -7948,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_ties",
+          "repeat": 1,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 48640,
+            "calls": 1,
+            "input_tokens": 1014,
+            "output_tokens": 10268,
+            "tokens": 11282,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 62.38,
+            "passed": false,
+            "time_ms": 18312,
+            "calls": 1,
+            "input_tokens": 1054,
+            "output_tokens": 443,
+            "tokens": 1497,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -37.62,
+            "time_ms": -30328,
+            "input_tokens": 40,
+            "output_tokens": -9825,
+            "tokens": -9785,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_ties",
+          "repeat": 2,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 36265,
+            "calls": 1,
+            "input_tokens": 1014,
+            "output_tokens": 7751,
+            "tokens": 8765,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 62.38,
+            "passed": false,
+            "time_ms": 20718,
+            "calls": 1,
+            "input_tokens": 1054,
+            "output_tokens": 443,
+            "tokens": 1497,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -37.62,
+            "time_ms": -15547,
+            "input_tokens": 40,
+            "output_tokens": -7308,
+            "tokens": -7268,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_ties",
+          "repeat": 3,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 58672,
+            "calls": 1,
+            "input_tokens": 1014,
+            "output_tokens": 12611,
+            "tokens": 13625,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 67.34,
+            "passed": false,
+            "time_ms": 14250,
+            "calls": 1,
+            "input_tokens": 1054,
+            "output_tokens": 682,
+            "tokens": 1736,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -32.66,
+            "time_ms": -44422,
+            "input_tokens": 40,
+            "output_tokens": -11929,
+            "tokens": -11889,
+            "cost_usd": null
+          }
+        }
+      ]
+    },
+    {
+      "baseline": {
+        "agent_label": "A-deepseek-direct",
+        "mode": "direct",
+        "demonstrate": {
+          "calls": 0,
+          "models": [],
+          "adapter_duration_ms": 0,
+          "trial_duration_ms": 0,
+          "input_tokens_known": null,
+          "output_tokens_known": null,
+          "calls_with_usage": 0,
+          "known_cost_usd": null,
+          "calls_with_cost": 0
+        },
+        "learn": {
+          "calls": 0,
+          "models": [],
+          "adapter_duration_ms": 0,
+          "trial_duration_ms": 0,
+          "input_tokens_known": null,
+          "output_tokens_known": null,
+          "calls_with_usage": 0,
+          "known_cost_usd": null,
+          "calls_with_cost": 0
+        },
+        "stages": {
+          "demonstrate": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "learn": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "prepare": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "check": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "execute": {
+            "calls": 24,
+            "models": [
+              "deepseek-v4-1-flash-261017"
+            ],
+            "adapter_duration_ms": 927089,
+            "trial_duration_ms": 0,
+            "input_tokens_known": 24093,
+            "output_tokens_known": 190401,
+            "calls_with_usage": 24,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "review": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          }
+        },
+        "mean_task_score": 100.0,
+        "environment": {
+          "python": "3.10.1",
+          "platform": "Windows"
+        }
+      },
+      "variant": {
+        "agent_label": "C-qwen-deepseek-flow",
+        "mode": "reuse",
+        "demonstrate": {
+          "calls": 1,
+          "models": [
+            "deepseek-v4-1-flash-261017"
+          ],
+          "adapter_duration_ms": 14546,
+          "trial_duration_ms": 14610,
+          "input_tokens_known": 785,
+          "output_tokens_known": 2743,
+          "calls_with_usage": 1,
+          "known_cost_usd": null,
+          "calls_with_cost": 0
+        },
+        "learn": {
+          "calls": 1,
+          "models": [
+            "deepseek-v4-1-flash-261017"
+          ],
+          "adapter_duration_ms": 18453,
+          "trial_duration_ms": 18453,
+          "input_tokens_known": 503,
+          "output_tokens_known": 3643,
+          "calls_with_usage": 1,
+          "known_cost_usd": null,
+          "calls_with_cost": 0
+        },
+        "stages": {
+          "demonstrate": {
+            "calls": 1,
+            "models": [
+              "deepseek-v4-1-flash-261017"
+            ],
+            "adapter_duration_ms": 14546,
+            "trial_duration_ms": 0,
+            "input_tokens_known": 785,
+            "output_tokens_known": 2743,
+            "calls_with_usage": 1,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "learn": {
+            "calls": 1,
+            "models": [
+              "deepseek-v4-1-flash-261017"
+            ],
+            "adapter_duration_ms": 18453,
+            "trial_duration_ms": 0,
+            "input_tokens_known": 503,
+            "output_tokens_known": 3643,
+            "calls_with_usage": 1,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "prepare": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "check": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "execute": {
+            "calls": 24,
+            "models": [
+              "Qwen/Qwen3.5-4B"
+            ],
+            "adapter_duration_ms": 654329,
+            "trial_duration_ms": 0,
+            "input_tokens_known": 43707,
+            "output_tokens_known": 12922,
+            "calls_with_usage": 24,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "review": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          }
+        },
+        "mean_task_score": 60.8,
+        "environment": {
+          "python": "3.10.1",
+          "platform": "Windows"
+        }
+      },
+      "same_workflows": null,
+      "metrics": {
+        "score": {
+          "paired_trials": 24,
+          "mean_delta": -39.205,
+          "median_delta": -38.675
+        },
+        "time_ms": {
+          "paired_trials": 24,
+          "mean_delta": -11368.5,
+          "median_delta": -11359.0
+        },
+        "input_tokens": {
+          "paired_trials": 24,
+          "mean_delta": 817.25,
+          "median_delta": 819.5
+        },
+        "output_tokens": {
+          "paired_trials": 24,
+          "mean_delta": -7394.95833333,
+          "median_delta": -7377.5
+        },
+        "tokens": {
+          "paired_trials": 24,
+          "mean_delta": -6577.70833333,
+          "median_delta": -6542.5
+        },
+        "cost_usd": {
+          "paired_trials": 0,
+          "mean_delta": null,
+          "median_delta": null
+        }
+      },
+      "pairs": [
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_clears",
+          "repeat": 1,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 49672,
+            "calls": 1,
+            "input_tokens": 996,
+            "output_tokens": 6647,
+            "tokens": 7643,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 58.26,
+            "passed": false,
+            "time_ms": 23625,
+            "calls": 1,
+            "input_tokens": 1815,
+            "output_tokens": 710,
+            "tokens": 2525,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -41.74,
+            "time_ms": -26047,
+            "input_tokens": 819,
+            "output_tokens": -5937,
+            "tokens": -5118,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_clears",
+          "repeat": 2,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 39157,
+            "calls": 1,
+            "input_tokens": 996,
+            "output_tokens": 7474,
+            "tokens": 8470,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 58.26,
+            "passed": false,
+            "time_ms": 45781,
+            "calls": 1,
+            "input_tokens": 1815,
+            "output_tokens": 712,
+            "tokens": 2527,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -41.74,
+            "time_ms": 6624,
+            "input_tokens": 819,
+            "output_tokens": -6762,
+            "tokens": -5943,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_clears",
+          "repeat": 3,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 40563,
+            "calls": 1,
+            "input_tokens": 996,
+            "output_tokens": 7720,
+            "tokens": 8716,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 57.59,
+            "passed": false,
+            "time_ms": 49375,
+            "calls": 1,
+            "input_tokens": 1815,
+            "output_tokens": 611,
+            "tokens": 2426,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -42.41,
+            "time_ms": 8812,
+            "input_tokens": 819,
+            "output_tokens": -7109,
+            "tokens": -6290,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_cutoff",
+          "repeat": 1,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 42796,
+            "calls": 1,
+            "input_tokens": 979,
+            "output_tokens": 9180,
+            "tokens": 10159,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 61.78,
+            "passed": false,
+            "time_ms": 23531,
+            "calls": 1,
+            "input_tokens": 1799,
+            "output_tokens": 515,
+            "tokens": 2314,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -38.22,
+            "time_ms": -19265,
+            "input_tokens": 820,
+            "output_tokens": -8665,
+            "tokens": -7845,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_cutoff",
+          "repeat": 2,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 32844,
+            "calls": 1,
+            "input_tokens": 979,
+            "output_tokens": 7169,
+            "tokens": 8148,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 61.43,
+            "passed": false,
+            "time_ms": 30687,
+            "calls": 1,
+            "input_tokens": 1799,
+            "output_tokens": 665,
+            "tokens": 2464,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -38.57,
+            "time_ms": -2157,
+            "input_tokens": 820,
+            "output_tokens": -6504,
+            "tokens": -5684,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_cutoff",
+          "repeat": 3,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 32953,
+            "calls": 1,
+            "input_tokens": 979,
+            "output_tokens": 7200,
+            "tokens": 8179,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 61.88,
+            "passed": false,
+            "time_ms": 29281,
+            "calls": 1,
+            "input_tokens": 1799,
+            "output_tokens": 562,
+            "tokens": 2361,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -38.12,
+            "time_ms": -3672,
+            "input_tokens": 820,
+            "output_tokens": -6638,
+            "tokens": -5818,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_duplicate",
+          "repeat": 1,
+          "baseline": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 2890,
+            "calls": 1,
+            "input_tokens": 816,
+            "output_tokens": 243,
+            "tokens": 1059,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 10,
+            "passed": false,
+            "time_ms": 10219,
+            "calls": 1,
+            "input_tokens": 1582,
+            "output_tokens": 199,
+            "tokens": 1781,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -90,
+            "time_ms": 7329,
+            "input_tokens": 766,
+            "output_tokens": -44,
+            "tokens": 722,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_duplicate",
+          "repeat": 2,
+          "baseline": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 2781,
+            "calls": 1,
+            "input_tokens": 816,
+            "output_tokens": 190,
+            "tokens": 1006,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 75,
+            "passed": false,
+            "time_ms": 11359,
+            "calls": 1,
+            "input_tokens": 1582,
+            "output_tokens": 11,
+            "tokens": 1593,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -25,
+            "time_ms": 8578,
+            "input_tokens": 766,
+            "output_tokens": -179,
+            "tokens": 587,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_duplicate",
+          "repeat": 3,
+          "baseline": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 2250,
+            "calls": 1,
+            "input_tokens": 816,
+            "output_tokens": 201,
+            "tokens": 1017,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 75,
+            "passed": false,
+            "time_ms": 2375,
+            "calls": 1,
+            "input_tokens": 1582,
+            "output_tokens": 11,
+            "tokens": 1593,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -25,
+            "time_ms": 125,
+            "input_tokens": 766,
+            "output_tokens": -190,
+            "tokens": 576,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_mixed_exceptions",
+          "repeat": 1,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 46703,
+            "calls": 1,
+            "input_tokens": 995,
+            "output_tokens": 9609,
+            "tokens": 10604,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 59.14,
+            "passed": false,
+            "time_ms": 51063,
+            "calls": 1,
+            "input_tokens": 1807,
+            "output_tokens": 519,
+            "tokens": 2326,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -40.86,
+            "time_ms": 4360,
+            "input_tokens": 812,
+            "output_tokens": -9090,
+            "tokens": -8278,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_mixed_exceptions",
+          "repeat": 2,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 54500,
+            "calls": 1,
+            "input_tokens": 995,
+            "output_tokens": 11733,
+            "tokens": 12728,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 58.63,
+            "passed": false,
+            "time_ms": 27594,
+            "calls": 1,
+            "input_tokens": 1807,
+            "output_tokens": 507,
+            "tokens": 2314,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -41.37,
+            "time_ms": -26906,
+            "input_tokens": 812,
+            "output_tokens": -11226,
+            "tokens": -10414,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_mixed_exceptions",
+          "repeat": 3,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 35422,
+            "calls": 1,
+            "input_tokens": 995,
+            "output_tokens": 7647,
+            "tokens": 8642,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 60.44,
+            "passed": false,
+            "time_ms": 29344,
+            "calls": 1,
+            "input_tokens": 1807,
+            "output_tokens": 591,
+            "tokens": 2398,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -39.56,
+            "time_ms": -6078,
+            "input_tokens": 812,
+            "output_tokens": -7056,
+            "tokens": -6244,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_new_cutoff",
+          "repeat": 1,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 43016,
+            "calls": 1,
+            "input_tokens": 1074,
+            "output_tokens": 8405,
+            "tokens": 9479,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 60.0,
+            "passed": false,
+            "time_ms": 20546,
+            "calls": 1,
+            "input_tokens": 1907,
+            "output_tokens": 397,
+            "tokens": 2304,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -40.0,
+            "time_ms": -22470,
+            "input_tokens": 833,
+            "output_tokens": -8008,
+            "tokens": -7175,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_new_cutoff",
+          "repeat": 2,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 51625,
+            "calls": 1,
+            "input_tokens": 1074,
+            "output_tokens": 10845,
+            "tokens": 11919,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 64.0,
+            "passed": false,
+            "time_ms": 28906,
+            "calls": 1,
+            "input_tokens": 1907,
+            "output_tokens": 599,
+            "tokens": 2506,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -36.0,
+            "time_ms": -22719,
+            "input_tokens": 833,
+            "output_tokens": -10246,
+            "tokens": -9413,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_new_cutoff",
+          "repeat": 3,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 57328,
+            "calls": 1,
+            "input_tokens": 1074,
+            "output_tokens": 12724,
+            "tokens": 13798,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 58.03,
+            "passed": false,
+            "time_ms": 26437,
+            "calls": 1,
+            "input_tokens": 1907,
+            "output_tokens": 589,
+            "tokens": 2496,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -41.97,
+            "time_ms": -30891,
+            "input_tokens": 833,
+            "output_tokens": -12135,
+            "tokens": -11302,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_revisions",
+          "repeat": 1,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 37094,
+            "calls": 1,
+            "input_tokens": 1050,
+            "output_tokens": 8027,
+            "tokens": 9077,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 66.57,
+            "passed": false,
+            "time_ms": 24922,
+            "calls": 1,
+            "input_tokens": 1884,
+            "output_tokens": 681,
+            "tokens": 2565,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -33.43,
+            "time_ms": -12172,
+            "input_tokens": 834,
+            "output_tokens": -7346,
+            "tokens": -6512,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_revisions",
+          "repeat": 2,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 39516,
+            "calls": 1,
+            "input_tokens": 1050,
+            "output_tokens": 7836,
+            "tokens": 8886,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 61.69,
+            "passed": false,
+            "time_ms": 21922,
+            "calls": 1,
+            "input_tokens": 1884,
+            "output_tokens": 543,
+            "tokens": 2427,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -38.31,
+            "time_ms": -17594,
+            "input_tokens": 834,
+            "output_tokens": -7293,
+            "tokens": -6459,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_revisions",
+          "repeat": 3,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 47828,
+            "calls": 1,
+            "input_tokens": 1050,
+            "output_tokens": 10138,
+            "tokens": 11188,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 66.57,
+            "passed": false,
+            "time_ms": 31578,
+            "calls": 1,
+            "input_tokens": 1884,
+            "output_tokens": 681,
+            "tokens": 2565,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -33.43,
+            "time_ms": -16250,
+            "input_tokens": 834,
+            "output_tokens": -9457,
+            "tokens": -8623,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_sources",
+          "repeat": 1,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 38641,
+            "calls": 1,
+            "input_tokens": 1107,
+            "output_tokens": 8544,
+            "tokens": 9651,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 69.03,
+            "passed": false,
+            "time_ms": 41157,
+            "calls": 1,
+            "input_tokens": 1943,
+            "output_tokens": 1135,
+            "tokens": 3078,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -30.97,
+            "time_ms": 2516,
+            "input_tokens": 836,
+            "output_tokens": -7409,
+            "tokens": -6573,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_sources",
+          "repeat": 2,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 46953,
+            "calls": 1,
+            "input_tokens": 1107,
+            "output_tokens": 9599,
+            "tokens": 10706,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 71.31,
+            "passed": false,
+            "time_ms": 29016,
+            "calls": 1,
+            "input_tokens": 1943,
+            "output_tokens": 606,
+            "tokens": 2549,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -28.69,
+            "time_ms": -17937,
+            "input_tokens": 836,
+            "output_tokens": -8993,
+            "tokens": -8157,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_sources",
+          "repeat": 3,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 40469,
+            "calls": 1,
+            "input_tokens": 1107,
+            "output_tokens": 8640,
+            "tokens": 9747,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 66.76,
+            "passed": false,
+            "time_ms": 34063,
+            "calls": 1,
+            "input_tokens": 1943,
+            "output_tokens": 764,
+            "tokens": 2707,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -33.24,
+            "time_ms": -6406,
+            "input_tokens": 836,
+            "output_tokens": -7876,
+            "tokens": -7040,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_ties",
+          "repeat": 1,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 48640,
+            "calls": 1,
+            "input_tokens": 1014,
+            "output_tokens": 10268,
+            "tokens": 11282,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 60.87,
+            "passed": false,
+            "time_ms": 14937,
+            "calls": 1,
+            "input_tokens": 1832,
+            "output_tokens": 291,
+            "tokens": 2123,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -39.13,
+            "time_ms": -33703,
+            "input_tokens": 818,
+            "output_tokens": -9977,
+            "tokens": -9159,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_ties",
+          "repeat": 2,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 36265,
+            "calls": 1,
+            "input_tokens": 1014,
+            "output_tokens": 7751,
+            "tokens": 8765,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 61.22,
+            "passed": false,
+            "time_ms": 25719,
+            "calls": 1,
+            "input_tokens": 1832,
+            "output_tokens": 673,
+            "tokens": 2505,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -38.78,
+            "time_ms": -10546,
+            "input_tokens": 818,
+            "output_tokens": -7078,
+            "tokens": -6260,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_ties",
+          "repeat": 3,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 58672,
+            "calls": 1,
+            "input_tokens": 1014,
+            "output_tokens": 12611,
+            "tokens": 13625,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 55.62,
+            "passed": false,
+            "time_ms": 22297,
+            "calls": 1,
+            "input_tokens": 1832,
+            "output_tokens": 350,
+            "tokens": 2182,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -44.38,
+            "time_ms": -36375,
+            "input_tokens": 818,
+            "output_tokens": -12261,
+            "tokens": -11443,
+            "cost_usd": null
+          }
+        }
+      ]
+    },
+    {
+      "baseline": {
+        "agent_label": "A-deepseek-direct",
+        "mode": "direct",
+        "demonstrate": {
+          "calls": 0,
+          "models": [],
+          "adapter_duration_ms": 0,
+          "trial_duration_ms": 0,
+          "input_tokens_known": null,
+          "output_tokens_known": null,
+          "calls_with_usage": 0,
+          "known_cost_usd": null,
+          "calls_with_cost": 0
+        },
+        "learn": {
+          "calls": 0,
+          "models": [],
+          "adapter_duration_ms": 0,
+          "trial_duration_ms": 0,
+          "input_tokens_known": null,
+          "output_tokens_known": null,
+          "calls_with_usage": 0,
+          "known_cost_usd": null,
+          "calls_with_cost": 0
+        },
+        "stages": {
+          "demonstrate": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "learn": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "prepare": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "check": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "execute": {
+            "calls": 24,
+            "models": [
+              "deepseek-v4-1-flash-261017"
+            ],
+            "adapter_duration_ms": 927089,
+            "trial_duration_ms": 0,
+            "input_tokens_known": 24093,
+            "output_tokens_known": 190401,
+            "calls_with_usage": 24,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "review": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          }
+        },
+        "mean_task_score": 100.0,
+        "environment": {
+          "python": "3.10.1",
+          "platform": "Windows"
+        }
+      },
+      "variant": {
+        "agent_label": "D-qwen-deepseek-check-review",
+        "mode": "review",
+        "demonstrate": {
+          "calls": 0,
+          "models": [],
+          "adapter_duration_ms": 0,
+          "trial_duration_ms": 0,
+          "input_tokens_known": null,
+          "output_tokens_known": null,
+          "calls_with_usage": 0,
+          "known_cost_usd": null,
+          "calls_with_cost": 0
+        },
+        "learn": {
+          "calls": 0,
+          "models": [],
+          "adapter_duration_ms": 0,
+          "trial_duration_ms": 0,
+          "input_tokens_known": null,
+          "output_tokens_known": null,
+          "calls_with_usage": 0,
+          "known_cost_usd": null,
+          "calls_with_cost": 0
+        },
+        "stages": {
+          "demonstrate": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "learn": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "prepare": {
+            "calls": 24,
+            "models": [
+              "Qwen/Qwen3.5-4B"
+            ],
+            "adapter_duration_ms": 1594799,
+            "trial_duration_ms": 0,
+            "input_tokens_known": 38873,
+            "output_tokens_known": 1046,
+            "calls_with_usage": 21,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "check": {
+            "calls": 21,
+            "models": [
+              "deepseek-v4-1-flash-261017"
+            ],
+            "adapter_duration_ms": 769015,
+            "trial_duration_ms": 0,
+            "input_tokens_known": 38310,
+            "output_tokens_known": 125350,
+            "calls_with_usage": 20,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "execute": {
+            "calls": 10,
+            "models": [
+              "Qwen/Qwen3.5-4B"
+            ],
+            "adapter_duration_ms": 1148064,
+            "trial_duration_ms": 0,
+            "input_tokens_known": 17247,
+            "output_tokens_known": 6043,
+            "calls_with_usage": 9,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "review": {
+            "calls": 8,
+            "models": [
+              "deepseek-v4-1-flash-261017"
+            ],
+            "adapter_duration_ms": 295298,
+            "trial_duration_ms": 0,
+            "input_tokens_known": 17353,
+            "output_tokens_known": 39555,
+            "calls_with_usage": 6,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          }
+        },
+        "mean_task_score": 27.08,
+        "environment": {
+          "python": "3.10.1",
+          "platform": "Windows"
+        }
+      },
+      "same_workflows": null,
+      "metrics": {
+        "score": {
+          "paired_trials": 24,
+          "mean_delta": -72.91666667,
+          "median_delta": -70.0
+        },
+        "time_ms": {
+          "paired_trials": 24,
+          "mean_delta": 120062.5,
+          "median_delta": 98343.5
+        },
+        "input_tokens": {
+          "paired_trials": 17,
+          "mean_delta": 4554.88235294,
+          "median_delta": 2830
+        },
+        "output_tokens": {
+          "paired_trials": 17,
+          "mean_delta": 947,
+          "median_delta": 1201
+        },
+        "tokens": {
+          "paired_trials": 17,
+          "mean_delta": 5501.88235294,
+          "median_delta": 6928
+        },
+        "cost_usd": {
+          "paired_trials": 0,
+          "mean_delta": null,
+          "median_delta": null
+        }
+      },
+      "pairs": [
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_clears",
+          "repeat": 1,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 49672,
+            "calls": 1,
+            "input_tokens": 996,
+            "output_tokens": 6647,
+            "tokens": 7643,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 30.0,
+            "passed": false,
+            "time_ms": 144312,
+            "calls": 2,
+            "input_tokens": 3726,
+            "output_tokens": 8453,
+            "tokens": 12179,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -70.0,
+            "time_ms": 94640,
+            "input_tokens": 2730,
+            "output_tokens": 1806,
+            "tokens": 4536,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_clears",
+          "repeat": 2,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 39157,
+            "calls": 1,
+            "input_tokens": 996,
+            "output_tokens": 7474,
+            "tokens": 8470,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 30.0,
+            "passed": false,
+            "time_ms": 177750,
+            "calls": 4,
+            "input_tokens": 8991,
+            "output_tokens": 11130,
+            "tokens": 20121,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -70.0,
+            "time_ms": 138593,
+            "input_tokens": 7995,
+            "output_tokens": 3656,
+            "tokens": 11651,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_clears",
+          "repeat": 3,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 40563,
+            "calls": 1,
+            "input_tokens": 996,
+            "output_tokens": 7720,
+            "tokens": 8716,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 30.0,
+            "passed": false,
+            "time_ms": 125953,
+            "calls": 2,
+            "input_tokens": 3726,
+            "output_tokens": 4732,
+            "tokens": 8458,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -70.0,
+            "time_ms": 85390,
+            "input_tokens": 2730,
+            "output_tokens": -2988,
+            "tokens": -258,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_cutoff",
+          "repeat": 1,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 42796,
+            "calls": 1,
+            "input_tokens": 979,
+            "output_tokens": 9180,
+            "tokens": 10159,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 0,
+            "passed": false,
+            "time_ms": 278891,
+            "calls": 4,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -100.0,
+            "time_ms": 236095,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_cutoff",
+          "repeat": 2,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 32844,
+            "calls": 1,
+            "input_tokens": 979,
+            "output_tokens": 7169,
+            "tokens": 8148,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 30.0,
+            "passed": false,
+            "time_ms": 132391,
+            "calls": 2,
+            "input_tokens": 3697,
+            "output_tokens": 13132,
+            "tokens": 16829,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -70.0,
+            "time_ms": 99547,
+            "input_tokens": 2718,
+            "output_tokens": 5963,
+            "tokens": 8681,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_cutoff",
+          "repeat": 3,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 32953,
+            "calls": 1,
+            "input_tokens": 979,
+            "output_tokens": 7200,
+            "tokens": 8179,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 0,
+            "passed": false,
+            "time_ms": 203047,
+            "calls": 2,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -100.0,
+            "time_ms": 170094,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_duplicate",
+          "repeat": 1,
+          "baseline": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 2890,
+            "calls": 1,
+            "input_tokens": 816,
+            "output_tokens": 243,
+            "tokens": 1059,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 110406,
+            "calls": 2,
+            "input_tokens": 3317,
+            "output_tokens": 9596,
+            "tokens": 12913,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0,
+            "time_ms": 107516,
+            "input_tokens": 2501,
+            "output_tokens": 9353,
+            "tokens": 11854,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_duplicate",
+          "repeat": 2,
+          "baseline": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 2781,
+            "calls": 1,
+            "input_tokens": 816,
+            "output_tokens": 190,
+            "tokens": 1006,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 229047,
+            "calls": 3,
+            "input_tokens": 4963,
+            "output_tokens": 6751,
+            "tokens": 11714,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0,
+            "time_ms": 226266,
+            "input_tokens": 4147,
+            "output_tokens": 6561,
+            "tokens": 10708,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_duplicate",
+          "repeat": 3,
+          "baseline": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 2250,
+            "calls": 1,
+            "input_tokens": 816,
+            "output_tokens": 201,
+            "tokens": 1017,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 0,
+            "passed": false,
+            "time_ms": 312,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -100,
+            "time_ms": -1938,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_mixed_exceptions",
+          "repeat": 1,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 46703,
+            "calls": 1,
+            "input_tokens": 995,
+            "output_tokens": 9609,
+            "tokens": 10604,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 30.0,
+            "passed": false,
+            "time_ms": 119672,
+            "calls": 2,
+            "input_tokens": 3725,
+            "output_tokens": 8434,
+            "tokens": 12159,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -70.0,
+            "time_ms": 72969,
+            "input_tokens": 2730,
+            "output_tokens": -1175,
+            "tokens": 1555,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_mixed_exceptions",
+          "repeat": 2,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 54500,
+            "calls": 1,
+            "input_tokens": 995,
+            "output_tokens": 11733,
+            "tokens": 12728,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 30.0,
+            "passed": false,
+            "time_ms": 312797,
+            "calls": 4,
+            "input_tokens": 7855,
+            "output_tokens": 16933,
+            "tokens": 24788,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -70.0,
+            "time_ms": 258297,
+            "input_tokens": 6860,
+            "output_tokens": 5200,
+            "tokens": 12060,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_mixed_exceptions",
+          "repeat": 3,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 35422,
+            "calls": 1,
+            "input_tokens": 995,
+            "output_tokens": 7647,
+            "tokens": 8642,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 0,
+            "passed": false,
+            "time_ms": 313,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -100.0,
+            "time_ms": -35109,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_new_cutoff",
+          "repeat": 1,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 43016,
+            "calls": 1,
+            "input_tokens": 1074,
+            "output_tokens": 8405,
+            "tokens": 9479,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 30.0,
+            "passed": false,
+            "time_ms": 124766,
+            "calls": 2,
+            "input_tokens": 3904,
+            "output_tokens": 5807,
+            "tokens": 9711,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -70.0,
+            "time_ms": 81750,
+            "input_tokens": 2830,
+            "output_tokens": -2598,
+            "tokens": 232,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_new_cutoff",
+          "repeat": 2,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 51625,
+            "calls": 1,
+            "input_tokens": 1074,
+            "output_tokens": 10845,
+            "tokens": 11919,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 30.0,
+            "passed": false,
+            "time_ms": 89641,
+            "calls": 2,
+            "input_tokens": 3904,
+            "output_tokens": 9209,
+            "tokens": 13113,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -70.0,
+            "time_ms": 38016,
+            "input_tokens": 2830,
+            "output_tokens": -1636,
+            "tokens": 1194,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_new_cutoff",
+          "repeat": 3,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 57328,
+            "calls": 1,
+            "input_tokens": 1074,
+            "output_tokens": 12724,
+            "tokens": 13798,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 0,
+            "passed": false,
+            "time_ms": 625,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -100.0,
+            "time_ms": -56703,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_revisions",
+          "repeat": 1,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 37094,
+            "calls": 1,
+            "input_tokens": 1050,
+            "output_tokens": 8027,
+            "tokens": 9077,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 30.0,
+            "passed": false,
+            "time_ms": 195719,
+            "calls": 4,
+            "input_tokens": 8331,
+            "output_tokens": 12153,
+            "tokens": 20484,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -70.0,
+            "time_ms": 158625,
+            "input_tokens": 7281,
+            "output_tokens": 4126,
+            "tokens": 11407,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_revisions",
+          "repeat": 2,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 39516,
+            "calls": 1,
+            "input_tokens": 1050,
+            "output_tokens": 7836,
+            "tokens": 8886,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 0,
+            "passed": false,
+            "time_ms": 147219,
+            "calls": 3,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -100.0,
+            "time_ms": 107703,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_revisions",
+          "repeat": 3,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 47828,
+            "calls": 1,
+            "input_tokens": 1050,
+            "output_tokens": 10138,
+            "tokens": 11188,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 30.0,
+            "passed": false,
+            "time_ms": 308718,
+            "calls": 4,
+            "input_tokens": 8339,
+            "output_tokens": 10710,
+            "tokens": 19049,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -70.0,
+            "time_ms": 260890,
+            "input_tokens": 7289,
+            "output_tokens": 572,
+            "tokens": 7861,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_sources",
+          "repeat": 1,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 38641,
+            "calls": 1,
+            "input_tokens": 1107,
+            "output_tokens": 8544,
+            "tokens": 9651,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 30.0,
+            "passed": false,
+            "time_ms": 253609,
+            "calls": 4,
+            "input_tokens": 9331,
+            "output_tokens": 10124,
+            "tokens": 19455,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -70.0,
+            "time_ms": 214968,
+            "input_tokens": 8224,
+            "output_tokens": 1580,
+            "tokens": 9804,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_sources",
+          "repeat": 2,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 46953,
+            "calls": 1,
+            "input_tokens": 1107,
+            "output_tokens": 9599,
+            "tokens": 10706,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 30.0,
+            "passed": false,
+            "time_ms": 144093,
+            "calls": 4,
+            "input_tokens": 9386,
+            "output_tokens": 8248,
+            "tokens": 17634,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -70.0,
+            "time_ms": 97140,
+            "input_tokens": 8279,
+            "output_tokens": -1351,
+            "tokens": 6928,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_sources",
+          "repeat": 3,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 40469,
+            "calls": 1,
+            "input_tokens": 1107,
+            "output_tokens": 8640,
+            "tokens": 9747,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 0,
+            "passed": false,
+            "time_ms": 365812,
+            "calls": 4,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -100.0,
+            "time_ms": 325343,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_ties",
+          "repeat": 1,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 48640,
+            "calls": 1,
+            "input_tokens": 1014,
+            "output_tokens": 10268,
+            "tokens": 11282,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 30.0,
+            "passed": false,
+            "time_ms": 93172,
+            "calls": 2,
+            "input_tokens": 3777,
+            "output_tokens": 2813,
+            "tokens": 6590,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -70.0,
+            "time_ms": 44532,
+            "input_tokens": 2763,
+            "output_tokens": -7455,
+            "tokens": -4692,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_ties",
+          "repeat": 2,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 36265,
+            "calls": 1,
+            "input_tokens": 1014,
+            "output_tokens": 7751,
+            "tokens": 8765,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 30.0,
+            "passed": false,
+            "time_ms": 108750,
+            "calls": 2,
+            "input_tokens": 3777,
+            "output_tokens": 8952,
+            "tokens": 12729,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -70.0,
+            "time_ms": 72485,
+            "input_tokens": 2763,
+            "output_tokens": 1201,
+            "tokens": 3964,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "dispatch_ledger",
+          "case": "dispatch_ties",
+          "repeat": 3,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 58672,
+            "calls": 1,
+            "input_tokens": 1014,
+            "output_tokens": 12611,
+            "tokens": 13625,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 30.0,
+            "passed": false,
+            "time_ms": 143063,
+            "calls": 2,
+            "input_tokens": 3777,
+            "output_tokens": 5895,
+            "tokens": 9672,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": -70.0,
+            "time_ms": 84391,
+            "input_tokens": 2763,
+            "output_tokens": -6716,
+            "tokens": -3953,
+            "cost_usd": null
+          }
+        }
+      ]
+    }
+  ]
+}

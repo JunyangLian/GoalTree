@@ -69,7 +69,7 @@ def main():
     for p in PUBLIC.iterdir():
         if p.is_file():files[p.relative_to(ROOT).as_posix()]=p
     secrets={v.encode() for k,v in os.environ.items() if len(v)>=8 and any(w in k.upper() for w in ('API_KEY','TOKEN','SECRET','PASSWORD'))}
-    for d in (ROOT,ROOT.parent/'pico-main'):
+    for d in (ROOT,):
         for p in d.glob('.env*'):
             if p.is_file() and p.name!='.env.example':
                 for line in p.read_text('utf-8').splitlines():

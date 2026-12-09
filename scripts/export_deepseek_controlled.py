@@ -20,7 +20,7 @@ def main():
     assert report['full_tests']['failures']==report['full_tests']['errors']==0
     assert len(report['independent_audit']['rows'])==12
     secrets=set()
-    for project in (ROOT,ROOT.parent/'pico-main'):
+    for project in (ROOT,):
         for path in project.glob('.env*'):
             if path.name=='.env.example' or not path.is_file():continue
             for line in path.read_text(encoding='utf-8').splitlines():

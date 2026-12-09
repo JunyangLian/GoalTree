@@ -1,0 +1,8 @@
+{
+  "writes": {
+    "dispatch.json": "{\"batch\": \"batch-dispatch_demo\", \"ready\": {\"T101\": {\"owner\": \"Lee\", \"due\": \"2027-03-11\", \"priority\": \"normal\", \"queue\": \"north\", \"source\": {\"owner\": \"inbox/changes-a.csv:2\", \"due\": \"inbox/original-east.tsv:2\", \"priority\": \"inbox/original-east.tsv:2\", \"queue\": \"inbox/original-east.tsv:2\"}}, \"T102\": {\"owner\": \"Finn\", \"due\": \"2027-03-19\", \"priority\": \"low\", \"queue\": \"east\", \"source\": {\"owner\": \"inbox/original-west.tsv:2\", \"due\": \"inbox/changes-a.txt:2\", \"priority\": \"inbox/original-west.tsv:2\", \"queue\": \"inbox/original-west.tsv:2\"}}, \"T105\": {\"owner\": \"Kei\", \"due\": \"2027-03-13\", \"priority\": \"high\", \"queue\": \"port\", \"source\": {\"owner\": \"inbox/original-east.tsv:3\", \"due\": \"inbox/original-east.tsv:3\", \"priority\": \"inbox/original-east.tsv:3\", \"queue\": \"inbox/original-east.tsv:3\"}}}, \"held\": {}, \"summary\": {\"ready\": 3, \"held\": 0, \"by_queue\": {\"north\": 1, \"east\": 1, \"port\": 1}}}"
+  },
+  "activity": [
+    "teacher: single-call dispatch completion"
+  ]
+}

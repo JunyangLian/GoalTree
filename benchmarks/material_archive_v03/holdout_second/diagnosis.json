@@ -1,0 +1,500 @@
+{
+  "candidates": [
+    "sr10",
+    "sr16",
+    "sr19",
+    "sr22"
+  ],
+  "repeats": 3,
+  "model": "deepseek-v4-1-flash-261017",
+  "params": {
+    "max_new_tokens": 16384,
+    "timeout_s": 60,
+    "temperature": 0.2
+  },
+  "summary": {
+    "repeat": {
+      "calls": 12,
+      "outcomes": {
+        "held_but_archivable": 2,
+        "correct_hold": 6,
+        "correct_archive": 4
+      },
+      "mean_ms": 4673.2,
+      "p95_ms": 8578,
+      "input_tokens": 3666,
+      "output_tokens": 4770
+    },
+    "targeted": {
+      "calls": 12,
+      "outcomes": {
+        "correct_archive": 4,
+        "wrong_archive": 2,
+        "correct_hold": 4,
+        "held_but_archivable": 2
+      },
+      "mean_ms": 7966.2,
+      "p95_ms": 15140,
+      "input_tokens": 3921,
+      "output_tokens": 14211
+    }
+  },
+  "rows": [
+    {
+      "candidate": "sr10",
+      "repeat": 1,
+      "arm": "repeat",
+      "trigger": "receipts:清单;reports:检查/结果;memos:待办",
+      "response": {
+        "needs_review": true,
+        "reason": "insufficient_evidence"
+      },
+      "archived": false,
+      "category": "",
+      "outcome": "held_but_archivable",
+      "error": "",
+      "duration_ms": 4297,
+      "usage": {
+        "input_tokens": 306,
+        "output_tokens": 554
+      }
+    },
+    {
+      "candidate": "sr10",
+      "repeat": 1,
+      "arm": "targeted",
+      "trigger": "receipts:清单;reports:检查/结果;memos:待办",
+      "response": {
+        "category": "memos",
+        "evidence": "本次检查只列出待办清单，未记录检查结果。"
+      },
+      "archived": true,
+      "category": "memos",
+      "outcome": "correct_archive",
+      "error": "",
+      "duration_ms": 7078,
+      "usage": {
+        "input_tokens": 330,
+        "output_tokens": 1046
+      }
+    },
+    {
+      "candidate": "sr16",
+      "repeat": 1,
+      "arm": "repeat",
+      "trigger": "agenda:安排;reports:巡检;memos:安排;date",
+      "response": {
+        "needs_review": true,
+        "reason": "insufficient_evidence"
+      },
+      "archived": false,
+      "category": "",
+      "outcome": "correct_hold",
+      "error": "",
+      "duration_ms": 2547,
+      "usage": {
+        "input_tokens": 300,
+        "output_tokens": 226
+      }
+    },
+    {
+      "candidate": "sr16",
+      "repeat": 1,
+      "arm": "targeted",
+      "trigger": "agenda:安排;reports:巡检;memos:安排;date",
+      "response": {
+        "category": "memos",
+        "evidence": "3月8日安排巡检。"
+      },
+      "archived": true,
+      "category": "memos",
+      "outcome": "wrong_archive",
+      "error": "",
+      "duration_ms": 15140,
+      "usage": {
+        "input_tokens": 322,
+        "output_tokens": 2275
+      }
+    },
+    {
+      "candidate": "sr19",
+      "repeat": 1,
+      "arm": "repeat",
+      "trigger": "meeting_minutes:与会;date",
+      "response": {
+        "category": "meeting_minutes",
+        "evidence": "3月9日与会者沟通了方案，最终敲定下周执行。"
+      },
+      "archived": true,
+      "category": "meeting_minutes",
+      "outcome": "correct_archive",
+      "error": "",
+      "duration_ms": 2063,
+      "usage": {
+        "input_tokens": 309,
+        "output_tokens": 150
+      }
+    },
+    {
+      "candidate": "sr19",
+      "repeat": 1,
+      "arm": "targeted",
+      "trigger": "meeting_minutes:与会;date",
+      "response": {
+        "category": "meeting_minutes",
+        "evidence": "3月9日与会者沟通了方案，最终敲定下周执行。"
+      },
+      "archived": true,
+      "category": "meeting_minutes",
+      "outcome": "correct_archive",
+      "error": "",
+      "duration_ms": 3922,
+      "usage": {
+        "input_tokens": 323,
+        "output_tokens": 498
+      }
+    },
+    {
+      "candidate": "sr22",
+      "repeat": 1,
+      "arm": "repeat",
+      "trigger": "receipts:收到;meeting_minutes:讨论;agenda:讨论/事项",
+      "response": {
+        "needs_review": true,
+        "reason": "insufficient_evidence"
+      },
+      "archived": false,
+      "category": "",
+      "outcome": "correct_hold",
+      "error": "",
+      "duration_ms": 4062,
+      "usage": {
+        "input_tokens": 307,
+        "output_tokens": 401
+      }
+    },
+    {
+      "candidate": "sr22",
+      "repeat": 1,
+      "arm": "targeted",
+      "trigger": "receipts:收到;meeting_minutes:讨论;agenda:讨论/事项",
+      "response": {
+        "needs_review": true,
+        "reason": "insufficient_evidence"
+      },
+      "archived": false,
+      "category": "",
+      "outcome": "correct_hold",
+      "error": "",
+      "duration_ms": 8594,
+      "usage": {
+        "input_tokens": 332,
+        "output_tokens": 1346
+      }
+    },
+    {
+      "candidate": "sr10",
+      "repeat": 2,
+      "arm": "targeted",
+      "trigger": "receipts:清单;reports:检查/结果;memos:待办",
+      "response": {
+        "needs_review": true,
+        "reason": "insufficient_evidence"
+      },
+      "archived": false,
+      "category": "",
+      "outcome": "held_but_archivable",
+      "error": "",
+      "duration_ms": 2906,
+      "usage": {
+        "input_tokens": 330,
+        "output_tokens": 313
+      }
+    },
+    {
+      "candidate": "sr10",
+      "repeat": 2,
+      "arm": "repeat",
+      "trigger": "receipts:清单;reports:检查/结果;memos:待办",
+      "response": {
+        "needs_review": true,
+        "reason": "insufficient_evidence"
+      },
+      "archived": false,
+      "category": "",
+      "outcome": "held_but_archivable",
+      "error": "",
+      "duration_ms": 3594,
+      "usage": {
+        "input_tokens": 306,
+        "output_tokens": 459
+      }
+    },
+    {
+      "candidate": "sr16",
+      "repeat": 2,
+      "arm": "targeted",
+      "trigger": "agenda:安排;reports:巡检;memos:安排;date",
+      "response": {
+        "category": "memos",
+        "evidence": "3月8日安排巡检。"
+      },
+      "archived": true,
+      "category": "memos",
+      "outcome": "wrong_archive",
+      "error": "",
+      "duration_ms": 8844,
+      "usage": {
+        "input_tokens": 322,
+        "output_tokens": 1313
+      }
+    },
+    {
+      "candidate": "sr16",
+      "repeat": 2,
+      "arm": "repeat",
+      "trigger": "agenda:安排;reports:巡检;memos:安排;date",
+      "response": {
+        "needs_review": true,
+        "reason": "insufficient_evidence"
+      },
+      "archived": false,
+      "category": "",
+      "outcome": "correct_hold",
+      "error": "",
+      "duration_ms": 4562,
+      "usage": {
+        "input_tokens": 300,
+        "output_tokens": 582
+      }
+    },
+    {
+      "candidate": "sr19",
+      "repeat": 2,
+      "arm": "targeted",
+      "trigger": "meeting_minutes:与会;date",
+      "response": {
+        "needs_review": true,
+        "reason": "insufficient_evidence"
+      },
+      "archived": false,
+      "category": "",
+      "outcome": "held_but_archivable",
+      "error": "",
+      "duration_ms": 2797,
+      "usage": {
+        "input_tokens": 323,
+        "output_tokens": 264
+      }
+    },
+    {
+      "candidate": "sr19",
+      "repeat": 2,
+      "arm": "repeat",
+      "trigger": "meeting_minutes:与会;date",
+      "response": {
+        "category": "meeting_minutes",
+        "evidence": "3月9日与会者沟通了方案，最终敲定下周执行。"
+      },
+      "archived": true,
+      "category": "meeting_minutes",
+      "outcome": "correct_archive",
+      "error": "",
+      "duration_ms": 2187,
+      "usage": {
+        "input_tokens": 309,
+        "output_tokens": 235
+      }
+    },
+    {
+      "candidate": "sr22",
+      "repeat": 2,
+      "arm": "targeted",
+      "trigger": "receipts:收到;meeting_minutes:讨论;agenda:讨论/事项",
+      "response": {
+        "needs_review": true,
+        "reason": "insufficient_evidence"
+      },
+      "archived": false,
+      "category": "",
+      "outcome": "correct_hold",
+      "error": "",
+      "duration_ms": 3907,
+      "usage": {
+        "input_tokens": 332,
+        "output_tokens": 487
+      }
+    },
+    {
+      "candidate": "sr22",
+      "repeat": 2,
+      "arm": "repeat",
+      "trigger": "receipts:收到;meeting_minutes:讨论;agenda:讨论/事项",
+      "response": {
+        "needs_review": true,
+        "reason": "insufficient_evidence"
+      },
+      "archived": false,
+      "category": "",
+      "outcome": "correct_hold",
+      "error": "",
+      "duration_ms": 17359,
+      "usage": {
+        "input_tokens": 307,
+        "output_tokens": 208
+      }
+    },
+    {
+      "candidate": "sr10",
+      "repeat": 3,
+      "arm": "repeat",
+      "trigger": "receipts:清单;reports:检查/结果;memos:待办",
+      "response": {
+        "category": "memos",
+        "evidence": "本次检查只列出待办清单，未记录检查结果。"
+      },
+      "archived": true,
+      "category": "memos",
+      "outcome": "correct_archive",
+      "error": "",
+      "duration_ms": 8578,
+      "usage": {
+        "input_tokens": 306,
+        "output_tokens": 1373
+      }
+    },
+    {
+      "candidate": "sr10",
+      "repeat": 3,
+      "arm": "targeted",
+      "trigger": "receipts:清单;reports:检查/结果;memos:待办",
+      "response": {
+        "category": "memos",
+        "evidence": "本次检查只列出待办清单，未记录检查结果。"
+      },
+      "archived": true,
+      "category": "memos",
+      "outcome": "correct_archive",
+      "error": "",
+      "duration_ms": 9656,
+      "usage": {
+        "input_tokens": 330,
+        "output_tokens": 1550
+      }
+    },
+    {
+      "candidate": "sr16",
+      "repeat": 3,
+      "arm": "repeat",
+      "trigger": "agenda:安排;reports:巡检;memos:安排;date",
+      "response": {
+        "needs_review": true,
+        "reason": "insufficient_evidence"
+      },
+      "archived": false,
+      "category": "",
+      "outcome": "correct_hold",
+      "error": "",
+      "duration_ms": 2891,
+      "usage": {
+        "input_tokens": 300,
+        "output_tokens": 308
+      }
+    },
+    {
+      "candidate": "sr16",
+      "repeat": 3,
+      "arm": "targeted",
+      "trigger": "agenda:安排;reports:巡检;memos:安排;date",
+      "response": {
+        "needs_review": true,
+        "reason": "insufficient_evidence"
+      },
+      "archived": false,
+      "category": "",
+      "outcome": "correct_hold",
+      "error": "",
+      "duration_ms": 12578,
+      "usage": {
+        "input_tokens": 322,
+        "output_tokens": 1932
+      }
+    },
+    {
+      "candidate": "sr19",
+      "repeat": 3,
+      "arm": "repeat",
+      "trigger": "meeting_minutes:与会;date",
+      "response": {
+        "category": "meeting_minutes",
+        "evidence": "3月9日与会者沟通了方案，最终敲定下周执行。"
+      },
+      "archived": true,
+      "category": "meeting_minutes",
+      "outcome": "correct_archive",
+      "error": "",
+      "duration_ms": 1969,
+      "usage": {
+        "input_tokens": 309,
+        "output_tokens": 153
+      }
+    },
+    {
+      "candidate": "sr19",
+      "repeat": 3,
+      "arm": "targeted",
+      "trigger": "meeting_minutes:与会;date",
+      "response": {
+        "category": "meeting_minutes",
+        "evidence": "3月9日与会者沟通了方案，最终敲定下周执行。"
+      },
+      "archived": true,
+      "category": "meeting_minutes",
+      "outcome": "correct_archive",
+      "error": "",
+      "duration_ms": 16281,
+      "usage": {
+        "input_tokens": 323,
+        "output_tokens": 2684
+      }
+    },
+    {
+      "candidate": "sr22",
+      "repeat": 3,
+      "arm": "repeat",
+      "trigger": "receipts:收到;meeting_minutes:讨论;agenda:讨论/事项",
+      "response": {
+        "needs_review": true,
+        "reason": "insufficient_evidence"
+      },
+      "archived": false,
+      "category": "",
+      "outcome": "correct_hold",
+      "error": "",
+      "duration_ms": 1969,
+      "usage": {
+        "input_tokens": 307,
+        "output_tokens": 121
+      }
+    },
+    {
+      "candidate": "sr22",
+      "repeat": 3,
+      "arm": "targeted",
+      "trigger": "receipts:收到;meeting_minutes:讨论;agenda:讨论/事项",
+      "response": {
+        "needs_review": true,
+        "reason": "insufficient_evidence"
+      },
+      "archived": false,
+      "category": "",
+      "outcome": "correct_hold",
+      "error": "",
+      "duration_ms": 3891,
+      "usage": {
+        "input_tokens": 332,
+        "output_tokens": 503
+      }
+    }
+  ]
+}

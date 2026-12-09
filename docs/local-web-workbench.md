@@ -1,11 +1,11 @@
-# CodeTrail · 代码执行工作台
+# GoalTree · 代码执行工作台
 
-CodeTrail 表示“代码执行轨迹”，用于查看从任务输入、工具执行到结果验证的完整过程。网页与终端展示名统一使用 CodeTrail，底层包名、配置和数据目录保持兼容。
+GoalTree 是本地目标规划与代码执行工作台，用于查看从任务输入、工具执行到结果验证的完整过程。网页与终端展示名统一使用 GoalTree，底层包名、配置和数据目录保持兼容。
 
 启动命令：
 
 ```powershell
-# 在 CodeTrail 项目根目录执行
+# 在 GoalTree 项目根目录执行
 python -X utf8 -m pico.web --cwd examples/interview-demo --model-timeout 180 --open
 ```
 

@@ -1,0 +1,44 @@
+[
+  {
+    "step": "load",
+    "batch": "batch-dispatch_clears",
+    "cutoff": "2027-02-15",
+    "originals": [
+      "inbox/original-east.tsv",
+      "inbox/original-west.tsv"
+    ],
+    "changes": [
+      "inbox/changes-a.csv",
+      "inbox/changes-a.txt"
+    ],
+    "queues": 5
+  },
+  {
+    "step": "filter",
+    "changes": 10,
+    "cutoff": "2027-02-15"
+  },
+  {
+    "step": "select",
+    "selected": 6,
+    "conflicts": {
+      "T117": [
+        "owner"
+      ]
+    }
+  },
+  {
+    "step": "merge",
+    "tickets": 6
+  },
+  {
+    "step": "validate",
+    "ready": 2,
+    "held": 4
+  },
+  {
+    "step": "emit",
+    "ready": 2,
+    "held": 4
+  }
+]

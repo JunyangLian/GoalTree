@@ -1,0 +1,46 @@
+{
+  "name": "upsert_and_verify_file_metadata_record",
+  "steps": [
+    "Validate that required parameters are present: source_file_path, record_store_path, metadata_fields, and metadata_values.",
+    "List files to confirm or locate the source file and record store paths.",
+    "Read the source file identified by source_file_path to confirm it is readable and to derive or validate its record key.",
+    "Validate that metadata_values contains every field listed in metadata_fields.",
+    "Load the existing record store at record_store_path if it exists; otherwise prepare an empty record store.",
+    "Compute the record key from record_key if provided, otherwise from source_file_path.",
+    "Compare incoming required metadata values against any existing entry for the record key; if any required field conflicts, stop and use conflicting_required escalation.",
+    "Upsert the record key entry with the validated metadata fields and values.",
+    "Write the updated record store to record_store_path.",
+    "Read record_store_path back and verify the entry for the record key contains the expected metadata fields and values."
+  ],
+  "parameters": [
+    "source_file_path: Required string: path or identifier of the source file to register.",
+    "record_store_path: Required string: path to the JSON record store to create or update.",
+    "metadata_fields: Required array of strings: metadata field names that must be stored.",
+    "metadata_values: Required object: mapping of metadata_fields to values to store.",
+    "record_key: Optional string: key for the stored entry; defaults to source_file_path if omitted."
+  ],
+  "outputs": [
+    "record_store_path: Updated record store location.",
+    "record_key: Key used for the stored entry.",
+    "record_entry: Stored metadata entry.",
+    "verification_status: Status from read-back verification."
+  ],
+  "checks": [
+    "All required parameters and required metadata fields are present.",
+    "Source file is readable before writing.",
+    "Record store is valid JSON before and after update.",
+    "Stored entry exists under the computed record key.",
+    "Read-back entry contains all metadata_fields with matching metadata_values.",
+    "No required-field conflict is detected for an existing record key."
+  ],
+  "escalations": [
+    "missing_required: If any required parameter or required metadata field is absent or empty, stop before writing and report the missing required inputs.",
+    "conflicting_required: If an existing entry for the record key has different values for any required metadata field, stop before writing and report the conflicting required fields with existing and incoming values."
+  ],
+  "family": "file_metadata_records",
+  "applicability": {
+    "task_types": [
+      "Use when a source file must be registered or updated in a record store using required metadata, then verified by read-back."
+    ]
+  }
+}

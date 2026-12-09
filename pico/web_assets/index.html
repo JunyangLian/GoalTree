@@ -41,6 +41,10 @@
     <div id="conversation" class="conversation" aria-live="polite"><div id="welcome" class="welcome">有什么想一起完成的？</div></div>
     <div id="approval" class="approval hidden" aria-live="assertive"><strong>确认操作</strong><p id="approval-name"></p><div id="approval-summary" class="markdown-body"></div><details class="approval-raw"><summary>查看原始参数</summary><pre id="approval-args"></pre></details><div class="approval-actions"><button id="deny" class="secondary-button">拒绝</button><button id="approve" class="primary-button">允许执行</button></div></div>
     <div id="run-error" class="run-error hidden" role="alert"></div>
+    <section id="workflow-continue" class="recovery hidden" aria-label="继续完成交付">
+      <div class="recovery-head"><strong>部分交付未完成</strong><small id="workflow-continue-text"></small></div>
+      <button id="workflow-continue-button" class="secondary-button">继续任务</button>
+    </section>
     <div class="composer">
       <div id="attachment-drafts" class="attachment-drafts" aria-label="待发送附件"></div>
       <label for="prompt" class="sr-only">发送消息</label><textarea id="prompt" rows="3" placeholder="发消息，或描述你想完成的目标…" disabled></textarea>
@@ -72,6 +76,7 @@
     <header class="tree-header"><div><strong>任务树</strong><span id="tree-count"></span></div><button id="expand-task-map" class="map-open-button" aria-label="展开完整任务树" title="展开完整任务树" disabled>↗</button></header>
     <nav id="task-tree" class="task-tree" aria-label="任务层级树"><p class="muted">暂无任务</p></nav>
     <section id="node-detail" class="node-detail hidden" aria-label="任务详情"></section>
+    <section id="repeat-detail" class="node-detail hidden" aria-label="重复流程运行"></section>
   </aside>
   <dialog id="task-map-dialog" class="task-map-dialog" aria-labelledby="task-map-title">
     <header class="map-header"><div><strong id="task-map-title">完整任务树</strong><span>实线为层级关系</span></div><div class="map-toolbar">

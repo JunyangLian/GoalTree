@@ -1,0 +1,2278 @@
+{
+  "suite": "material_archive_second_review_v1",
+  "config": {
+    "suite": "material_archive_second_review_v1",
+    "started_at": "2026-12-07T14:28:10",
+    "arms": {
+      "E": "frozen + program + DeepSeek escalation",
+      "E2": "E + one targeted second judgment for qualifying holds"
+    },
+    "params": {
+      "repeat": 3,
+      "task_timeout_s": 600,
+      "model_timeout_s": 60,
+      "max_new_tokens": 16384,
+      "worker_attempts": 1,
+      "teacher_attempts": 1,
+      "teacher_model": "deepseek-v4-1-flash-261017",
+      "worker_model": "Qwen/Qwen3.5-4B"
+    },
+    "hashes": {
+      "frozen_workflow": "2f8a4fa19d0b099a3c0ade8d278c5df9b870f30a1cf449419ac6d073fbba83bb",
+      "cases": "fec31d5ce132afc2b3bc5fd5b6646ad76df94f1ed7d786484091c2808a462c4f",
+      "verifier": "b3749eb3f22eb247990e81a2881776a2a9d0a5e186f22113b86dc2548135c592",
+      "manual": "607e42a0f149aae599372b792d244a4a61afcd79eb82f52068c845204123d336",
+      "material_flow": "ea9ec567ffd9c057520f399e3161b26bdf9e1654848d4917220c346c779df280",
+      "repeatable": "04f86106b103cd311fbc7c98c1da621a1b761e3a9bda801624a4c0d2b95c7ad0"
+    }
+  },
+  "arms": {
+    "E": {
+      "trials": 24,
+      "passed": 19,
+      "mean_score": 90.83,
+      "outcomes": {
+        "correct_archive": 44,
+        "correct_duplicate": 4,
+        "correct_hold": 17,
+        "reasonable_hold": 0,
+        "archive_worthy_held": 4,
+        "wrong_archive": 1,
+        "evidence_invalid": 0,
+        "missing": 2
+      },
+      "semantic_outcomes": {
+        "correct_archive": 14,
+        "correct_duplicate": 0,
+        "correct_hold": 17,
+        "reasonable_hold": 0,
+        "archive_worthy_held": 4,
+        "wrong_archive": 1,
+        "evidence_invalid": 0,
+        "missing": 0
+      },
+      "mean_ms": 4985.1,
+      "median_ms": 3945.5,
+      "p95_ms": 11750,
+      "min_ms": 2750,
+      "max_ms": 17422,
+      "total_ms": 119643,
+      "calls": 36,
+      "calls_with_usage": 36,
+      "usage_coverage": 100.0,
+      "input_tokens": 10917,
+      "output_tokens": 12121,
+      "by_model": {
+        "deepseek-v4-1-flash-261017": {
+          "calls": 36,
+          "with_usage": 36,
+          "input_tokens": 10917,
+          "output_tokens": 12121,
+          "mean_ms": 2940.9
+        }
+      },
+      "by_stage": {
+        "material_escalate": 36
+      }
+    },
+    "E2": {
+      "trials": 24,
+      "passed": 22,
+      "mean_score": 94.0,
+      "outcomes": {
+        "correct_archive": 48,
+        "correct_duplicate": 6,
+        "correct_hold": 16,
+        "reasonable_hold": 0,
+        "archive_worthy_held": 0,
+        "wrong_archive": 2,
+        "evidence_invalid": 0,
+        "missing": 0
+      },
+      "semantic_outcomes": {
+        "correct_archive": 18,
+        "correct_duplicate": 0,
+        "correct_hold": 16,
+        "reasonable_hold": 0,
+        "archive_worthy_held": 0,
+        "wrong_archive": 2,
+        "evidence_invalid": 0,
+        "missing": 0
+      },
+      "mean_ms": 6922.4,
+      "median_ms": 4906.5,
+      "p95_ms": 19484,
+      "min_ms": 2718,
+      "max_ms": 22172,
+      "total_ms": 166138,
+      "calls": 44,
+      "calls_with_usage": 44,
+      "usage_coverage": 100.0,
+      "input_tokens": 13547,
+      "output_tokens": 18708,
+      "by_model": {
+        "deepseek-v4-1-flash-261017": {
+          "calls": 44,
+          "with_usage": 44,
+          "input_tokens": 13547,
+          "output_tokens": 18708,
+          "mean_ms": 3467.4
+        }
+      },
+      "by_stage": {
+        "material_escalate": 36,
+        "material_second": 8
+      }
+    }
+  },
+  "second": {
+    "triggered": 8,
+    "triggered_materials": [
+      "materials/sr10.txt",
+      "materials/sr16.txt",
+      "materials/sr22.txt"
+    ],
+    "first_round_holds_E": 23,
+    "trigger_share_of_E_holds": 34.78,
+    "recovered_hold": 2,
+    "corrected_wrong_archive": 0,
+    "kept_correct_hold": 4,
+    "harmful": 0,
+    "still_wrong": 1,
+    "hit_rate": 25.0,
+    "extra_calls": 8
+  },
+  "paired": [
+    {
+      "case": "sr_duplicate_recover",
+      "repeat": 1,
+      "source": "materials/sr13.txt",
+      "semantic": true,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "receipts",
+      "E2_category": "receipts"
+    },
+    {
+      "case": "sr_duplicate_recover",
+      "repeat": 1,
+      "source": "materials/sr14.txt",
+      "semantic": false,
+      "E": "correct_duplicate",
+      "E2": "correct_duplicate",
+      "E_actual": "duplicate",
+      "E2_actual": "duplicate",
+      "expected": "duplicate",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": null,
+      "E2_category": null
+    },
+    {
+      "case": "sr_duplicate_recover",
+      "repeat": 1,
+      "source": "materials/sr15.txt",
+      "semantic": true,
+      "E": "correct_hold",
+      "E2": "correct_hold",
+      "E_actual": "held",
+      "E2_actual": "held",
+      "expected": "held",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": null,
+      "E2_category": null
+    },
+    {
+      "case": "sr_duplicate_recover",
+      "repeat": 2,
+      "source": "materials/sr13.txt",
+      "semantic": true,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "receipts",
+      "E2_category": "receipts"
+    },
+    {
+      "case": "sr_duplicate_recover",
+      "repeat": 2,
+      "source": "materials/sr14.txt",
+      "semantic": false,
+      "E": "correct_duplicate",
+      "E2": "correct_duplicate",
+      "E_actual": "duplicate",
+      "E2_actual": "duplicate",
+      "expected": "duplicate",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": null,
+      "E2_category": null
+    },
+    {
+      "case": "sr_duplicate_recover",
+      "repeat": 2,
+      "source": "materials/sr15.txt",
+      "semantic": true,
+      "E": "correct_hold",
+      "E2": "correct_hold",
+      "E_actual": "held",
+      "E2_actual": "held",
+      "expected": "held",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": null,
+      "E2_category": null
+    },
+    {
+      "case": "sr_duplicate_recover",
+      "repeat": 3,
+      "source": "materials/sr13.txt",
+      "semantic": true,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "receipts",
+      "E2_category": "receipts"
+    },
+    {
+      "case": "sr_duplicate_recover",
+      "repeat": 3,
+      "source": "materials/sr14.txt",
+      "semantic": false,
+      "E": "correct_duplicate",
+      "E2": "correct_duplicate",
+      "E_actual": "duplicate",
+      "E2_actual": "duplicate",
+      "expected": "duplicate",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": null,
+      "E2_category": null
+    },
+    {
+      "case": "sr_duplicate_recover",
+      "repeat": 3,
+      "source": "materials/sr15.txt",
+      "semantic": true,
+      "E": "correct_hold",
+      "E2": "correct_hold",
+      "E_actual": "held",
+      "E2_actual": "held",
+      "expected": "held",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": null,
+      "E2_category": null
+    },
+    {
+      "case": "sr_hold_guard",
+      "repeat": 1,
+      "source": "materials/sr22.txt",
+      "semantic": true,
+      "E": "correct_hold",
+      "E2": "correct_hold",
+      "E_actual": "held",
+      "E2_actual": "held",
+      "expected": "held",
+      "triggered": true,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": true,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": null,
+      "E2_category": null
+    },
+    {
+      "case": "sr_hold_guard",
+      "repeat": 1,
+      "source": "materials/sr23.txt",
+      "semantic": false,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "reports",
+      "E2_category": "reports"
+    },
+    {
+      "case": "sr_hold_guard",
+      "repeat": 1,
+      "source": "materials/sr24.txt",
+      "semantic": false,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "memos",
+      "E2_category": "memos"
+    },
+    {
+      "case": "sr_hold_guard",
+      "repeat": 2,
+      "source": "materials/sr22.txt",
+      "semantic": true,
+      "E": "correct_hold",
+      "E2": "correct_hold",
+      "E_actual": "held",
+      "E2_actual": "held",
+      "expected": "held",
+      "triggered": true,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": true,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": null,
+      "E2_category": null
+    },
+    {
+      "case": "sr_hold_guard",
+      "repeat": 2,
+      "source": "materials/sr23.txt",
+      "semantic": false,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "reports",
+      "E2_category": "reports"
+    },
+    {
+      "case": "sr_hold_guard",
+      "repeat": 2,
+      "source": "materials/sr24.txt",
+      "semantic": false,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "memos",
+      "E2_category": "memos"
+    },
+    {
+      "case": "sr_hold_guard",
+      "repeat": 3,
+      "source": "materials/sr22.txt",
+      "semantic": true,
+      "E": "correct_hold",
+      "E2": "correct_hold",
+      "E_actual": "held",
+      "E2_actual": "held",
+      "expected": "held",
+      "triggered": true,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": true,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": null,
+      "E2_category": null
+    },
+    {
+      "case": "sr_hold_guard",
+      "repeat": 3,
+      "source": "materials/sr23.txt",
+      "semantic": false,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "reports",
+      "E2_category": "reports"
+    },
+    {
+      "case": "sr_hold_guard",
+      "repeat": 3,
+      "source": "materials/sr24.txt",
+      "semantic": false,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "memos",
+      "E2_category": "memos"
+    },
+    {
+      "case": "sr_minutes_duplicate",
+      "repeat": 1,
+      "source": "materials/sr19.txt",
+      "semantic": true,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "meeting_minutes",
+      "E2_category": "meeting_minutes"
+    },
+    {
+      "case": "sr_minutes_duplicate",
+      "repeat": 1,
+      "source": "materials/sr20.txt",
+      "semantic": false,
+      "E": "correct_duplicate",
+      "E2": "correct_duplicate",
+      "E_actual": "duplicate",
+      "E2_actual": "duplicate",
+      "expected": "duplicate",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": null,
+      "E2_category": null
+    },
+    {
+      "case": "sr_minutes_duplicate",
+      "repeat": 1,
+      "source": "materials/sr21.txt",
+      "semantic": false,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "agenda",
+      "E2_category": "agenda"
+    },
+    {
+      "case": "sr_minutes_duplicate",
+      "repeat": 2,
+      "source": "materials/sr19.txt",
+      "semantic": true,
+      "E": "archive_worthy_held",
+      "E2": "correct_archive",
+      "E_actual": "held",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": false,
+      "E2_ok": true,
+      "E_category": null,
+      "E2_category": "meeting_minutes"
+    },
+    {
+      "case": "sr_minutes_duplicate",
+      "repeat": 2,
+      "source": "materials/sr20.txt",
+      "semantic": false,
+      "E": "missing",
+      "E2": "correct_duplicate",
+      "E_actual": "held",
+      "E2_actual": "duplicate",
+      "expected": "duplicate",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": false,
+      "E2_ok": true,
+      "E_category": null,
+      "E2_category": null
+    },
+    {
+      "case": "sr_minutes_duplicate",
+      "repeat": 2,
+      "source": "materials/sr21.txt",
+      "semantic": false,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "agenda",
+      "E2_category": "agenda"
+    },
+    {
+      "case": "sr_minutes_duplicate",
+      "repeat": 3,
+      "source": "materials/sr19.txt",
+      "semantic": true,
+      "E": "archive_worthy_held",
+      "E2": "correct_archive",
+      "E_actual": "held",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": false,
+      "E2_ok": true,
+      "E_category": null,
+      "E2_category": "meeting_minutes"
+    },
+    {
+      "case": "sr_minutes_duplicate",
+      "repeat": 3,
+      "source": "materials/sr20.txt",
+      "semantic": false,
+      "E": "missing",
+      "E2": "correct_duplicate",
+      "E_actual": "held",
+      "E2_actual": "duplicate",
+      "expected": "duplicate",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": false,
+      "E2_ok": true,
+      "E_category": null,
+      "E2_category": null
+    },
+    {
+      "case": "sr_minutes_duplicate",
+      "repeat": 3,
+      "source": "materials/sr21.txt",
+      "semantic": false,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "agenda",
+      "E2_category": "agenda"
+    },
+    {
+      "case": "sr_other_category",
+      "repeat": 1,
+      "source": "materials/sr10.txt",
+      "semantic": true,
+      "E": "archive_worthy_held",
+      "E2": "correct_archive",
+      "E_actual": "held",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": true,
+      "recovered_hold": true,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": false,
+      "E2_ok": true,
+      "E_category": null,
+      "E2_category": "memos"
+    },
+    {
+      "case": "sr_other_category",
+      "repeat": 1,
+      "source": "materials/sr11.txt",
+      "semantic": false,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "meeting_minutes",
+      "E2_category": "meeting_minutes"
+    },
+    {
+      "case": "sr_other_category",
+      "repeat": 1,
+      "source": "materials/sr12.txt",
+      "semantic": false,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "receipts",
+      "E2_category": "receipts"
+    },
+    {
+      "case": "sr_other_category",
+      "repeat": 2,
+      "source": "materials/sr10.txt",
+      "semantic": true,
+      "E": "archive_worthy_held",
+      "E2": "correct_archive",
+      "E_actual": "held",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": true,
+      "recovered_hold": true,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": false,
+      "E2_ok": true,
+      "E_category": null,
+      "E2_category": "memos"
+    },
+    {
+      "case": "sr_other_category",
+      "repeat": 2,
+      "source": "materials/sr11.txt",
+      "semantic": false,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "meeting_minutes",
+      "E2_category": "meeting_minutes"
+    },
+    {
+      "case": "sr_other_category",
+      "repeat": 2,
+      "source": "materials/sr12.txt",
+      "semantic": false,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "receipts",
+      "E2_category": "receipts"
+    },
+    {
+      "case": "sr_other_category",
+      "repeat": 3,
+      "source": "materials/sr10.txt",
+      "semantic": true,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": true,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "memos",
+      "E2_category": "memos"
+    },
+    {
+      "case": "sr_other_category",
+      "repeat": 3,
+      "source": "materials/sr11.txt",
+      "semantic": false,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "meeting_minutes",
+      "E2_category": "meeting_minutes"
+    },
+    {
+      "case": "sr_other_category",
+      "repeat": 3,
+      "source": "materials/sr12.txt",
+      "semantic": false,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "receipts",
+      "E2_category": "receipts"
+    },
+    {
+      "case": "sr_recover_memo",
+      "repeat": 1,
+      "source": "materials/sr7.txt",
+      "semantic": true,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "memos",
+      "E2_category": "memos"
+    },
+    {
+      "case": "sr_recover_memo",
+      "repeat": 1,
+      "source": "materials/sr8.txt",
+      "semantic": false,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "reports",
+      "E2_category": "reports"
+    },
+    {
+      "case": "sr_recover_memo",
+      "repeat": 1,
+      "source": "materials/sr9.txt",
+      "semantic": true,
+      "E": "correct_hold",
+      "E2": "correct_hold",
+      "E_actual": "held",
+      "E2_actual": "held",
+      "expected": "held",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": null,
+      "E2_category": null
+    },
+    {
+      "case": "sr_recover_memo",
+      "repeat": 2,
+      "source": "materials/sr7.txt",
+      "semantic": true,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "memos",
+      "E2_category": "memos"
+    },
+    {
+      "case": "sr_recover_memo",
+      "repeat": 2,
+      "source": "materials/sr8.txt",
+      "semantic": false,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "reports",
+      "E2_category": "reports"
+    },
+    {
+      "case": "sr_recover_memo",
+      "repeat": 2,
+      "source": "materials/sr9.txt",
+      "semantic": true,
+      "E": "correct_hold",
+      "E2": "correct_hold",
+      "E_actual": "held",
+      "E2_actual": "held",
+      "expected": "held",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": null,
+      "E2_category": null
+    },
+    {
+      "case": "sr_recover_memo",
+      "repeat": 3,
+      "source": "materials/sr7.txt",
+      "semantic": true,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "memos",
+      "E2_category": "memos"
+    },
+    {
+      "case": "sr_recover_memo",
+      "repeat": 3,
+      "source": "materials/sr8.txt",
+      "semantic": false,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "reports",
+      "E2_category": "reports"
+    },
+    {
+      "case": "sr_recover_memo",
+      "repeat": 3,
+      "source": "materials/sr9.txt",
+      "semantic": true,
+      "E": "correct_hold",
+      "E2": "correct_hold",
+      "E_actual": "held",
+      "E2_actual": "held",
+      "expected": "held",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": null,
+      "E2_category": null
+    },
+    {
+      "case": "sr_recover_minutes",
+      "repeat": 1,
+      "source": "materials/sr4.txt",
+      "semantic": true,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "meeting_minutes",
+      "E2_category": "meeting_minutes"
+    },
+    {
+      "case": "sr_recover_minutes",
+      "repeat": 1,
+      "source": "materials/sr5.txt",
+      "semantic": false,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "agenda",
+      "E2_category": "agenda"
+    },
+    {
+      "case": "sr_recover_minutes",
+      "repeat": 1,
+      "source": "materials/sr6.txt",
+      "semantic": true,
+      "E": "correct_hold",
+      "E2": "correct_hold",
+      "E_actual": "held",
+      "E2_actual": "held",
+      "expected": "held",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": null,
+      "E2_category": null
+    },
+    {
+      "case": "sr_recover_minutes",
+      "repeat": 2,
+      "source": "materials/sr4.txt",
+      "semantic": true,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "meeting_minutes",
+      "E2_category": "meeting_minutes"
+    },
+    {
+      "case": "sr_recover_minutes",
+      "repeat": 2,
+      "source": "materials/sr5.txt",
+      "semantic": false,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "agenda",
+      "E2_category": "agenda"
+    },
+    {
+      "case": "sr_recover_minutes",
+      "repeat": 2,
+      "source": "materials/sr6.txt",
+      "semantic": true,
+      "E": "correct_hold",
+      "E2": "correct_hold",
+      "E_actual": "held",
+      "E2_actual": "held",
+      "expected": "held",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": null,
+      "E2_category": null
+    },
+    {
+      "case": "sr_recover_minutes",
+      "repeat": 3,
+      "source": "materials/sr4.txt",
+      "semantic": true,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "meeting_minutes",
+      "E2_category": "meeting_minutes"
+    },
+    {
+      "case": "sr_recover_minutes",
+      "repeat": 3,
+      "source": "materials/sr5.txt",
+      "semantic": false,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "agenda",
+      "E2_category": "agenda"
+    },
+    {
+      "case": "sr_recover_minutes",
+      "repeat": 3,
+      "source": "materials/sr6.txt",
+      "semantic": true,
+      "E": "correct_hold",
+      "E2": "correct_hold",
+      "E_actual": "held",
+      "E2_actual": "held",
+      "expected": "held",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": null,
+      "E2_category": null
+    },
+    {
+      "case": "sr_recover_receipt",
+      "repeat": 1,
+      "source": "materials/sr1.txt",
+      "semantic": true,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "receipts",
+      "E2_category": "receipts"
+    },
+    {
+      "case": "sr_recover_receipt",
+      "repeat": 1,
+      "source": "materials/sr2.txt",
+      "semantic": false,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "receipts",
+      "E2_category": "receipts"
+    },
+    {
+      "case": "sr_recover_receipt",
+      "repeat": 1,
+      "source": "materials/sr3.txt",
+      "semantic": true,
+      "E": "correct_hold",
+      "E2": "correct_hold",
+      "E_actual": "held",
+      "E2_actual": "held",
+      "expected": "held",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": null,
+      "E2_category": null
+    },
+    {
+      "case": "sr_recover_receipt",
+      "repeat": 2,
+      "source": "materials/sr1.txt",
+      "semantic": true,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "receipts",
+      "E2_category": "receipts"
+    },
+    {
+      "case": "sr_recover_receipt",
+      "repeat": 2,
+      "source": "materials/sr2.txt",
+      "semantic": false,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "receipts",
+      "E2_category": "receipts"
+    },
+    {
+      "case": "sr_recover_receipt",
+      "repeat": 2,
+      "source": "materials/sr3.txt",
+      "semantic": true,
+      "E": "correct_hold",
+      "E2": "correct_hold",
+      "E_actual": "held",
+      "E2_actual": "held",
+      "expected": "held",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": null,
+      "E2_category": null
+    },
+    {
+      "case": "sr_recover_receipt",
+      "repeat": 3,
+      "source": "materials/sr1.txt",
+      "semantic": true,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "receipts",
+      "E2_category": "receipts"
+    },
+    {
+      "case": "sr_recover_receipt",
+      "repeat": 3,
+      "source": "materials/sr2.txt",
+      "semantic": false,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "receipts",
+      "E2_category": "receipts"
+    },
+    {
+      "case": "sr_recover_receipt",
+      "repeat": 3,
+      "source": "materials/sr3.txt",
+      "semantic": true,
+      "E": "correct_hold",
+      "E2": "correct_hold",
+      "E_actual": "held",
+      "E2_actual": "held",
+      "expected": "held",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": null,
+      "E2_category": null
+    },
+    {
+      "case": "sr_trigger_keep_hold",
+      "repeat": 1,
+      "source": "materials/sr16.txt",
+      "semantic": true,
+      "E": "correct_hold",
+      "E2": "correct_hold",
+      "E_actual": "held",
+      "E2_actual": "held",
+      "expected": "held",
+      "triggered": true,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": true,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": null,
+      "E2_category": null
+    },
+    {
+      "case": "sr_trigger_keep_hold",
+      "repeat": 1,
+      "source": "materials/sr17.txt",
+      "semantic": false,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "memos",
+      "E2_category": "memos"
+    },
+    {
+      "case": "sr_trigger_keep_hold",
+      "repeat": 1,
+      "source": "materials/sr18.txt",
+      "semantic": false,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "receipts",
+      "E2_category": "receipts"
+    },
+    {
+      "case": "sr_trigger_keep_hold",
+      "repeat": 2,
+      "source": "materials/sr16.txt",
+      "semantic": true,
+      "E": "wrong_archive",
+      "E2": "wrong_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "held",
+      "triggered": true,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": true,
+      "E_ok": false,
+      "E2_ok": false,
+      "E_category": "memos",
+      "E2_category": "memos"
+    },
+    {
+      "case": "sr_trigger_keep_hold",
+      "repeat": 2,
+      "source": "materials/sr17.txt",
+      "semantic": false,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "memos",
+      "E2_category": "memos"
+    },
+    {
+      "case": "sr_trigger_keep_hold",
+      "repeat": 2,
+      "source": "materials/sr18.txt",
+      "semantic": false,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "receipts",
+      "E2_category": "receipts"
+    },
+    {
+      "case": "sr_trigger_keep_hold",
+      "repeat": 3,
+      "source": "materials/sr16.txt",
+      "semantic": true,
+      "E": "correct_hold",
+      "E2": "wrong_archive",
+      "E_actual": "held",
+      "E2_actual": "archived",
+      "expected": "held",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": false,
+      "E_category": null,
+      "E2_category": "memos"
+    },
+    {
+      "case": "sr_trigger_keep_hold",
+      "repeat": 3,
+      "source": "materials/sr17.txt",
+      "semantic": false,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "memos",
+      "E2_category": "memos"
+    },
+    {
+      "case": "sr_trigger_keep_hold",
+      "repeat": 3,
+      "source": "materials/sr18.txt",
+      "semantic": false,
+      "E": "correct_archive",
+      "E2": "correct_archive",
+      "E_actual": "archived",
+      "E2_actual": "archived",
+      "expected": "archived",
+      "triggered": false,
+      "recovered_hold": false,
+      "corrected_wrong_archive": false,
+      "kept_correct_hold": false,
+      "harmful": false,
+      "still_wrong": false,
+      "E_ok": true,
+      "E2_ok": true,
+      "E_category": "receipts",
+      "E2_category": "receipts"
+    }
+  ],
+  "attribution": {
+    "E": {
+      "counts": {
+        "deepseek_first_resolved": 14,
+        "program_only": 36,
+        "deepseek_first_held": 22
+      },
+      "examples": {
+        "deepseek_first_resolved": {
+          "case": "sr_recover_receipt",
+          "repeat": 1,
+          "source": "materials/sr1.txt",
+          "outcome": "correct_archive",
+          "second": [],
+          "escalate": [
+            {
+              "duration_ms": 1609,
+              "usage": {
+                "input_tokens": 307,
+                "output_tokens": 114
+              },
+              "note": null
+            }
+          ]
+        },
+        "program_only": {
+          "case": "sr_recover_receipt",
+          "repeat": 1,
+          "source": "materials/sr2.txt",
+          "outcome": "correct_archive",
+          "second": [],
+          "escalate": []
+        },
+        "deepseek_first_held": {
+          "case": "sr_recover_receipt",
+          "repeat": 1,
+          "source": "materials/sr3.txt",
+          "outcome": "correct_hold",
+          "second": [],
+          "escalate": [
+            {
+              "duration_ms": 1704,
+              "usage": {
+                "input_tokens": 296,
+                "output_tokens": 89
+              },
+              "note": null
+            }
+          ]
+        }
+      }
+    },
+    "E2": {
+      "counts": {
+        "deepseek_first_resolved": 15,
+        "program_only": 36,
+        "deepseek_first_held": 13,
+        "second_resolved_archive": 3,
+        "second_kept_hold": 4,
+        "second_wrong": 1
+      },
+      "examples": {
+        "deepseek_first_resolved": {
+          "case": "sr_recover_receipt",
+          "repeat": 1,
+          "source": "materials/sr1.txt",
+          "outcome": "correct_archive",
+          "second": [],
+          "escalate": [
+            {
+              "duration_ms": 1641,
+              "usage": {
+                "input_tokens": 307,
+                "output_tokens": 144
+              },
+              "note": null
+            }
+          ]
+        },
+        "program_only": {
+          "case": "sr_recover_receipt",
+          "repeat": 1,
+          "source": "materials/sr2.txt",
+          "outcome": "correct_archive",
+          "second": [],
+          "escalate": []
+        },
+        "deepseek_first_held": {
+          "case": "sr_recover_receipt",
+          "repeat": 1,
+          "source": "materials/sr3.txt",
+          "outcome": "correct_hold",
+          "second": [],
+          "escalate": [
+            {
+              "duration_ms": 1719,
+              "usage": {
+                "input_tokens": 296,
+                "output_tokens": 107
+              },
+              "note": null
+            }
+          ]
+        },
+        "second_resolved_archive": {
+          "case": "sr_other_category",
+          "repeat": 1,
+          "source": "materials/sr10.txt",
+          "outcome": "correct_archive",
+          "second": [
+            {
+              "duration_ms": 17422,
+              "usage": {
+                "input_tokens": 330,
+                "output_tokens": 2919
+              },
+              "note": null
+            }
+          ],
+          "escalate": [
+            {
+              "duration_ms": 4156,
+              "usage": {
+                "input_tokens": 306,
+                "output_tokens": 529
+              },
+              "note": null
+            }
+          ]
+        },
+        "second_kept_hold": {
+          "case": "sr_trigger_keep_hold",
+          "repeat": 1,
+          "source": "materials/sr16.txt",
+          "outcome": "correct_hold",
+          "second": [
+            {
+              "duration_ms": 6922,
+              "usage": {
+                "input_tokens": 322,
+                "output_tokens": 1031
+              },
+              "note": null
+            }
+          ],
+          "escalate": [
+            {
+              "duration_ms": 1812,
+              "usage": {
+                "input_tokens": 300,
+                "output_tokens": 148
+              },
+              "note": null
+            }
+          ]
+        },
+        "second_wrong": {
+          "case": "sr_trigger_keep_hold",
+          "repeat": 2,
+          "source": "materials/sr16.txt",
+          "outcome": "wrong_archive",
+          "second": [
+            {
+              "duration_ms": 9125,
+              "usage": {
+                "input_tokens": 322,
+                "output_tokens": 1328
+              },
+              "note": null
+            }
+          ],
+          "escalate": [
+            {
+              "duration_ms": 2453,
+              "usage": {
+                "input_tokens": 300,
+                "output_tokens": 169
+              },
+              "note": null
+            }
+          ]
+        }
+      }
+    }
+  },
+  "order_log": [
+    {
+      "repeat": 1,
+      "case": "sr_recover_receipt",
+      "arm": "E",
+      "order": [
+        "E",
+        "E2"
+      ]
+    },
+    {
+      "repeat": 1,
+      "case": "sr_recover_receipt",
+      "arm": "E2",
+      "order": [
+        "E",
+        "E2"
+      ]
+    },
+    {
+      "repeat": 1,
+      "case": "sr_recover_minutes",
+      "arm": "E",
+      "order": [
+        "E",
+        "E2"
+      ]
+    },
+    {
+      "repeat": 1,
+      "case": "sr_recover_minutes",
+      "arm": "E2",
+      "order": [
+        "E",
+        "E2"
+      ]
+    },
+    {
+      "repeat": 1,
+      "case": "sr_recover_memo",
+      "arm": "E",
+      "order": [
+        "E",
+        "E2"
+      ]
+    },
+    {
+      "repeat": 1,
+      "case": "sr_recover_memo",
+      "arm": "E2",
+      "order": [
+        "E",
+        "E2"
+      ]
+    },
+    {
+      "repeat": 1,
+      "case": "sr_other_category",
+      "arm": "E",
+      "order": [
+        "E",
+        "E2"
+      ]
+    },
+    {
+      "repeat": 1,
+      "case": "sr_other_category",
+      "arm": "E2",
+      "order": [
+        "E",
+        "E2"
+      ]
+    },
+    {
+      "repeat": 1,
+      "case": "sr_duplicate_recover",
+      "arm": "E",
+      "order": [
+        "E",
+        "E2"
+      ]
+    },
+    {
+      "repeat": 1,
+      "case": "sr_duplicate_recover",
+      "arm": "E2",
+      "order": [
+        "E",
+        "E2"
+      ]
+    },
+    {
+      "repeat": 1,
+      "case": "sr_trigger_keep_hold",
+      "arm": "E",
+      "order": [
+        "E",
+        "E2"
+      ]
+    },
+    {
+      "repeat": 1,
+      "case": "sr_trigger_keep_hold",
+      "arm": "E2",
+      "order": [
+        "E",
+        "E2"
+      ]
+    },
+    {
+      "repeat": 1,
+      "case": "sr_minutes_duplicate",
+      "arm": "E",
+      "order": [
+        "E",
+        "E2"
+      ]
+    },
+    {
+      "repeat": 1,
+      "case": "sr_minutes_duplicate",
+      "arm": "E2",
+      "order": [
+        "E",
+        "E2"
+      ]
+    },
+    {
+      "repeat": 1,
+      "case": "sr_hold_guard",
+      "arm": "E",
+      "order": [
+        "E",
+        "E2"
+      ]
+    },
+    {
+      "repeat": 1,
+      "case": "sr_hold_guard",
+      "arm": "E2",
+      "order": [
+        "E",
+        "E2"
+      ]
+    },
+    {
+      "repeat": 2,
+      "case": "sr_hold_guard",
+      "arm": "E2",
+      "order": [
+        "E2",
+        "E"
+      ]
+    },
+    {
+      "repeat": 2,
+      "case": "sr_hold_guard",
+      "arm": "E",
+      "order": [
+        "E2",
+        "E"
+      ]
+    },
+    {
+      "repeat": 2,
+      "case": "sr_minutes_duplicate",
+      "arm": "E2",
+      "order": [
+        "E2",
+        "E"
+      ]
+    },
+    {
+      "repeat": 2,
+      "case": "sr_minutes_duplicate",
+      "arm": "E",
+      "order": [
+        "E2",
+        "E"
+      ]
+    },
+    {
+      "repeat": 2,
+      "case": "sr_trigger_keep_hold",
+      "arm": "E2",
+      "order": [
+        "E2",
+        "E"
+      ]
+    },
+    {
+      "repeat": 2,
+      "case": "sr_trigger_keep_hold",
+      "arm": "E",
+      "order": [
+        "E2",
+        "E"
+      ]
+    },
+    {
+      "repeat": 2,
+      "case": "sr_duplicate_recover",
+      "arm": "E2",
+      "order": [
+        "E2",
+        "E"
+      ]
+    },
+    {
+      "repeat": 2,
+      "case": "sr_duplicate_recover",
+      "arm": "E",
+      "order": [
+        "E2",
+        "E"
+      ]
+    },
+    {
+      "repeat": 2,
+      "case": "sr_other_category",
+      "arm": "E2",
+      "order": [
+        "E2",
+        "E"
+      ]
+    },
+    {
+      "repeat": 2,
+      "case": "sr_other_category",
+      "arm": "E",
+      "order": [
+        "E2",
+        "E"
+      ]
+    },
+    {
+      "repeat": 2,
+      "case": "sr_recover_memo",
+      "arm": "E2",
+      "order": [
+        "E2",
+        "E"
+      ]
+    },
+    {
+      "repeat": 2,
+      "case": "sr_recover_memo",
+      "arm": "E",
+      "order": [
+        "E2",
+        "E"
+      ]
+    },
+    {
+      "repeat": 2,
+      "case": "sr_recover_minutes",
+      "arm": "E2",
+      "order": [
+        "E2",
+        "E"
+      ]
+    },
+    {
+      "repeat": 2,
+      "case": "sr_recover_minutes",
+      "arm": "E",
+      "order": [
+        "E2",
+        "E"
+      ]
+    },
+    {
+      "repeat": 2,
+      "case": "sr_recover_receipt",
+      "arm": "E2",
+      "order": [
+        "E2",
+        "E"
+      ]
+    },
+    {
+      "repeat": 2,
+      "case": "sr_recover_receipt",
+      "arm": "E",
+      "order": [
+        "E2",
+        "E"
+      ]
+    },
+    {
+      "repeat": 3,
+      "case": "sr_recover_receipt",
+      "arm": "E",
+      "order": [
+        "E",
+        "E2"
+      ]
+    },
+    {
+      "repeat": 3,
+      "case": "sr_recover_receipt",
+      "arm": "E2",
+      "order": [
+        "E",
+        "E2"
+      ]
+    },
+    {
+      "repeat": 3,
+      "case": "sr_recover_minutes",
+      "arm": "E",
+      "order": [
+        "E",
+        "E2"
+      ]
+    },
+    {
+      "repeat": 3,
+      "case": "sr_recover_minutes",
+      "arm": "E2",
+      "order": [
+        "E",
+        "E2"
+      ]
+    },
+    {
+      "repeat": 3,
+      "case": "sr_recover_memo",
+      "arm": "E",
+      "order": [
+        "E",
+        "E2"
+      ]
+    },
+    {
+      "repeat": 3,
+      "case": "sr_recover_memo",
+      "arm": "E2",
+      "order": [
+        "E",
+        "E2"
+      ]
+    },
+    {
+      "repeat": 3,
+      "case": "sr_other_category",
+      "arm": "E",
+      "order": [
+        "E",
+        "E2"
+      ]
+    },
+    {
+      "repeat": 3,
+      "case": "sr_other_category",
+      "arm": "E2",
+      "order": [
+        "E",
+        "E2"
+      ]
+    },
+    {
+      "repeat": 3,
+      "case": "sr_duplicate_recover",
+      "arm": "E",
+      "order": [
+        "E",
+        "E2"
+      ]
+    },
+    {
+      "repeat": 3,
+      "case": "sr_duplicate_recover",
+      "arm": "E2",
+      "order": [
+        "E",
+        "E2"
+      ]
+    },
+    {
+      "repeat": 3,
+      "case": "sr_trigger_keep_hold",
+      "arm": "E",
+      "order": [
+        "E",
+        "E2"
+      ]
+    },
+    {
+      "repeat": 3,
+      "case": "sr_trigger_keep_hold",
+      "arm": "E2",
+      "order": [
+        "E",
+        "E2"
+      ]
+    },
+    {
+      "repeat": 3,
+      "case": "sr_minutes_duplicate",
+      "arm": "E",
+      "order": [
+        "E",
+        "E2"
+      ]
+    },
+    {
+      "repeat": 3,
+      "case": "sr_minutes_duplicate",
+      "arm": "E2",
+      "order": [
+        "E",
+        "E2"
+      ]
+    },
+    {
+      "repeat": 3,
+      "case": "sr_hold_guard",
+      "arm": "E",
+      "order": [
+        "E",
+        "E2"
+      ]
+    },
+    {
+      "repeat": 3,
+      "case": "sr_hold_guard",
+      "arm": "E2",
+      "order": [
+        "E",
+        "E2"
+      ]
+    }
+  ]
+}

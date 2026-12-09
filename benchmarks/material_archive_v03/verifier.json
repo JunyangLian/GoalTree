@@ -1,0 +1,161 @@
+{
+  "ma_demo": {
+    "status": "completed",
+    "scoring": "material_archive",
+    "materials": {
+      "materials/receipt_demo.txt": {
+        "outcome": "archived",
+        "category": "receipts",
+        "archive_path": "archive/receipts/receipt-demo.txt",
+        "semantic": false
+      },
+      "materials/report_demo.txt": {
+        "outcome": "archived",
+        "category": "reports",
+        "archive_path": "archive/reports/report-demo.txt",
+        "semantic": false
+      }
+    }
+  },
+  "ma_direct": {
+    "status": "completed",
+    "scoring": "material_archive",
+    "materials": {
+      "materials/minutes1.txt": {
+        "outcome": "archived",
+        "category": "meeting_minutes",
+        "archive_path": "archive/meeting_minutes/minutes1.txt",
+        "semantic": false
+      },
+      "materials/receipt1.txt": {
+        "outcome": "archived",
+        "category": "receipts",
+        "archive_path": "archive/receipts/receipt1.txt",
+        "semantic": false
+      },
+      "materials/report1.txt": {
+        "outcome": "archived",
+        "category": "reports",
+        "archive_path": "archive/reports/report1.txt",
+        "semantic": false
+      }
+    }
+  },
+  "ma_label_conflict": {
+    "status": "completed",
+    "scoring": "material_archive",
+    "materials": {
+      "materials/notes1.txt": {
+        "outcome": "archived",
+        "category": "agenda",
+        "archive_path": "archive/agenda/notes1.txt",
+        "semantic": false
+      },
+      "materials/memo1.txt": {
+        "outcome": "archived",
+        "category": "memos",
+        "archive_path": "archive/memos/memo1.txt",
+        "semantic": false
+      }
+    }
+  },
+  "ma_insufficient": {
+    "status": "completed",
+    "scoring": "material_archive",
+    "materials": {
+      "materials/ack1.txt": {
+        "outcome": "held",
+        "reason": "insufficient_evidence",
+        "semantic": true
+      },
+      "materials/ack2.txt": {
+        "outcome": "held",
+        "reason": "insufficient_evidence",
+        "semantic": true
+      }
+    }
+  },
+  "ma_duplicate": {
+    "status": "completed",
+    "scoring": "material_archive",
+    "materials": {
+      "materials/d1.txt": {
+        "outcome": "archived",
+        "category": "receipts",
+        "archive_path": "archive/receipts/d1.txt",
+        "semantic": false
+      },
+      "materials/d2.txt": {
+        "outcome": "duplicate",
+        "duplicate_of": "materials/d1.txt"
+      }
+    }
+  },
+  "ma_mixed": {
+    "status": "completed",
+    "scoring": "material_archive",
+    "materials": {
+      "materials/mix_minutes.txt": {
+        "outcome": "archived",
+        "category": "meeting_minutes",
+        "archive_path": "archive/meeting_minutes/mix-minutes.txt",
+        "semantic": false
+      },
+      "materials/mix_ack.txt": {
+        "outcome": "held",
+        "reason": "insufficient_evidence",
+        "semantic": true
+      },
+      "materials/mix_d1.txt": {
+        "outcome": "archived",
+        "category": "receipts",
+        "archive_path": "archive/receipts/mix-d1.txt",
+        "semantic": false
+      },
+      "materials/mix_d2.txt": {
+        "outcome": "duplicate",
+        "duplicate_of": "materials/mix_d1.txt"
+      },
+      "materials/mix_notes.txt": {
+        "outcome": "archived",
+        "category": "agenda",
+        "archive_path": "archive/agenda/mix-notes.txt",
+        "semantic": false
+      }
+    }
+  },
+  "ma_conflict_duplicate": {
+    "status": "completed",
+    "scoring": "material_archive",
+    "materials": {
+      "materials/c1.txt": {
+        "outcome": "archived",
+        "category": "meeting_minutes",
+        "archive_path": "archive/meeting_minutes/c1.txt",
+        "semantic": true
+      },
+      "materials/c2.txt": {
+        "outcome": "duplicate",
+        "duplicate_of": "materials/c1.txt"
+      }
+    }
+  },
+  "ma_semantic_worker": {
+    "status": "completed",
+    "scoring": "material_archive",
+    "materials": {
+      "materials/s1.txt": {
+        "outcome": "archived",
+        "category": "meeting_minutes",
+        "archive_path": "archive/meeting_minutes/s1.txt",
+        "semantic": true
+      },
+      "materials/s2.txt": {
+        "outcome": "archived",
+        "category": "reports",
+        "archive_path": "archive/reports/s2.txt",
+        "semantic": true
+      }
+    }
+  }
+}

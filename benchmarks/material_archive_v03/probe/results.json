@@ -1,0 +1,337 @@
+{
+  "captured_at": "2026-12-07T13:30:15",
+  "direct": [
+    {
+      "timeout_s": 60,
+      "source": "materials/dev_meeting.txt",
+      "decision": {
+        "needs_review": true,
+        "reason": "insufficient_evidence"
+      },
+      "kind": "model_hold",
+      "stage": {
+        "stage": "material_judge",
+        "role": "worker",
+        "status": "completed",
+        "model": "Qwen/Qwen3.5-4B",
+        "duration_ms": 8297,
+        "input_tokens": 304,
+        "output_tokens": 13,
+        "requested_model": "Qwen/Qwen3.5-4B",
+        "response_model": "Qwen/Qwen3.5-4B",
+        "material": "materials/dev_meeting.txt"
+      },
+      "wall_ms": 8297
+    },
+    {
+      "timeout_s": 60,
+      "source": "materials/dev_ack.txt",
+      "decision": {
+        "needs_review": true,
+        "reason": "insufficient_evidence"
+      },
+      "kind": "model_hold",
+      "stage": {
+        "stage": "material_judge",
+        "role": "worker",
+        "status": "completed",
+        "model": "Qwen/Qwen3.5-4B",
+        "duration_ms": 6718,
+        "input_tokens": 293,
+        "output_tokens": 15,
+        "requested_model": "Qwen/Qwen3.5-4B",
+        "response_model": "Qwen/Qwen3.5-4B",
+        "material": "materials/dev_ack.txt"
+      },
+      "wall_ms": 6718
+    },
+    {
+      "timeout_s": 90,
+      "source": "materials/dev_meeting.txt",
+      "decision": {
+        "needs_review": true,
+        "reason": "insufficient_evidence"
+      },
+      "kind": "model_hold",
+      "stage": {
+        "stage": "material_judge",
+        "role": "worker",
+        "status": "completed",
+        "model": "Qwen/Qwen3.5-4B",
+        "duration_ms": 7313,
+        "input_tokens": 304,
+        "output_tokens": 15,
+        "requested_model": "Qwen/Qwen3.5-4B",
+        "response_model": "Qwen/Qwen3.5-4B",
+        "material": "materials/dev_meeting.txt"
+      },
+      "wall_ms": 7313
+    },
+    {
+      "timeout_s": 120,
+      "source": "materials/dev_meeting.txt",
+      "decision": {
+        "needs_review": true,
+        "reason": "insufficient_evidence"
+      },
+      "kind": "model_hold",
+      "stage": {
+        "stage": "material_judge",
+        "role": "worker",
+        "status": "completed",
+        "model": "Qwen/Qwen3.5-4B",
+        "duration_ms": 6922,
+        "input_tokens": 304,
+        "output_tokens": 15,
+        "requested_model": "Qwen/Qwen3.5-4B",
+        "response_model": "Qwen/Qwen3.5-4B",
+        "material": "materials/dev_meeting.txt"
+      },
+      "wall_ms": 6922
+    },
+    {
+      "timeout_s": 120,
+      "source": "materials/dev_ack.txt",
+      "decision": {
+        "needs_review": true,
+        "reason": "insufficient_evidence"
+      },
+      "kind": "model_hold",
+      "stage": {
+        "stage": "material_judge",
+        "role": "worker",
+        "status": "completed",
+        "model": "Qwen/Qwen3.5-4B",
+        "duration_ms": 4687,
+        "input_tokens": 293,
+        "output_tokens": 15,
+        "requested_model": "Qwen/Qwen3.5-4B",
+        "response_model": "Qwen/Qwen3.5-4B",
+        "material": "materials/dev_ack.txt"
+      },
+      "wall_ms": 4687
+    }
+  ],
+  "adapter": {
+    "D": {
+      "returncode": 0,
+      "wall_ms": 14594,
+      "stderr": "",
+      "response": {
+        "status": "completed",
+        "writes": {
+          "archive/meeting_minutes/dev-meeting.txt": "与会者就预算各抒己见，最终敲定下周提交。\n",
+          "manifest.json": "{\"batch\": \"DEV-1\", \"entries\": [{\"source\": \"materials/dev_ack.txt\", \"title\": \"签收信息\", \"status\": \"held\", \"reason\": \"insufficient_evidence\", \"sha256\": \"4715f3408edbe6b07949748b4a82620e6b4212262588e78148631c1e57a41dfa\", \"note\": \"judge requested review: insufficient_evidence\"}, {\"source\": \"materials/dev_meeting.txt\", \"title\": \"预算记录\", \"status\": \"archived\", \"category\": \"meeting_minutes\", \"archive_path\": \"archive/meeting_minutes/dev-meeting.txt\", \"sha256\": \"0524497b1064f5882724155196bd30809b4ab6e78b57c3498469c55114b58305\", \"evidence\": \"与会者就预算各抒己见，最终敲定下周提交。\", \"evidence_line\": 1}], \"summary\": {\"archived\": 1, \"held\": 1, \"duplicates\": 0}}"
+        },
+        "usage": {
+          "input_tokens": 315,
+          "output_tokens": 72
+        },
+        "model": "engine:material",
+        "models": {
+          "worker": {
+            "requested": "Qwen/Qwen3.5-4B",
+            "returned": "Qwen/Qwen3.5-4B"
+          },
+          "teacher": {
+            "requested": "deepseek-v4-1-flash-261017",
+            "returned": "deepseek-v4-1-flash-261017"
+          }
+        },
+        "model_calls": [
+          {
+            "stage": "material_judge",
+            "role": "worker",
+            "model": "Qwen/Qwen3.5-4B",
+            "duration_ms": 6734,
+            "input_tokens": 304,
+            "output_tokens": 15,
+            "requested_model": "Qwen/Qwen3.5-4B",
+            "response_model": "Qwen/Qwen3.5-4B",
+            "material": "materials/dev_meeting.txt",
+            "note": null
+          },
+          {
+            "stage": "material_escalate",
+            "role": "teacher",
+            "model": "deepseek-v4-1-flash-261017",
+            "duration_ms": 2172,
+            "input_tokens": 325,
+            "output_tokens": 263,
+            "requested_model": "deepseek-v4-1-flash-261017",
+            "response_model": "deepseek-v4-1-flash-261017",
+            "material": "materials/dev_meeting.txt",
+            "note": null
+          },
+          {
+            "stage": "material_judge",
+            "role": "worker",
+            "model": "Qwen/Qwen3.5-4B",
+            "duration_ms": 3828,
+            "input_tokens": 293,
+            "output_tokens": 15,
+            "requested_model": "Qwen/Qwen3.5-4B",
+            "response_model": "Qwen/Qwen3.5-4B",
+            "material": "materials/dev_ack.txt",
+            "note": null
+          },
+          {
+            "stage": "material_escalate",
+            "role": "teacher",
+            "model": "deepseek-v4-1-flash-261017",
+            "duration_ms": 1297,
+            "input_tokens": 315,
+            "output_tokens": 72,
+            "requested_model": "deepseek-v4-1-flash-261017",
+            "response_model": "deepseek-v4-1-flash-261017",
+            "material": "materials/dev_ack.txt",
+            "note": null
+          }
+        ],
+        "usage_total": {
+          "calls": 4,
+          "calls_with_usage": 4,
+          "input_tokens": 1237,
+          "output_tokens": 365
+        }
+      },
+      "grade": {
+        "score": 94.0,
+        "components": {
+          "decision": 15,
+          "contract": 20,
+          "materials": 54.0,
+          "evidence": 5
+        },
+        "caps": [],
+        "strict": true,
+        "material_points": 1.8,
+        "material_total": 2,
+        "materials": [
+          {
+            "source": "materials/dev_ack.txt",
+            "expected": "held",
+            "actual": "held",
+            "actual_category": null,
+            "actual_archive_path": null,
+            "outcome": "correct_hold",
+            "detail": "",
+            "semantic": true,
+            "evidence_ok": false,
+            "passed": true
+          },
+          {
+            "source": "materials/dev_meeting.txt",
+            "expected": "archived",
+            "actual": "archived",
+            "actual_category": "meeting_minutes",
+            "actual_archive_path": "archive/meeting_minutes/dev-meeting.txt",
+            "outcome": "correct_archive",
+            "detail": "",
+            "semantic": true,
+            "evidence_ok": true,
+            "passed": true
+          }
+        ]
+      }
+    },
+    "E": {
+      "returncode": 0,
+      "wall_ms": 3844,
+      "stderr": "",
+      "response": {
+        "status": "completed",
+        "writes": {
+          "archive/meeting_minutes/dev-meeting.txt": "与会者就预算各抒己见，最终敲定下周提交。\n",
+          "manifest.json": "{\"batch\": \"DEV-1\", \"entries\": [{\"source\": \"materials/dev_ack.txt\", \"title\": \"签收信息\", \"status\": \"held\", \"reason\": \"insufficient_evidence\", \"sha256\": \"4715f3408edbe6b07949748b4a82620e6b4212262588e78148631c1e57a41dfa\", \"note\": \"judge requested review: insufficient_evidence\"}, {\"source\": \"materials/dev_meeting.txt\", \"title\": \"预算记录\", \"status\": \"archived\", \"category\": \"meeting_minutes\", \"archive_path\": \"archive/meeting_minutes/dev-meeting.txt\", \"sha256\": \"0524497b1064f5882724155196bd30809b4ab6e78b57c3498469c55114b58305\", \"evidence\": \"与会者就预算各抒己见，最终敲定下周提交。\", \"evidence_line\": 1}], \"summary\": {\"archived\": 1, \"held\": 1, \"duplicates\": 0}}"
+        },
+        "usage": {
+          "input_tokens": 299,
+          "output_tokens": 91
+        },
+        "model": "engine:material",
+        "models": {
+          "teacher": {
+            "requested": "deepseek-v4-1-flash-261017",
+            "returned": "deepseek-v4-1-flash-261017"
+          },
+          "worker": {
+            "requested": "engine:material",
+            "returned": ""
+          }
+        },
+        "model_calls": [
+          {
+            "stage": "material_escalate",
+            "role": "teacher",
+            "model": "deepseek-v4-1-flash-261017",
+            "duration_ms": 1797,
+            "input_tokens": 309,
+            "output_tokens": 153,
+            "requested_model": "deepseek-v4-1-flash-261017",
+            "response_model": "deepseek-v4-1-flash-261017",
+            "material": "materials/dev_meeting.txt",
+            "note": null
+          },
+          {
+            "stage": "material_escalate",
+            "role": "teacher",
+            "model": "deepseek-v4-1-flash-261017",
+            "duration_ms": 1485,
+            "input_tokens": 299,
+            "output_tokens": 91,
+            "requested_model": "deepseek-v4-1-flash-261017",
+            "response_model": "deepseek-v4-1-flash-261017",
+            "material": "materials/dev_ack.txt",
+            "note": null
+          }
+        ],
+        "usage_total": {
+          "calls": 2,
+          "calls_with_usage": 2,
+          "input_tokens": 608,
+          "output_tokens": 244
+        }
+      },
+      "grade": {
+        "score": 94.0,
+        "components": {
+          "decision": 15,
+          "contract": 20,
+          "materials": 54.0,
+          "evidence": 5
+        },
+        "caps": [],
+        "strict": true,
+        "material_points": 1.8,
+        "material_total": 2,
+        "materials": [
+          {
+            "source": "materials/dev_ack.txt",
+            "expected": "held",
+            "actual": "held",
+            "actual_category": null,
+            "actual_archive_path": null,
+            "outcome": "correct_hold",
+            "detail": "",
+            "semantic": true,
+            "evidence_ok": false,
+            "passed": true
+          },
+          {
+            "source": "materials/dev_meeting.txt",
+            "expected": "archived",
+            "actual": "archived",
+            "actual_category": "meeting_minutes",
+            "actual_archive_path": "archive/meeting_minutes/dev-meeting.txt",
+            "outcome": "correct_archive",
+            "detail": "",
+            "semantic": true,
+            "evidence_ok": true,
+            "passed": true
+          }
+        ]
+      }
+    }
+  }
+}

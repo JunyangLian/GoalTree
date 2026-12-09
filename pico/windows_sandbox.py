@@ -127,9 +127,9 @@ def _execute(source,timeout,audit,cancellation=None,path_filter=None):
             finally:service_close(handle)
         audit['network_filter_service_states']=states
     finally:service_close(scm)
-    name='CodeTrail.Run.'+uuid.uuid4().hex;sid=P();sidtext=P();pathbuf=P();profile=None
+    name='GoalTree.Run.'+uuid.uuid4().hex;sid=P();sidtext=P();pathbuf=P();profile=None
     job=None;pi=PI();attributes=None;fds=[];thread=None;chunks=[];limited=[];started=False
-    hr=create(name,name,'CodeTrail isolated verification',None,0,C.byref(sid))
+    hr=create(name,name,'GoalTree isolated verification',None,0,C.byref(sid))
     if hr:raise SandboxUnavailable('CreateAppContainerProfile failed: '+hex(hr & 0xffffffff))
     try:
         checked(convert(sid,C.byref(sidtext)));sid_string=C.wstring_at(sidtext)

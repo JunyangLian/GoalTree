@@ -4,7 +4,7 @@
 
 典型任务包括批量整理材料、核对台账、处理设备借用、排班和更新工单。
 
-[快速开始](#快速开始) · [工作台文档](docs/local-web-workbench.md) · [GoalTree Benchmark](https://github.com/JunyangLian/GoalTree-Benchmark)
+[一键演示](#一键演示无需-api-key) · [架构](#架构从示范到复用) · [量化结果](#售后审核量化结果) · [面试案例](docs/case-study-retail-after-sales.md) · [工作台文档](docs/local-web-workbench.md) · [GoalTree Benchmark](https://github.com/JunyangLian/GoalTree-Benchmark)
 
 ![GoalTree 工作台中的目标、任务树与验收记录](assets/screenshots/goaltree-task-tree-20261108.png)
 
@@ -16,35 +16,67 @@
 
 工作台只监听本机地址，工作区状态保存在本地 `.pico/`。使用外部模型时，任务上下文按配置发送至模型提供商。 [工作区与数据边界](docs/privacy-boundary.md)
 
-## 快速开始
+## 一键演示（无需 API Key）
 
-需要 Python 3.10 或更高版本。克隆后可直接启动脚本化演示，无需 API Key。
+需要 Python 3.10 或更高版本。两条入口都使用脚本化模型、真实工具和真实审批，不发送任何 API 请求。
+
+### 1. 通用工作台：任务树、执行与审批
 
 ~~~sh
-git clone https://github.com/JunyangLian/GoalTree.git
-cd GoalTree
 python -X utf8 scripts/run_goaltree_demo.py --port 8774 --open
 ~~~
 
-选择「整理本地交付物」，发送「帮我规划资料整理与交付」，然后打开任务节点查看依赖和验收条件。演示使用临时工作区，规划响应由脚本提供，工具执行和审批走实际工作台。
+打开后选择「整理本地交付物」，发送「帮我规划资料整理与交付」。预期现象：生成任务树；点开任务节点可看到依赖和验收条件；执行任务时对写文件和运行验证命令逐项审批；完成后再复核产物。演示使用临时工作区，刷新或重启不会污染本地文件。脚本是固定离线夹具，不代表模型规划或修复能力。
 
-### 接入真实模型
+### 2. 材料归档：部分批准、暂缓与续跑
+
+这一条是独立入口，使用冻结的 `material-archive-executable` 流程和真实 Workbench HTTP 服务。
+
+~~~sh
+cd GoalTree
+python benchmarks/material_archive_v03/workbench_verify/replay_delivery.py --label post
+python benchmarks/material_archive_v03/workbench_verify/browser_acceptance.py
+~~~
+
+- `replay_delivery.py`：5/5 通过，覆盖全部批准、部分批准、仅拒绝清单、继续任务、续跑前用户改动。
+- `browser_acceptance.py`：启动真实 Workbench 和本机 Edge（Playwright），先批准 `archive/memos/d2.txt`、拒绝 `archive/receipts/d1.txt`，页面显示“已落盘 1 份，清单未提交”；点击“继续任务”后批准剩余写入和 `manifest.json`，显示“已落盘 3 份，清单已提交”。16/16 断言通过。
+- 截图：[部分交付](benchmarks/material_archive_v03/workbench_verify/browser_partial.png) · [续跑完成](benchmarks/material_archive_v03/workbench_verify/browser_completed.png)；逐项证据在 [browser_acceptance.json](benchmarks/material_archive_v03/workbench_verify/browser_acceptance.json)。
+- 已确认写入不会重复：续跑时相同归档标记为 `existing_verified`，不产生第二次写入；用户改动过的归档报冲突并保留用户内容。
+
+## 安装与真实模型
+
+需要 Python 3.10 或更高版本。上面的脚本化演示不需要任何 Key；需要真实模型时：
 
 将 [`.env.example`](.env.example) 复制为仓库根目录的 `.env`，填写模型端点、模型名称与 API Key。使用 OpenAI 兼容服务时，填写 `PICO_OPENAI_API_BASE`、`PICO_OPENAI_MODEL` 和 `PICO_OPENAI_API_KEY`。把密钥留在本地。
 
 ~~~sh
-python -X utf8 -m pico.web --cwd examples/interview-demo --port 8765 --open
+python -X utf8 -m goaltree.web --cwd examples/interview-demo --port 8765 --open
 ~~~
 
-也可以通过 `python -m pico --cwd examples/interview-demo --approval ask` 从终端运行。将 `--cwd` 换成自己的工作目录时，可在该目录或其上级目录放置模型配置。 [工作台配置](docs/local-web-workbench.md)
+也可以通过 `python -m goaltree --cwd examples/interview-demo --approval ask` 从终端运行。将 `--cwd` 换成自己的工作目录时，可在该目录或其上级目录放置模型配置。 [工作台配置](docs/local-web-workbench.md)
 
-## 正在研发 · 可执行重复任务流程
+## 架构：从示范到复用
 
-1. **示范并验收。** 由强模型完成一次任务，记录输入、产物和验收依据。
+```mermaid
+flowchart LR
+  A["强模型示范<br/>已接通"] --> B["独立验收 + 流程冻结<br/>已接通"]
+  B --> C["程序执行确定性步骤<br/>已接通"]
+  C --> D{"需要局部判断?"}
+  D -- "否" --> G["程序判定与写入<br/>已接通"]
+  D -- "是" --> E["小模型抽取<br/>已接通"]
+  E --> F["宿主逐条校验<br/>已接通"]
+  F -- "通过" --> G
+  F -- "无效 / 冲突 / 失败" --> H["强模型按需升级<br/>已接通，按条件触发"]
+  H --> G
+  G --> I["独立评分与证据<br/>已接通"]
+  I --> J["Workbench 审批 / 续跑<br/>已接通"]
+```
+
+1. **示范并验收。** 强模型完成一次任务，记录输入、产物和验收依据。
 2. **生成并冻结流程。** 将适用条件、确定性步骤、校验规则和异常分支保存为版本化规格。
-3. **处理同类新任务。** 固定步骤交给程序执行，有变化的局部判断可交给小模型。超出适用范围或证据冲突的情况交给强模型或人复核。
+3. **处理同类新任务。** 固定步骤交给程序执行，有变化的局部判断可交给小模型；证据冲突或无效输出才升级到强模型。
 
-可执行流程仍处于本地实验阶段。GoalTree Benchmark 对比强模型直做、小模型直做和流程复用，分别测量首次示范、流程生成、重复执行和复核的耗时与模型用量，同时用严格通过率、部分得分、误放行和误拦截衡量交付质量。 [重复任务评测协议](https://github.com/JunyangLian/GoalTree-Benchmark/blob/main/REPEATABILITY.md)
+图中的“已接通”均对应仓库内的运行时与测试：示范与冻结在[重复任务运行时](pico/repeatable.py)，程序执行在各[可执行流程](pico/material_flow.py)，逐条校验与升级在[售后流程](pico/retail_flow.py)，独立评分在 Benchmark 的 `repeat_scoring.py` / `retail_scoring.py`，审批与续跑在[工作台服务](pico/web.py)。
 
 ### 阶段性实验结果
 
@@ -59,6 +91,21 @@ python -X utf8 -m pico.web --cwd examples/interview-demo --port 8765 --open
 排班和设备借用在流程冻结后的执行阶段调用模型 0 次。工单更新中，Qwen3.5-4B 做局部判断通过 10/18，剩余失败主要来自应执行的事件被暂缓。
 
 在另一组独立意图复核实验中，8 个固定场景各运行 3 轮。与历史同题批次相比，加入 DeepSeek 复核的路径里，DeepSeek 初判组的严格通过从 12/24 升至 24/24，Qwen 初判组从 6/24 升至 15/24。复核仅针对拟采用流程的请求，初判已经暂缓的请求仍有错判。
+
+### 售后审核量化结果
+
+基于 UCI Online Retail II 的 12 个固定售后场景，同一冻结流程哈希 `9936569b…`，同一组模型（Ark DeepSeek + SiliconFlow Qwen）：
+
+| 组 | 严格通过 | 逐项正确 | Qwen 独立正确条目 | DeepSeek 升级 | 执行 Token |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 原 D：Qwen 抽取 + 升级 | 12/12 | 18/18 | 0/18 | 12 | 8,718 |
+| 修复后 D：Qwen 抽取 + 程序判定 | **12/12** | **18/18** | **18/18** | **0** | **3,561（−59.2%）** |
+
+比较对象是同一 12 题、同一流程哈希、同一模型 ID 的原 D 批次；Token 为两组已上报 usage 的总和。修复只做输出归一化与逐条校验，没有放宽评分器。本轮 Qwen 使用 SiliconFlow 免费额度并受限流影响，修复后 D 的 P50 为 50.5 秒，计时反映该免费额度下的端到端体验；质量与升级次数不受限流影响。完整报告、逐题记录和复跑命令见 [售后审核修复报告](https://github.com/JunyangLian/GoalTree-Benchmark/blob/main/docs/evidence/retail-after-sales-repair.md)。
+
+### 面试案例
+
+[售后审核：从全量升级到按协议升级](docs/case-study-retail-after-sales.md) 记录问题如何定位到输出协议、修复如何验证交付质量不变，以及关键代码与回归测试入口。
 
 ## 复跑工作台场景
 

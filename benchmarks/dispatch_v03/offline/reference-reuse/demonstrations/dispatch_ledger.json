@@ -1,0 +1,10 @@
+{
+  "writes": {
+    "dispatch.json": "{\"batch\": \"batch-dispatch_demo\", \"held\": {}, \"ready\": {\"T101\": {\"due\": \"2027-03-11\", \"owner\": \"Lee\", \"priority\": \"normal\", \"queue\": \"north\", \"source\": {\"due\": \"inbox/original-east.tsv:2\", \"owner\": \"inbox/changes-a.csv:2\", \"priority\": \"inbox/original-east.tsv:2\", \"queue\": \"inbox/original-east.tsv:2\"}}, \"T102\": {\"due\": \"2027-03-19\", \"owner\": \"Finn\", \"priority\": \"low\", \"queue\": \"east\", \"source\": {\"due\": \"inbox/changes-a.txt:2\", \"owner\": \"inbox/original-west.tsv:2\", \"priority\": \"inbox/original-west.tsv:2\", \"queue\": \"inbox/original-west.tsv:2\"}}, \"T105\": {\"due\": \"2027-03-13\", \"owner\": \"Kei\", \"priority\": \"high\", \"queue\": \"port\", \"source\": {\"due\": \"inbox/original-east.tsv:3\", \"owner\": \"inbox/original-east.tsv:3\", \"priority\": \"inbox/original-east.tsv:3\", \"queue\": \"inbox/original-east.tsv:3\"}}}, \"summary\": {\"by_queue\": {\"east\": 1, \"north\": 1, \"port\": 1}, \"held\": 0, \"ready\": 3}}"
+  },
+  "activity": [
+    "Read task inputs",
+    "Apply the dispatch rules",
+    "Prepare outputs"
+  ]
+}

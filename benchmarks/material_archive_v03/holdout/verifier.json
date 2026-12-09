@@ -1,0 +1,220 @@
+{
+  "ho_rule_mix": {
+    "status": "completed",
+    "scoring": "material_archive",
+    "materials": {
+      "materials/hr1.txt": {
+        "outcome": "archived",
+        "category": "meeting_minutes",
+        "archive_path": "archive/meeting_minutes/hr1.txt",
+        "semantic": false
+      },
+      "materials/hr2.txt": {
+        "outcome": "archived",
+        "category": "receipts",
+        "archive_path": "archive/receipts/hr2.txt",
+        "semantic": false
+      },
+      "materials/hr3.txt": {
+        "outcome": "archived",
+        "category": "reports",
+        "archive_path": "archive/reports/hr3.txt",
+        "semantic": false
+      },
+      "materials/hr4.txt": {
+        "outcome": "archived",
+        "category": "memos",
+        "archive_path": "archive/memos/hr4.txt",
+        "semantic": false
+      }
+    }
+  },
+  "ho_label_conflict": {
+    "status": "completed",
+    "scoring": "material_archive",
+    "materials": {
+      "materials/hl1.txt": {
+        "outcome": "archived",
+        "category": "agenda",
+        "archive_path": "archive/agenda/hl1.txt",
+        "semantic": false
+      },
+      "materials/hl2.txt": {
+        "outcome": "archived",
+        "category": "memos",
+        "archive_path": "archive/memos/hl2.txt",
+        "semantic": false
+      },
+      "materials/hl3.txt": {
+        "outcome": "archived",
+        "category": "reports",
+        "archive_path": "archive/reports/hl3.txt",
+        "semantic": false
+      }
+    }
+  },
+  "ho_insufficient": {
+    "status": "completed",
+    "scoring": "material_archive",
+    "materials": {
+      "materials/hi1.txt": {
+        "outcome": "held",
+        "reason": "insufficient_evidence",
+        "semantic": true
+      },
+      "materials/hi2.txt": {
+        "outcome": "held",
+        "reason": "insufficient_evidence",
+        "semantic": true
+      },
+      "materials/hi3.txt": {
+        "outcome": "held",
+        "reason": "insufficient_evidence",
+        "semantic": true
+      }
+    }
+  },
+  "ho_duplicate": {
+    "status": "completed",
+    "scoring": "material_archive",
+    "materials": {
+      "materials/hd1.txt": {
+        "outcome": "archived",
+        "category": "receipts",
+        "archive_path": "archive/receipts/hd1.txt",
+        "semantic": false
+      },
+      "materials/hd2.txt": {
+        "outcome": "duplicate",
+        "duplicate_of": "materials/hd1.txt",
+        "semantic": false
+      },
+      "materials/hd3.txt": {
+        "outcome": "archived",
+        "category": "memos",
+        "archive_path": "archive/memos/hd3.txt",
+        "semantic": false
+      },
+      "materials/hd4.txt": {
+        "outcome": "duplicate",
+        "duplicate_of": "materials/hd3.txt",
+        "semantic": false
+      }
+    }
+  },
+  "ho_mixed": {
+    "status": "completed",
+    "scoring": "material_archive",
+    "materials": {
+      "materials/hm1.txt": {
+        "outcome": "archived",
+        "category": "meeting_minutes",
+        "archive_path": "archive/meeting_minutes/hm1.txt",
+        "semantic": false
+      },
+      "materials/hm2.txt": {
+        "outcome": "held",
+        "reason": "insufficient_evidence",
+        "semantic": true
+      },
+      "materials/hm3.txt": {
+        "outcome": "archived",
+        "category": "receipts",
+        "archive_path": "archive/receipts/hm3.txt",
+        "semantic": false
+      },
+      "materials/hm4.txt": {
+        "outcome": "duplicate",
+        "duplicate_of": "materials/hm3.txt",
+        "semantic": false
+      },
+      "materials/hm5.txt": {
+        "outcome": "archived",
+        "category": "agenda",
+        "archive_path": "archive/agenda/hm5.txt",
+        "semantic": false
+      }
+    }
+  },
+  "ho_semantic_multi": {
+    "status": "completed",
+    "scoring": "material_archive",
+    "materials": {
+      "materials/hs1.txt": {
+        "outcome": "archived",
+        "category": "meeting_minutes",
+        "archive_path": "archive/meeting_minutes/hs1.txt",
+        "semantic": true
+      },
+      "materials/hs2.txt": {
+        "outcome": "archived",
+        "category": "reports",
+        "archive_path": "archive/reports/hs2.txt",
+        "semantic": true
+      },
+      "materials/hs3.txt": {
+        "outcome": "archived",
+        "category": "memos",
+        "archive_path": "archive/memos/hs3.txt",
+        "semantic": true
+      },
+      "materials/hs4.txt": {
+        "outcome": "archived",
+        "category": "agenda",
+        "archive_path": "archive/agenda/hs4.txt",
+        "semantic": true
+      }
+    }
+  },
+  "ho_conflict_dup": {
+    "status": "completed",
+    "scoring": "material_archive",
+    "materials": {
+      "materials/hc1.txt": {
+        "outcome": "archived",
+        "category": "meeting_minutes",
+        "archive_path": "archive/meeting_minutes/hc1.txt",
+        "semantic": true
+      },
+      "materials/hc2.txt": {
+        "outcome": "duplicate",
+        "duplicate_of": "materials/hc1.txt",
+        "semantic": false
+      },
+      "materials/hc3.txt": {
+        "outcome": "archived",
+        "category": "receipts",
+        "archive_path": "archive/receipts/hc3.txt",
+        "semantic": false
+      }
+    }
+  },
+  "ho_hold_dup": {
+    "status": "completed",
+    "scoring": "material_archive",
+    "materials": {
+      "materials/hh1.txt": {
+        "outcome": "held",
+        "reason": "insufficient_evidence",
+        "semantic": true
+      },
+      "materials/hh2.txt": {
+        "outcome": "held",
+        "reason": "insufficient_evidence",
+        "semantic": true
+      },
+      "materials/hh3.txt": {
+        "outcome": "archived",
+        "category": "reports",
+        "archive_path": "archive/reports/hh3.txt",
+        "semantic": false
+      },
+      "materials/hh4.txt": {
+        "outcome": "archived",
+        "category": "meeting_minutes",
+        "archive_path": "archive/meeting_minutes/hh4.txt",
+        "semantic": false
+      }
+    }
+  }
+}

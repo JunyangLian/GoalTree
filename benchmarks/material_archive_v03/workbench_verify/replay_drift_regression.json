@@ -1,0 +1,1317 @@
+{
+  "scenario_1": {
+    "task_id": "75a81cde4678305694815b5d",
+    "status": "completed",
+    "answer": "流程 material-archive-executable v1（6c57828563dd）：已落盘 3 份，清单已提交。",
+    "summary": {
+      "name": "material-archive-executable",
+      "version": 1,
+      "sha256": "6c57828563dd05780c6730f717e8869bbd54f0cbf0fce40b04bd307ae6189c26",
+      "second_review": false,
+      "status": "completed",
+      "archived": 3,
+      "duplicates": 0,
+      "held": 0,
+      "manifest": {
+        "path": "manifest.json",
+        "status": "committed",
+        "submitted": true,
+        "error": "",
+        "previous_present": false
+      },
+      "delivery": {
+        "landed": 3,
+        "written": 3,
+        "existing_verified": 0,
+        "rejected": 0,
+        "failed": 0,
+        "not_attempted": 0,
+        "conflicts": 0
+      },
+      "writes": [
+        {
+          "path": "archive/memos/d2.txt",
+          "source": "materials/d2.txt",
+          "status": "committed",
+          "error": ""
+        },
+        {
+          "path": "archive/receipts/d1.txt",
+          "source": "materials/d1.txt",
+          "status": "committed",
+          "error": ""
+        },
+        {
+          "path": "archive/reports/d3.txt",
+          "source": "materials/d3.txt",
+          "status": "committed",
+          "error": ""
+        },
+        {
+          "path": "manifest.json",
+          "source": "",
+          "status": "committed",
+          "error": ""
+        }
+      ],
+      "decision_sources": {
+        "program": 3
+      },
+      "duration_ms": 0,
+      "calls": [
+        {
+          "stage": "execute",
+          "role": "worker",
+          "model": "engine:material",
+          "duration_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "material": null
+        }
+      ],
+      "input_tokens": null,
+      "output_tokens": null,
+      "usage_reported": false,
+      "materials": [
+        {
+          "source": "materials/d1.txt",
+          "branch": "body",
+          "decider": "program",
+          "status": "archived",
+          "category": "receipts",
+          "archive_path": "archive/receipts/d1.txt",
+          "evidence": "收到以下附件：合同。",
+          "evidence_line": 2,
+          "note": "",
+          "delivery": "committed",
+          "written": true
+        },
+        {
+          "source": "materials/d2.txt",
+          "branch": "body",
+          "decider": "program",
+          "status": "archived",
+          "category": "memos",
+          "archive_path": "archive/memos/d2.txt",
+          "evidence": "跟进：周五复盘。",
+          "evidence_line": 2,
+          "note": "",
+          "delivery": "committed",
+          "written": true
+        },
+        {
+          "source": "materials/d3.txt",
+          "branch": "body",
+          "decider": "program",
+          "status": "archived",
+          "category": "reports",
+          "archive_path": "archive/reports/d3.txt",
+          "evidence": "本次检查结果：两处偏差。",
+          "evidence_line": 2,
+          "note": "",
+          "delivery": "committed",
+          "written": true
+        }
+      ],
+      "inputs_sha256": "5f1942c4965eec31c9441419bc8cbbecc1b99893464ebed2f4f2de981ac4731d",
+      "resume_of": "",
+      "plan_id": "plan_ee162cc8d977bcecce328e2f",
+      "plan_digest": "84063edf593f643dbc70844f52a3184d8fc9d6c1c4c6d534ade01fec6ec80d30",
+      "model_calls": 0,
+      "written_files": 4,
+      "committed": [
+        "archive/memos/d2.txt",
+        "archive/receipts/d1.txt",
+        "archive/reports/d3.txt",
+        "manifest.json"
+      ],
+      "failures": [],
+      "run_id": "repeat_e5ccef340adf4488"
+    },
+    "writes_journal": {
+      "archive/memos/d2.txt": {
+        "attempts": 1,
+        "completed": 1,
+        "rejected": 0
+      },
+      "archive/receipts/d1.txt": {
+        "attempts": 1,
+        "completed": 1,
+        "rejected": 0
+      },
+      "archive/reports/d3.txt": {
+        "attempts": 1,
+        "completed": 1,
+        "rejected": 0
+      },
+      "manifest.json": {
+        "attempts": 1,
+        "completed": 1,
+        "rejected": 0
+      }
+    },
+    "operations": [
+      {
+        "id": "op_cdc392a4ef9341e4bbb73e686b0af22a",
+        "session_id": "20261207-212957-0879f4",
+        "run_id": "repeat_e5ccef340adf4488",
+        "name": "write_file",
+        "status": "completed",
+        "arguments": "{\"path\": \"archive/memos/d2.txt\", \"content\": \"\\u5907\\u5fd8\\n\\u8ddf\\u8fdb\\uff1a\\u5468\\u4e94\\u590d\\u76d8\\u3002\\n\"}",
+        "after_hash": "826ebf5b3881c4a8496d4273d81e36c72db9acd59bee0f3382bfeb3180089012",
+        "updated": 1796650197.538906
+      },
+      {
+        "id": "op_81a649ad0ddf4afc8fdfb90ef75b9193",
+        "session_id": "20261207-212957-0879f4",
+        "run_id": "repeat_e5ccef340adf4488",
+        "name": "write_file",
+        "status": "completed",
+        "arguments": "{\"path\": \"archive/receipts/d1.txt\", \"content\": \"\\u7b7e\\u6536\\u786e\\u8ba4\\n\\u6536\\u5230\\u4ee5\\u4e0b\\u9644\\u4ef6\\uff1a\\u5408\\u540c\\u3002\\n\"}",
+        "after_hash": "3fe48cf249b77a069eef7d6f15c13b0e765790bb4556166d24b882b36abfa63f",
+        "updated": 1796650197.8514352
+      },
+      {
+        "id": "op_0d853fcd9b664c4fba7bafcbf450110e",
+        "session_id": "20261207-212957-0879f4",
+        "run_id": "repeat_e5ccef340adf4488",
+        "name": "write_file",
+        "status": "completed",
+        "arguments": "{\"path\": \"archive/reports/d3.txt\", \"content\": \"\\u5de1\\u68c0\\u8bf4\\u660e\\n\\u672c\\u6b21\\u68c0\\u67e5\\u7ed3\\u679c\\uff1a\\u4e24\\u5904\\u504f\\u5dee\\u3002\\n\"}",
+        "after_hash": "25b9c80a403187f577d3233be3ef64ce7f0cee3f62ad3339a2f08d22652f1c21",
+        "updated": 1796650198.1932657
+      },
+      {
+        "id": "op_e79d18cb396e4978b378894937a91f80",
+        "session_id": "20261207-212957-0879f4",
+        "run_id": "repeat_e5ccef340adf4488",
+        "name": "write_file",
+        "status": "completed",
+        "arguments": "{\"path\": \"manifest.json\", \"content\": \"{\\\"batch\\\": \\\"REPLAY-1\\\", \\\"entries\\\": [{\\\"source\\\": \\\"materials/d1.txt\\\", \\\"title\\\": \\\"\\u7b7e\\u6536\\\", \\\"status\\\": \\\"archived\\\", \\\"category\\\": \\\"receipts\\\", \\\"archive_path\\\": \\\"archive/receipts/d1.txt\\\", \\\"sha256\\\": \\\"476a253f63479e2430bc237afc262117df552ab35c01ce31fc17d06431d5a105\\\", \\\"evidence\\\": \\\"\\u6536\\u5230\\u4ee5\\u4e0b\\u9644\\u4ef6\\uff1a\\u5408\\u540c\\u3002\\\", \\\"evidence_line\\\": 2}, {\\\"source\\\": \\\"materials/d2.txt\\\", \\\"title\\\": \\\"\\u5907\\u5fd8\\\", \\\"status\\\": \\\"archived\\\", \\\"category\\\": \\\"memos\\\", \\\"archive_path\\\": \\\"archive/memos/d2.txt\\\", \\\"sha256\\\": \\\"92fa71d79ca1270e336473c47cd10e06767d7fd35bcaaff00081c940acaea87f\\\", \\\"evidence\\\": \\\"\\u8ddf\\u8fdb\\uff1a\\u5468\\u4e94\\u590d\\u76d8\\u3002\\\", \\\"evidence_line\\\": 2}, {\\\"source\\\": \\\"materials/d3.txt\\\", \\\"title\\\": \\\"\\u5de1\\u68c0\\\", \\\"status\\\": \\\"archived\\\", \\\"category\\\": \\\"reports\\\", \\\"archive_path\\\": \\\"archive/reports/d3.txt\\\", \\\"sha256\\\": \\\"a6d2efeb5aace57b5f8f3c9f83310406acf4a4571d12109d9acb4e433f7c2c0e\\\", \\\"evidence\\\": \\\"\\u672c\\u6b21\\u68c0\\u67e5\\u7ed3\\u679c\\uff1a\\u4e24\\u5904\\u504f\\u5dee\\u3002\\\", \\\"evidence_line\\\": 2}], \\\"summary\\\": {\\\"archived\\\": 3, \\\"held\\\": 0, \\\"duplicates\\\": 0}}\"}",
+        "after_hash": "2d015497c59cea542d989acf4405e563fa7883ae88da1e0115e4bf648671500d",
+        "updated": 1796650198.5607388
+      }
+    ],
+    "disk": {
+      "archives": {
+        "archive/memos/d2.txt": true,
+        "archive/receipts/d1.txt": true,
+        "archive/reports/d3.txt": true
+      },
+      "manifest_exists": true,
+      "manifest": "{\"batch\": \"REPLAY-1\", \"entries\": [{\"source\": \"materials/d1.txt\", \"title\": \"签收\", \"status\": \"archived\", \"category\": \"receipts\", \"archive_path\": \"archive/receipts/d1.txt\", \"sha256\": \"476a253f63479e2430bc237afc262117df552ab35c01ce31fc17d06431d5a105\", \"evidence\": \"收到以下附件：合同。\", \"evidence_line\": 2}, {\"source\": \"materials/d2.txt\", \"title\": \"备忘\", \"status\": \"archived\", \"category\": \"memos\", \"archive_path\": \"archive/memos/d2.txt\", \"sha256\": \"92fa71d79ca1270e336473c47cd10e06767d7fd35bcaaff00081c940acaea87f\", \"evidence\": \"跟进：周五复盘。\", \"evidence_line\": 2}, {\"source\": \"materials/d3.txt\", \"title\": \"巡检\", \"status\": \"archived\", \"category\": \"reports\", \"archive_path\": \"archive/reports/d3.txt\", \"sha256\": \"a6d2efeb5aace57b5f8f3c9f83310406acf4a4571d12109d9acb4e433f7c2c0e\", \"evidence\": \"本次检查结果：两处偏差。\", \"evidence_line\": 2}], \"summary\": {\"archived\": 3, \"held\": 0, \"duplicates\": 0}}"
+    },
+    "scenario": "all_approved",
+    "approvals": [
+      {
+        "path": "archive/memos/d2.txt",
+        "allowed": true,
+        "name": "write_file"
+      },
+      {
+        "path": "archive/receipts/d1.txt",
+        "allowed": true,
+        "name": "write_file"
+      },
+      {
+        "path": "archive/reports/d3.txt",
+        "allowed": true,
+        "name": "write_file"
+      },
+      {
+        "path": "manifest.json",
+        "allowed": true,
+        "name": "write_file"
+      }
+    ],
+    "checks": {
+      "task_completed": true,
+      "all_archives_on_disk": true,
+      "manifest_on_disk": true,
+      "summary_archived_matches_disk": true,
+      "manifest_submitted": true,
+      "originals_preserved": true,
+      "journal_completed_writes": true
+    }
+  },
+  "scenario_2": {
+    "task_id": "ae501f673a60445b51aabeb1",
+    "status": "failed",
+    "answer": "流程 material-archive-executable v1（6c57828563dd）：已落盘 1 份，清单未提交。\n清单未尝试：先完成归档。\n未完成：archive/receipts/d1.txt（approval_denied）；archive/reports/d3.txt（not_attempted）；manifest.json（not_attempted）",
+    "summary": {
+      "name": "material-archive-executable",
+      "version": 1,
+      "sha256": "6c57828563dd05780c6730f717e8869bbd54f0cbf0fce40b04bd307ae6189c26",
+      "second_review": false,
+      "status": "needs_review",
+      "archived": 1,
+      "duplicates": 0,
+      "held": 0,
+      "manifest": {
+        "path": "manifest.json",
+        "status": "not_attempted",
+        "submitted": false,
+        "error": "",
+        "previous_present": false
+      },
+      "delivery": {
+        "landed": 1,
+        "written": 1,
+        "existing_verified": 0,
+        "rejected": 1,
+        "failed": 0,
+        "not_attempted": 1,
+        "conflicts": 0
+      },
+      "writes": [
+        {
+          "path": "archive/memos/d2.txt",
+          "source": "materials/d2.txt",
+          "status": "committed",
+          "error": ""
+        },
+        {
+          "path": "archive/receipts/d1.txt",
+          "source": "materials/d1.txt",
+          "status": "rejected",
+          "error": "approval_denied"
+        },
+        {
+          "path": "archive/reports/d3.txt",
+          "source": "materials/d3.txt",
+          "status": "not_attempted",
+          "error": ""
+        },
+        {
+          "path": "manifest.json",
+          "source": "",
+          "status": "not_attempted",
+          "error": ""
+        }
+      ],
+      "decision_sources": {
+        "program": 3
+      },
+      "duration_ms": 0,
+      "calls": [
+        {
+          "stage": "execute",
+          "role": "worker",
+          "model": "engine:material",
+          "duration_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "material": null
+        }
+      ],
+      "input_tokens": null,
+      "output_tokens": null,
+      "usage_reported": false,
+      "materials": [
+        {
+          "source": "materials/d1.txt",
+          "branch": "body",
+          "decider": "program",
+          "status": "archived",
+          "category": "receipts",
+          "archive_path": "archive/receipts/d1.txt",
+          "evidence": "收到以下附件：合同。",
+          "evidence_line": 2,
+          "note": "",
+          "delivery": "rejected",
+          "written": false
+        },
+        {
+          "source": "materials/d2.txt",
+          "branch": "body",
+          "decider": "program",
+          "status": "archived",
+          "category": "memos",
+          "archive_path": "archive/memos/d2.txt",
+          "evidence": "跟进：周五复盘。",
+          "evidence_line": 2,
+          "note": "",
+          "delivery": "committed",
+          "written": true
+        },
+        {
+          "source": "materials/d3.txt",
+          "branch": "body",
+          "decider": "program",
+          "status": "archived",
+          "category": "reports",
+          "archive_path": "archive/reports/d3.txt",
+          "evidence": "本次检查结果：两处偏差。",
+          "evidence_line": 2,
+          "note": "",
+          "delivery": "not_attempted",
+          "written": false
+        }
+      ],
+      "inputs_sha256": "5f1942c4965eec31c9441419bc8cbbecc1b99893464ebed2f4f2de981ac4731d",
+      "resume_of": "",
+      "plan_id": "plan_e9965395d0a4c3ba55bd5c23",
+      "plan_digest": "0546b5bc9cbdaaedaa85850603eba34e3adecff1e0bda7c8fa3bdd584708eec4",
+      "model_calls": 0,
+      "written_files": 1,
+      "committed": [
+        "archive/memos/d2.txt"
+      ],
+      "failures": [
+        {
+          "path": "archive/receipts/d1.txt",
+          "source": "materials/d1.txt",
+          "status": "rejected",
+          "error": "approval_denied"
+        },
+        {
+          "path": "archive/reports/d3.txt",
+          "source": "materials/d3.txt",
+          "status": "not_attempted",
+          "error": ""
+        },
+        {
+          "path": "manifest.json",
+          "source": "",
+          "status": "not_attempted",
+          "error": ""
+        }
+      ],
+      "run_id": "repeat_9307b14a863c4199"
+    },
+    "writes_journal": {
+      "archive/memos/d2.txt": {
+        "attempts": 1,
+        "completed": 1,
+        "rejected": 0
+      },
+      "archive/receipts/d1.txt": {
+        "attempts": 1,
+        "completed": 0,
+        "rejected": 1
+      }
+    },
+    "operations": [
+      {
+        "id": "op_8184e56c07404abd9ae92f8f4951ef28",
+        "session_id": "20261207-212959-fc93f9",
+        "run_id": "repeat_9307b14a863c4199",
+        "name": "write_file",
+        "status": "completed",
+        "arguments": "{\"path\": \"archive/memos/d2.txt\", \"content\": \"\\u5907\\u5fd8\\n\\u8ddf\\u8fdb\\uff1a\\u5468\\u4e94\\u590d\\u76d8\\u3002\\n\"}",
+        "after_hash": "826ebf5b3881c4a8496d4273d81e36c72db9acd59bee0f3382bfeb3180089012",
+        "updated": 1796650199.9390016
+      },
+      {
+        "id": "op_7fef74e98b4f40b48421e2b770d269d0",
+        "session_id": "20261207-212959-fc93f9",
+        "run_id": "repeat_9307b14a863c4199",
+        "name": "write_file",
+        "status": "rejected",
+        "arguments": "{\"path\": \"archive/receipts/d1.txt\", \"content\": \"\\u7b7e\\u6536\\u786e\\u8ba4\\n\\u6536\\u5230\\u4ee5\\u4e0b\\u9644\\u4ef6\\uff1a\\u5408\\u540c\\u3002\\n\"}",
+        "after_hash": "",
+        "updated": 1796650200.1469195
+      }
+    ],
+    "disk": {
+      "archives": {
+        "archive/memos/d2.txt": true,
+        "archive/receipts/d1.txt": false,
+        "archive/reports/d3.txt": false
+      },
+      "manifest_exists": false,
+      "manifest": null
+    },
+    "scenario": "partial_approve_reject",
+    "approvals": [
+      {
+        "path": "archive/memos/d2.txt",
+        "allowed": true,
+        "name": "write_file"
+      },
+      {
+        "path": "archive/receipts/d1.txt",
+        "allowed": false,
+        "name": "write_file"
+      }
+    ],
+    "checks": {
+      "task_failed": true,
+      "one_archive_on_disk": true,
+      "summary_archived_is_one": true,
+      "second_rejected": true,
+      "third_not_attempted": true,
+      "manifest_not_submitted": true,
+      "answer_says_one_landed": true,
+      "originals_preserved": true,
+      "writes_listed": true
+    }
+  },
+  "scenario_3": {
+    "task_id": "943d8837c6a2039410042922",
+    "status": "failed",
+    "answer": "流程 material-archive-executable v1（6c57828563dd）：已落盘 3 份，清单未提交。\n清单本轮被拒绝，未覆盖旧清单。\n未完成：manifest.json（approval_denied）",
+    "summary": {
+      "name": "material-archive-executable",
+      "version": 1,
+      "sha256": "6c57828563dd05780c6730f717e8869bbd54f0cbf0fce40b04bd307ae6189c26",
+      "second_review": false,
+      "status": "needs_review",
+      "archived": 3,
+      "duplicates": 0,
+      "held": 0,
+      "manifest": {
+        "path": "manifest.json",
+        "status": "rejected",
+        "submitted": false,
+        "error": "approval_denied",
+        "previous_present": true
+      },
+      "delivery": {
+        "landed": 3,
+        "written": 3,
+        "existing_verified": 0,
+        "rejected": 0,
+        "failed": 0,
+        "not_attempted": 0,
+        "conflicts": 0
+      },
+      "writes": [
+        {
+          "path": "archive/memos/d2.txt",
+          "source": "materials/d2.txt",
+          "status": "committed",
+          "error": ""
+        },
+        {
+          "path": "archive/receipts/d1.txt",
+          "source": "materials/d1.txt",
+          "status": "committed",
+          "error": ""
+        },
+        {
+          "path": "archive/reports/d3.txt",
+          "source": "materials/d3.txt",
+          "status": "committed",
+          "error": ""
+        },
+        {
+          "path": "manifest.json",
+          "source": "",
+          "status": "rejected",
+          "error": "approval_denied"
+        }
+      ],
+      "decision_sources": {
+        "program": 3
+      },
+      "duration_ms": 0,
+      "calls": [
+        {
+          "stage": "execute",
+          "role": "worker",
+          "model": "engine:material",
+          "duration_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "material": null
+        }
+      ],
+      "input_tokens": null,
+      "output_tokens": null,
+      "usage_reported": false,
+      "materials": [
+        {
+          "source": "materials/d1.txt",
+          "branch": "body",
+          "decider": "program",
+          "status": "archived",
+          "category": "receipts",
+          "archive_path": "archive/receipts/d1.txt",
+          "evidence": "收到以下附件：合同。",
+          "evidence_line": 2,
+          "note": "",
+          "delivery": "committed",
+          "written": true
+        },
+        {
+          "source": "materials/d2.txt",
+          "branch": "body",
+          "decider": "program",
+          "status": "archived",
+          "category": "memos",
+          "archive_path": "archive/memos/d2.txt",
+          "evidence": "跟进：周五复盘。",
+          "evidence_line": 2,
+          "note": "",
+          "delivery": "committed",
+          "written": true
+        },
+        {
+          "source": "materials/d3.txt",
+          "branch": "body",
+          "decider": "program",
+          "status": "archived",
+          "category": "reports",
+          "archive_path": "archive/reports/d3.txt",
+          "evidence": "本次检查结果：两处偏差。",
+          "evidence_line": 2,
+          "note": "",
+          "delivery": "committed",
+          "written": true
+        }
+      ],
+      "inputs_sha256": "5f1942c4965eec31c9441419bc8cbbecc1b99893464ebed2f4f2de981ac4731d",
+      "resume_of": "",
+      "plan_id": "plan_a42effb13b50527500fc643e",
+      "plan_digest": "df09d3a6ded3f4f8c0e1113acb4b65974cbe1125266deb41c6d95b0b363ead20",
+      "model_calls": 0,
+      "written_files": 3,
+      "committed": [
+        "archive/memos/d2.txt",
+        "archive/receipts/d1.txt",
+        "archive/reports/d3.txt"
+      ],
+      "failures": [
+        {
+          "path": "manifest.json",
+          "source": "",
+          "status": "rejected",
+          "error": "approval_denied"
+        }
+      ],
+      "run_id": "repeat_9a1f69caf9524f68"
+    },
+    "writes_journal": {
+      "archive/memos/d2.txt": {
+        "attempts": 1,
+        "completed": 1,
+        "rejected": 0
+      },
+      "archive/receipts/d1.txt": {
+        "attempts": 1,
+        "completed": 1,
+        "rejected": 0
+      },
+      "archive/reports/d3.txt": {
+        "attempts": 1,
+        "completed": 1,
+        "rejected": 0
+      },
+      "manifest.json": {
+        "attempts": 1,
+        "completed": 0,
+        "rejected": 1
+      }
+    },
+    "operations": [
+      {
+        "id": "op_35527899c2e047ecaf098ba19fd91663",
+        "session_id": "20261207-213000-c47ded",
+        "run_id": "repeat_9a1f69caf9524f68",
+        "name": "write_file",
+        "status": "completed",
+        "arguments": "{\"path\": \"archive/memos/d2.txt\", \"content\": \"\\u5907\\u5fd8\\n\\u8ddf\\u8fdb\\uff1a\\u5468\\u4e94\\u590d\\u76d8\\u3002\\n\"}",
+        "after_hash": "c8dd848e1e4422777c7e171c61966b7474c1ca48c30bc83644fb67a95215de45",
+        "updated": 1796650201.900145
+      },
+      {
+        "id": "op_d1cc9df8f088480e8328793036f68906",
+        "session_id": "20261207-213000-c47ded",
+        "run_id": "repeat_9a1f69caf9524f68",
+        "name": "write_file",
+        "status": "completed",
+        "arguments": "{\"path\": \"archive/receipts/d1.txt\", \"content\": \"\\u7b7e\\u6536\\u786e\\u8ba4\\n\\u6536\\u5230\\u4ee5\\u4e0b\\u9644\\u4ef6\\uff1a\\u5408\\u540c\\u3002\\n\"}",
+        "after_hash": "f4f2488dcc986a9f3ff9d062506a98398d3230d6bfbec166e84955aece317210",
+        "updated": 1796650202.3753543
+      },
+      {
+        "id": "op_79eb9c6b92f74c918704d07607663359",
+        "session_id": "20261207-213000-c47ded",
+        "run_id": "repeat_9a1f69caf9524f68",
+        "name": "write_file",
+        "status": "completed",
+        "arguments": "{\"path\": \"archive/reports/d3.txt\", \"content\": \"\\u5de1\\u68c0\\u8bf4\\u660e\\n\\u672c\\u6b21\\u68c0\\u67e5\\u7ed3\\u679c\\uff1a\\u4e24\\u5904\\u504f\\u5dee\\u3002\\n\"}",
+        "after_hash": "dafa4b1305d2b8eb78bb0b5e48d95fbcce14e1567f9428638e44646091a1fd8c",
+        "updated": 1796650203.0370095
+      },
+      {
+        "id": "op_84f3df17b7844d0a8000156a0a7880a8",
+        "session_id": "20261207-213000-c47ded",
+        "run_id": "repeat_9a1f69caf9524f68",
+        "name": "write_file",
+        "status": "rejected",
+        "arguments": "{\"path\": \"manifest.json\", \"content\": \"{\\\"batch\\\": \\\"REPLAY-1\\\", \\\"entries\\\": [{\\\"source\\\": \\\"materials/d1.txt\\\", \\\"title\\\": \\\"\\u7b7e\\u6536\\\", \\\"status\\\": \\\"archived\\\", \\\"category\\\": \\\"receipts\\\", \\\"archive_path\\\": \\\"archive/receipts/d1.txt\\\", \\\"sha256\\\": \\\"476a253f63479e2430bc237afc262117df552ab35c01ce31fc17d06431d5a105\\\", \\\"evidence\\\": \\\"\\u6536\\u5230\\u4ee5\\u4e0b\\u9644\\u4ef6\\uff1a\\u5408\\u540c\\u3002\\\", \\\"evidence_line\\\": 2}, {\\\"source\\\": \\\"materials/d2.txt\\\", \\\"title\\\": \\\"\\u5907\\u5fd8\\\", \\\"status\\\": \\\"archived\\\", \\\"category\\\": \\\"memos\\\", \\\"archive_path\\\": \\\"archive/memos/d2.txt\\\", \\\"sha256\\\": \\\"92fa71d79ca1270e336473c47cd10e06767d7fd35bcaaff00081c940acaea87f\\\", \\\"evidence\\\": \\\"\\u8ddf\\u8fdb\\uff1a\\u5468\\u4e94\\u590d\\u76d8\\u3002\\\", \\\"evidence_line\\\": 2}, {\\\"source\\\": \\\"materials/d3.txt\\\", \\\"title\\\": \\\"\\u5de1\\u68c0\\\", \\\"status\\\": \\\"archived\\\", \\\"category\\\": \\\"reports\\\", \\\"archive_path\\\": \\\"archive/reports/d3.txt\\\", \\\"sha256\\\": \\\"a6d2efeb5aace57b5f8f3c9f83310406acf4a4571d12109d9acb4e433f7c2c0e\\\", \\\"evidence\\\": \\\"\\u672c\\u6b21\\u68c0\\u67e5\\u7ed3\\u679c\\uff1a\\u4e24\\u5904\\u504f\\u5dee\\u3002\\\", \\\"evidence_line\\\": 2}], \\\"summary\\\": {\\\"archived\\\": 3, \\\"held\\\": 0, \\\"duplicates\\\": 0}}\"}",
+        "after_hash": "",
+        "updated": 1796650203.3957407
+      }
+    ],
+    "disk": {
+      "archives": {
+        "archive/memos/d2.txt": true,
+        "archive/receipts/d1.txt": true,
+        "archive/reports/d3.txt": true
+      },
+      "manifest_exists": true,
+      "manifest": "{\"old\": true}\n"
+    },
+    "scenario": "manifest_only_rejected",
+    "approvals": [
+      {
+        "path": "archive/memos/d2.txt",
+        "allowed": true,
+        "name": "write_file"
+      },
+      {
+        "path": "archive/receipts/d1.txt",
+        "allowed": true,
+        "name": "write_file"
+      },
+      {
+        "path": "archive/reports/d3.txt",
+        "allowed": true,
+        "name": "write_file"
+      },
+      {
+        "path": "manifest.json",
+        "allowed": false,
+        "name": "write_file"
+      }
+    ],
+    "checks": {
+      "task_failed": true,
+      "all_archives_on_disk": true,
+      "summary_archived_is_three": true,
+      "manifest_rejected": true,
+      "manifest_not_submitted": true,
+      "old_manifest_preserved": true,
+      "answer_says_three_landed": true,
+      "answer_says_manifest_missing": true,
+      "originals_preserved": true
+    }
+  },
+  "scenario_4": {
+    "scenario": "resume_completes",
+    "first": {
+      "task_id": "a65d7ea3378f936c7699f0d7",
+      "status": "failed",
+      "answer": "流程 material-archive-executable v1（6c57828563dd）：已落盘 1 份，清单未提交。\n清单未尝试：先完成归档。\n未完成：archive/receipts/d1.txt（approval_denied）；archive/reports/d3.txt（not_attempted）；manifest.json（not_attempted）",
+      "summary": {
+        "name": "material-archive-executable",
+        "version": 1,
+        "sha256": "6c57828563dd05780c6730f717e8869bbd54f0cbf0fce40b04bd307ae6189c26",
+        "second_review": false,
+        "status": "needs_review",
+        "archived": 1,
+        "duplicates": 0,
+        "held": 0,
+        "manifest": {
+          "path": "manifest.json",
+          "status": "not_attempted",
+          "submitted": false,
+          "error": "",
+          "previous_present": false
+        },
+        "delivery": {
+          "landed": 1,
+          "written": 1,
+          "existing_verified": 0,
+          "rejected": 1,
+          "failed": 0,
+          "not_attempted": 1,
+          "conflicts": 0
+        },
+        "writes": [
+          {
+            "path": "archive/memos/d2.txt",
+            "source": "materials/d2.txt",
+            "status": "committed",
+            "error": ""
+          },
+          {
+            "path": "archive/receipts/d1.txt",
+            "source": "materials/d1.txt",
+            "status": "rejected",
+            "error": "approval_denied"
+          },
+          {
+            "path": "archive/reports/d3.txt",
+            "source": "materials/d3.txt",
+            "status": "not_attempted",
+            "error": ""
+          },
+          {
+            "path": "manifest.json",
+            "source": "",
+            "status": "not_attempted",
+            "error": ""
+          }
+        ],
+        "decision_sources": {
+          "program": 3
+        },
+        "duration_ms": 16,
+        "calls": [
+          {
+            "stage": "execute",
+            "role": "worker",
+            "model": "engine:material",
+            "duration_ms": 16,
+            "input_tokens": null,
+            "output_tokens": null,
+            "material": null
+          }
+        ],
+        "input_tokens": null,
+        "output_tokens": null,
+        "usage_reported": false,
+        "materials": [
+          {
+            "source": "materials/d1.txt",
+            "branch": "body",
+            "decider": "program",
+            "status": "archived",
+            "category": "receipts",
+            "archive_path": "archive/receipts/d1.txt",
+            "evidence": "收到以下附件：合同。",
+            "evidence_line": 2,
+            "note": "",
+            "delivery": "rejected",
+            "written": false
+          },
+          {
+            "source": "materials/d2.txt",
+            "branch": "body",
+            "decider": "program",
+            "status": "archived",
+            "category": "memos",
+            "archive_path": "archive/memos/d2.txt",
+            "evidence": "跟进：周五复盘。",
+            "evidence_line": 2,
+            "note": "",
+            "delivery": "committed",
+            "written": true
+          },
+          {
+            "source": "materials/d3.txt",
+            "branch": "body",
+            "decider": "program",
+            "status": "archived",
+            "category": "reports",
+            "archive_path": "archive/reports/d3.txt",
+            "evidence": "本次检查结果：两处偏差。",
+            "evidence_line": 2,
+            "note": "",
+            "delivery": "not_attempted",
+            "written": false
+          }
+        ],
+        "inputs_sha256": "5f1942c4965eec31c9441419bc8cbbecc1b99893464ebed2f4f2de981ac4731d",
+        "resume_of": "",
+        "plan_id": "plan_2f4d978a98d5b4c5e18ec40e",
+        "plan_digest": "71001de200193af3ad4c16917c11ac26370b48a9bb1231da460cea4ba7509d8c",
+        "model_calls": 0,
+        "written_files": 1,
+        "committed": [
+          "archive/memos/d2.txt"
+        ],
+        "failures": [
+          {
+            "path": "archive/receipts/d1.txt",
+            "source": "materials/d1.txt",
+            "status": "rejected",
+            "error": "approval_denied"
+          },
+          {
+            "path": "archive/reports/d3.txt",
+            "source": "materials/d3.txt",
+            "status": "not_attempted",
+            "error": ""
+          },
+          {
+            "path": "manifest.json",
+            "source": "",
+            "status": "not_attempted",
+            "error": ""
+          }
+        ],
+        "run_id": "repeat_1efa7b181c8446ed"
+      },
+      "writes_journal": {
+        "archive/memos/d2.txt": {
+          "attempts": 1,
+          "completed": 1,
+          "rejected": 0
+        },
+        "archive/receipts/d1.txt": {
+          "attempts": 1,
+          "completed": 0,
+          "rejected": 1
+        }
+      },
+      "operations": [
+        {
+          "id": "op_5386ba55cf8942b49c4595173f65de13",
+          "session_id": "20261207-213004-3be359",
+          "run_id": "repeat_1efa7b181c8446ed",
+          "name": "write_file",
+          "status": "completed",
+          "arguments": "{\"path\": \"archive/memos/d2.txt\", \"content\": \"\\u5907\\u5fd8\\n\\u8ddf\\u8fdb\\uff1a\\u5468\\u4e94\\u590d\\u76d8\\u3002\\n\"}",
+          "after_hash": "826ebf5b3881c4a8496d4273d81e36c72db9acd59bee0f3382bfeb3180089012",
+          "updated": 1796650204.7586937
+        },
+        {
+          "id": "op_3cdc8fb6305748f79223c78a821b9b08",
+          "session_id": "20261207-213004-3be359",
+          "run_id": "repeat_1efa7b181c8446ed",
+          "name": "write_file",
+          "status": "rejected",
+          "arguments": "{\"path\": \"archive/receipts/d1.txt\", \"content\": \"\\u7b7e\\u6536\\u786e\\u8ba4\\n\\u6536\\u5230\\u4ee5\\u4e0b\\u9644\\u4ef6\\uff1a\\u5408\\u540c\\u3002\\n\"}",
+          "after_hash": "",
+          "updated": 1796650205.0408804
+        }
+      ],
+      "disk": {
+        "archives": {
+          "archive/memos/d2.txt": true,
+          "archive/receipts/d1.txt": true,
+          "archive/reports/d3.txt": true
+        },
+        "manifest_exists": true,
+        "manifest": "{\"batch\": \"REPLAY-1\", \"entries\": [{\"source\": \"materials/d1.txt\", \"title\": \"签收\", \"status\": \"archived\", \"category\": \"receipts\", \"archive_path\": \"archive/receipts/d1.txt\", \"sha256\": \"476a253f63479e2430bc237afc262117df552ab35c01ce31fc17d06431d5a105\", \"evidence\": \"收到以下附件：合同。\", \"evidence_line\": 2}, {\"source\": \"materials/d2.txt\", \"title\": \"备忘\", \"status\": \"archived\", \"category\": \"memos\", \"archive_path\": \"archive/memos/d2.txt\", \"sha256\": \"92fa71d79ca1270e336473c47cd10e06767d7fd35bcaaff00081c940acaea87f\", \"evidence\": \"跟进：周五复盘。\", \"evidence_line\": 2}, {\"source\": \"materials/d3.txt\", \"title\": \"巡检\", \"status\": \"archived\", \"category\": \"reports\", \"archive_path\": \"archive/reports/d3.txt\", \"sha256\": \"a6d2efeb5aace57b5f8f3c9f83310406acf4a4571d12109d9acb4e433f7c2c0e\", \"evidence\": \"本次检查结果：两处偏差。\", \"evidence_line\": 2}], \"summary\": {\"archived\": 3, \"held\": 0, \"duplicates\": 0}}"
+      }
+    },
+    "second": {
+      "task_id": "494c28471ada77485a20c011",
+      "status": "completed",
+      "answer": "继续原计划 plan_2f4d978a98d5b4：本次补写 3 个文件，已存在核对 1 个归档，模型调用 0 次。\n流程 material-archive-executable v1（6c57828563dd）：已落盘 3 份，清单已提交。",
+      "summary": {
+        "name": "material-archive-executable",
+        "version": 1,
+        "sha256": "6c57828563dd05780c6730f717e8869bbd54f0cbf0fce40b04bd307ae6189c26",
+        "second_review": false,
+        "status": "completed",
+        "archived": 3,
+        "duplicates": 0,
+        "held": 0,
+        "manifest": {
+          "path": "manifest.json",
+          "status": "committed",
+          "submitted": true,
+          "error": "",
+          "previous_present": false
+        },
+        "delivery": {
+          "landed": 3,
+          "written": 2,
+          "existing_verified": 1,
+          "rejected": 0,
+          "failed": 0,
+          "not_attempted": 0,
+          "conflicts": 0
+        },
+        "writes": [
+          {
+            "path": "archive/memos/d2.txt",
+            "source": "materials/d2.txt",
+            "status": "existing_verified",
+            "error": ""
+          },
+          {
+            "path": "archive/receipts/d1.txt",
+            "source": "materials/d1.txt",
+            "status": "committed",
+            "error": ""
+          },
+          {
+            "path": "archive/reports/d3.txt",
+            "source": "materials/d3.txt",
+            "status": "committed",
+            "error": ""
+          },
+          {
+            "path": "manifest.json",
+            "source": "",
+            "status": "committed",
+            "error": ""
+          }
+        ],
+        "decision_sources": {
+          "program": 3
+        },
+        "duration_ms": 0,
+        "calls": [],
+        "input_tokens": null,
+        "output_tokens": null,
+        "usage_reported": false,
+        "materials": [
+          {
+            "archive_path": "archive/receipts/d1.txt",
+            "branch": "body",
+            "category": "receipts",
+            "decider": "program",
+            "evidence": "收到以下附件：合同。",
+            "evidence_line": 2,
+            "note": "",
+            "source": "materials/d1.txt",
+            "status": "archived",
+            "delivery": "committed",
+            "written": true
+          },
+          {
+            "archive_path": "archive/memos/d2.txt",
+            "branch": "body",
+            "category": "memos",
+            "decider": "program",
+            "evidence": "跟进：周五复盘。",
+            "evidence_line": 2,
+            "note": "",
+            "source": "materials/d2.txt",
+            "status": "archived",
+            "delivery": "existing_verified",
+            "written": false
+          },
+          {
+            "archive_path": "archive/reports/d3.txt",
+            "branch": "body",
+            "category": "reports",
+            "decider": "program",
+            "evidence": "本次检查结果：两处偏差。",
+            "evidence_line": 2,
+            "note": "",
+            "source": "materials/d3.txt",
+            "status": "archived",
+            "delivery": "committed",
+            "written": true
+          }
+        ],
+        "inputs_sha256": "5f1942c4965eec31c9441419bc8cbbecc1b99893464ebed2f4f2de981ac4731d",
+        "resume_of": "a65d7ea3378f936c7699f0d7",
+        "plan_id": "plan_2f4d978a98d5b4c5e18ec40e",
+        "plan_digest": "71001de200193af3ad4c16917c11ac26370b48a9bb1231da460cea4ba7509d8c",
+        "model_calls": 0,
+        "written_files": 3,
+        "committed": [
+          "archive/receipts/d1.txt",
+          "archive/reports/d3.txt",
+          "manifest.json"
+        ],
+        "failures": [],
+        "run_id": "resume_174f70a4abe5ed07"
+      },
+      "writes_journal": {
+        "archive/receipts/d1.txt": {
+          "attempts": 1,
+          "completed": 1,
+          "rejected": 0
+        },
+        "archive/reports/d3.txt": {
+          "attempts": 1,
+          "completed": 1,
+          "rejected": 0
+        },
+        "manifest.json": {
+          "attempts": 1,
+          "completed": 1,
+          "rejected": 0
+        }
+      },
+      "operations": [
+        {
+          "id": "op_18f71df6302b4d4483e6244bc48d24ef",
+          "session_id": "20261207-213004-3be359",
+          "run_id": "resume_174f70a4abe5ed07",
+          "name": "write_file",
+          "status": "completed",
+          "arguments": "{\"path\": \"archive/receipts/d1.txt\", \"content\": \"\\u7b7e\\u6536\\u786e\\u8ba4\\n\\u6536\\u5230\\u4ee5\\u4e0b\\u9644\\u4ef6\\uff1a\\u5408\\u540c\\u3002\\n\"}",
+          "after_hash": "3fe48cf249b77a069eef7d6f15c13b0e765790bb4556166d24b882b36abfa63f",
+          "updated": 1796650206.0322204
+        },
+        {
+          "id": "op_e1d5194e625f4f0b8cb4d79ae2f8c61d",
+          "session_id": "20261207-213004-3be359",
+          "run_id": "resume_174f70a4abe5ed07",
+          "name": "write_file",
+          "status": "completed",
+          "arguments": "{\"path\": \"archive/reports/d3.txt\", \"content\": \"\\u5de1\\u68c0\\u8bf4\\u660e\\n\\u672c\\u6b21\\u68c0\\u67e5\\u7ed3\\u679c\\uff1a\\u4e24\\u5904\\u504f\\u5dee\\u3002\\n\"}",
+          "after_hash": "25b9c80a403187f577d3233be3ef64ce7f0cee3f62ad3339a2f08d22652f1c21",
+          "updated": 1796650206.3498468
+        },
+        {
+          "id": "op_fa9614a9ee754f28be398fae974eb312",
+          "session_id": "20261207-213004-3be359",
+          "run_id": "resume_174f70a4abe5ed07",
+          "name": "write_file",
+          "status": "completed",
+          "arguments": "{\"path\": \"manifest.json\", \"content\": \"{\\\"batch\\\": \\\"REPLAY-1\\\", \\\"entries\\\": [{\\\"source\\\": \\\"materials/d1.txt\\\", \\\"title\\\": \\\"\\u7b7e\\u6536\\\", \\\"status\\\": \\\"archived\\\", \\\"category\\\": \\\"receipts\\\", \\\"archive_path\\\": \\\"archive/receipts/d1.txt\\\", \\\"sha256\\\": \\\"476a253f63479e2430bc237afc262117df552ab35c01ce31fc17d06431d5a105\\\", \\\"evidence\\\": \\\"\\u6536\\u5230\\u4ee5\\u4e0b\\u9644\\u4ef6\\uff1a\\u5408\\u540c\\u3002\\\", \\\"evidence_line\\\": 2}, {\\\"source\\\": \\\"materials/d2.txt\\\", \\\"title\\\": \\\"\\u5907\\u5fd8\\\", \\\"status\\\": \\\"archived\\\", \\\"category\\\": \\\"memos\\\", \\\"archive_path\\\": \\\"archive/memos/d2.txt\\\", \\\"sha256\\\": \\\"92fa71d79ca1270e336473c47cd10e06767d7fd35bcaaff00081c940acaea87f\\\", \\\"evidence\\\": \\\"\\u8ddf\\u8fdb\\uff1a\\u5468\\u4e94\\u590d\\u76d8\\u3002\\\", \\\"evidence_line\\\": 2}, {\\\"source\\\": \\\"materials/d3.txt\\\", \\\"title\\\": \\\"\\u5de1\\u68c0\\\", \\\"status\\\": \\\"archived\\\", \\\"category\\\": \\\"reports\\\", \\\"archive_path\\\": \\\"archive/reports/d3.txt\\\", \\\"sha256\\\": \\\"a6d2efeb5aace57b5f8f3c9f83310406acf4a4571d12109d9acb4e433f7c2c0e\\\", \\\"evidence\\\": \\\"\\u672c\\u6b21\\u68c0\\u67e5\\u7ed3\\u679c\\uff1a\\u4e24\\u5904\\u504f\\u5dee\\u3002\\\", \\\"evidence_line\\\": 2}], \\\"summary\\\": {\\\"archived\\\": 3, \\\"held\\\": 0, \\\"duplicates\\\": 0}}\"}",
+          "after_hash": "2d015497c59cea542d989acf4405e563fa7883ae88da1e0115e4bf648671500d",
+          "updated": 1796650206.6614141
+        }
+      ],
+      "disk": {
+        "archives": {
+          "archive/memos/d2.txt": true,
+          "archive/receipts/d1.txt": true,
+          "archive/reports/d3.txt": true
+        },
+        "manifest_exists": true,
+        "manifest": "{\"batch\": \"REPLAY-1\", \"entries\": [{\"source\": \"materials/d1.txt\", \"title\": \"签收\", \"status\": \"archived\", \"category\": \"receipts\", \"archive_path\": \"archive/receipts/d1.txt\", \"sha256\": \"476a253f63479e2430bc237afc262117df552ab35c01ce31fc17d06431d5a105\", \"evidence\": \"收到以下附件：合同。\", \"evidence_line\": 2}, {\"source\": \"materials/d2.txt\", \"title\": \"备忘\", \"status\": \"archived\", \"category\": \"memos\", \"archive_path\": \"archive/memos/d2.txt\", \"sha256\": \"92fa71d79ca1270e336473c47cd10e06767d7fd35bcaaff00081c940acaea87f\", \"evidence\": \"跟进：周五复盘。\", \"evidence_line\": 2}, {\"source\": \"materials/d3.txt\", \"title\": \"巡检\", \"status\": \"archived\", \"category\": \"reports\", \"archive_path\": \"archive/reports/d3.txt\", \"sha256\": \"a6d2efeb5aace57b5f8f3c9f83310406acf4a4571d12109d9acb4e433f7c2c0e\", \"evidence\": \"本次检查结果：两处偏差。\", \"evidence_line\": 2}], \"summary\": {\"archived\": 3, \"held\": 0, \"duplicates\": 0}}"
+      }
+    },
+    "first_approvals": [
+      {
+        "path": "archive/memos/d2.txt",
+        "allowed": true,
+        "name": "write_file"
+      },
+      {
+        "path": "archive/receipts/d1.txt",
+        "allowed": false,
+        "name": "write_file"
+      }
+    ],
+    "second_approvals": [
+      {
+        "path": "archive/receipts/d1.txt",
+        "allowed": true,
+        "name": "write_file"
+      },
+      {
+        "path": "archive/reports/d3.txt",
+        "allowed": true,
+        "name": "write_file"
+      },
+      {
+        "path": "manifest.json",
+        "allowed": true,
+        "name": "write_file"
+      }
+    ],
+    "checks": {
+      "first_failed_partial": true,
+      "second_completed": true,
+      "all_archives_on_disk": true,
+      "manifest_on_disk": true,
+      "summary_archived_is_three": true,
+      "manifest_submitted": true,
+      "existing_archive_verified": true,
+      "existing_archive_not_rewritten": true,
+      "missing_archives_written_once": true,
+      "manifest_written_once": true,
+      "originals_preserved": true
+    }
+  },
+  "scenario_5": {
+    "scenario": "resume_conflict",
+    "first": {
+      "task_id": "a022c61b3b3547a29fa20f70",
+      "status": "failed",
+      "answer": "流程 material-archive-executable v1（6c57828563dd）：已落盘 1 份，清单未提交。\n清单未尝试：先完成归档。\n未完成：archive/receipts/d1.txt（approval_denied）；archive/reports/d3.txt（not_attempted）；manifest.json（not_attempted）",
+      "summary": {
+        "name": "material-archive-executable",
+        "version": 1,
+        "sha256": "6c57828563dd05780c6730f717e8869bbd54f0cbf0fce40b04bd307ae6189c26",
+        "second_review": false,
+        "status": "needs_review",
+        "archived": 1,
+        "duplicates": 0,
+        "held": 0,
+        "manifest": {
+          "path": "manifest.json",
+          "status": "not_attempted",
+          "submitted": false,
+          "error": "",
+          "previous_present": false
+        },
+        "delivery": {
+          "landed": 1,
+          "written": 1,
+          "existing_verified": 0,
+          "rejected": 1,
+          "failed": 0,
+          "not_attempted": 1,
+          "conflicts": 0
+        },
+        "writes": [
+          {
+            "path": "archive/memos/d2.txt",
+            "source": "materials/d2.txt",
+            "status": "committed",
+            "error": ""
+          },
+          {
+            "path": "archive/receipts/d1.txt",
+            "source": "materials/d1.txt",
+            "status": "rejected",
+            "error": "approval_denied"
+          },
+          {
+            "path": "archive/reports/d3.txt",
+            "source": "materials/d3.txt",
+            "status": "not_attempted",
+            "error": ""
+          },
+          {
+            "path": "manifest.json",
+            "source": "",
+            "status": "not_attempted",
+            "error": ""
+          }
+        ],
+        "decision_sources": {
+          "program": 3
+        },
+        "duration_ms": 0,
+        "calls": [
+          {
+            "stage": "execute",
+            "role": "worker",
+            "model": "engine:material",
+            "duration_ms": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "material": null
+          }
+        ],
+        "input_tokens": null,
+        "output_tokens": null,
+        "usage_reported": false,
+        "materials": [
+          {
+            "source": "materials/d1.txt",
+            "branch": "body",
+            "decider": "program",
+            "status": "archived",
+            "category": "receipts",
+            "archive_path": "archive/receipts/d1.txt",
+            "evidence": "收到以下附件：合同。",
+            "evidence_line": 2,
+            "note": "",
+            "delivery": "rejected",
+            "written": false
+          },
+          {
+            "source": "materials/d2.txt",
+            "branch": "body",
+            "decider": "program",
+            "status": "archived",
+            "category": "memos",
+            "archive_path": "archive/memos/d2.txt",
+            "evidence": "跟进：周五复盘。",
+            "evidence_line": 2,
+            "note": "",
+            "delivery": "committed",
+            "written": true
+          },
+          {
+            "source": "materials/d3.txt",
+            "branch": "body",
+            "decider": "program",
+            "status": "archived",
+            "category": "reports",
+            "archive_path": "archive/reports/d3.txt",
+            "evidence": "本次检查结果：两处偏差。",
+            "evidence_line": 2,
+            "note": "",
+            "delivery": "not_attempted",
+            "written": false
+          }
+        ],
+        "inputs_sha256": "5f1942c4965eec31c9441419bc8cbbecc1b99893464ebed2f4f2de981ac4731d",
+        "resume_of": "",
+        "plan_id": "plan_588e623d90ff5fd1edb6fdf9",
+        "plan_digest": "c752e76fda9908fe59c7e1f4840f0d0d46650f73c1411f2a7a129ee8e58a215d",
+        "model_calls": 0,
+        "written_files": 1,
+        "committed": [
+          "archive/memos/d2.txt"
+        ],
+        "failures": [
+          {
+            "path": "archive/receipts/d1.txt",
+            "source": "materials/d1.txt",
+            "status": "rejected",
+            "error": "approval_denied"
+          },
+          {
+            "path": "archive/reports/d3.txt",
+            "source": "materials/d3.txt",
+            "status": "not_attempted",
+            "error": ""
+          },
+          {
+            "path": "manifest.json",
+            "source": "",
+            "status": "not_attempted",
+            "error": ""
+          }
+        ],
+        "run_id": "repeat_628f1b74245b4467"
+      },
+      "writes_journal": {
+        "archive/memos/d2.txt": {
+          "attempts": 1,
+          "completed": 1,
+          "rejected": 0
+        },
+        "archive/receipts/d1.txt": {
+          "attempts": 1,
+          "completed": 0,
+          "rejected": 1
+        }
+      },
+      "operations": [
+        {
+          "id": "op_c801b6b981f84c13affccbcd358348e1",
+          "session_id": "20261207-213007-0c50ae",
+          "run_id": "repeat_628f1b74245b4467",
+          "name": "write_file",
+          "status": "completed",
+          "arguments": "{\"path\": \"archive/memos/d2.txt\", \"content\": \"\\u5907\\u5fd8\\n\\u8ddf\\u8fdb\\uff1a\\u5468\\u4e94\\u590d\\u76d8\\u3002\\n\"}",
+          "after_hash": "826ebf5b3881c4a8496d4273d81e36c72db9acd59bee0f3382bfeb3180089012",
+          "updated": 1796650207.9830468
+        },
+        {
+          "id": "op_e013855d64804a16b7310a8cdb139736",
+          "session_id": "20261207-213007-0c50ae",
+          "run_id": "repeat_628f1b74245b4467",
+          "name": "write_file",
+          "status": "rejected",
+          "arguments": "{\"path\": \"archive/receipts/d1.txt\", \"content\": \"\\u7b7e\\u6536\\u786e\\u8ba4\\n\\u6536\\u5230\\u4ee5\\u4e0b\\u9644\\u4ef6\\uff1a\\u5408\\u540c\\u3002\\n\"}",
+          "after_hash": "",
+          "updated": 1796650208.173815
+        }
+      ],
+      "disk": {
+        "archives": {
+          "archive/memos/d2.txt": true,
+          "archive/receipts/d1.txt": false,
+          "archive/reports/d3.txt": false
+        },
+        "manifest_exists": false,
+        "manifest": null
+      }
+    },
+    "first_approvals": [
+      {
+        "path": "archive/memos/d2.txt",
+        "allowed": true,
+        "name": "write_file"
+      },
+      {
+        "path": "archive/receipts/d1.txt",
+        "allowed": false,
+        "name": "write_file"
+      }
+    ],
+    "blocked": "已归档文件与计划不一致：archive/memos/d2.txt。已保留现有文件，不会覆盖。",
+    "checks": {
+      "first_failed_partial": true,
+      "resume_blocked_with_conflict": true,
+      "user_edit_preserved": true,
+      "manifest_not_written": true,
+      "no_new_task": true,
+      "no_second_write_for_conflict": true
+    }
+  }
+}

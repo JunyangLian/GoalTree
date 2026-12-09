@@ -1,0 +1,38 @@
+{
+  "captured_at": "2026-12-05T18:10:00+08:00",
+  "workbench_entry_acceptance": {
+    "report": "benchmarks/repeat_records/workbench-entry-acceptance.json",
+    "passed": 10,
+    "kind": "scripted_HTTP_acceptance_not_browser_QA"
+  },
+  "teacher": {
+    "provider": "Volcengine Ark",
+    "requested_model": "deepseek-v4-1-flash-261017",
+    "base_url": "https://ark.cn-beijing.volces.com/api/v3",
+    "ok": true,
+    "returned_model": "deepseek-v4-1-flash-261017",
+    "input_tokens": 35,
+    "output_tokens": 13,
+    "reply": "OK"
+  },
+  "worker": {
+    "provider": "SiliconFlow",
+    "requested_model": "Qwen/Qwen3.5-4B",
+    "base_url": "https://api.siliconflow.cn/v1",
+    "ok": true,
+    "returned_model": "Qwen/Qwen3.5-4B",
+    "input_tokens": 15,
+    "output_tokens": 91,
+    "reply": "OK",
+    "note": "An earlier preflight before top-up returned HTTP 402 insufficient balance; the account was topped up and both models then passed."
+  },
+  "records_tasks": {
+    "cases": ["records_new_values", "records_label_aliases", "records_two_notes", "records_missing_due", "records_conflicting_owner"],
+    "repeat": 3,
+    "output_budget_tokens": 4096,
+    "http_timeout_s": 120,
+    "benchmark_timeout_s": 300,
+    "max_steps": 8,
+    "demonstration_max_new_tokens": 1024
+  }
+}

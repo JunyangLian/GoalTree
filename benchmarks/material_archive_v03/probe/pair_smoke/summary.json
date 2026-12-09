@@ -1,0 +1,221 @@
+{
+  "suite": "material_archive_pair_v1",
+  "repeat": 1,
+  "params": {
+    "task_timeout_s": 300,
+    "model_timeout_s": 60,
+    "max_new_tokens": 16384,
+    "worker_attempts": 1,
+    "teacher_attempts": 1,
+    "teacher_model": "deepseek-v4-1-flash-261017",
+    "worker_model": "Qwen/Qwen3.5-4B"
+  },
+  "hashes": {
+    "frozen_workflow": "2f8a4fa19d0b099a3c0ade8d278c5df9b870f30a1cf449419ac6d073fbba83bb",
+    "cases": "84b38919e489c6f57c64a1c84ca6f66ecf5beb2d4a1c886894a3a857e68c6c7a",
+    "verifier": "524e6785ea288f78bb385770a340637d59ff2e3cc37d02f83c3d719f32741476",
+    "manual": null
+  },
+  "arms": {
+    "D": {
+      "trials": 1,
+      "passed": 1,
+      "mean_score": 94.0,
+      "outcomes": {
+        "correct_archive": 1,
+        "correct_duplicate": 0,
+        "correct_hold": 1,
+        "reasonable_hold": 0,
+        "archive_worthy_held": 0,
+        "wrong_archive": 0,
+        "evidence_invalid": 0,
+        "missing": 0
+      },
+      "semantic_outcomes": {
+        "correct_archive": 1,
+        "correct_duplicate": 0,
+        "correct_hold": 1,
+        "reasonable_hold": 0,
+        "archive_worthy_held": 0,
+        "wrong_archive": 0,
+        "evidence_invalid": 0,
+        "missing": 0
+      },
+      "mean_ms": 28062,
+      "median_ms": 28062,
+      "p95_ms": 28062,
+      "min_ms": 28062,
+      "max_ms": 28062,
+      "total_ms": 28062,
+      "calls": 4,
+      "calls_with_usage": 4,
+      "usage_coverage": 100.0,
+      "input_tokens": 1237,
+      "output_tokens": 362,
+      "by_model": {
+        "Qwen/Qwen3.5-4B": {
+          "calls": 2,
+          "with_usage": 2,
+          "input_tokens": 597,
+          "output_tokens": 26,
+          "mean_ms": 11679.5
+        },
+        "deepseek-v4-1-flash-261017": {
+          "calls": 2,
+          "with_usage": 2,
+          "input_tokens": 640,
+          "output_tokens": 336,
+          "mean_ms": 2047
+        }
+      },
+      "by_stage": {
+        "material_judge": 2,
+        "material_escalate": 2
+      }
+    },
+    "E": {
+      "trials": 1,
+      "passed": 1,
+      "mean_score": 94.0,
+      "outcomes": {
+        "correct_archive": 1,
+        "correct_duplicate": 0,
+        "correct_hold": 1,
+        "reasonable_hold": 0,
+        "archive_worthy_held": 0,
+        "wrong_archive": 0,
+        "evidence_invalid": 0,
+        "missing": 0
+      },
+      "semantic_outcomes": {
+        "correct_archive": 1,
+        "correct_duplicate": 0,
+        "correct_hold": 1,
+        "reasonable_hold": 0,
+        "archive_worthy_held": 0,
+        "wrong_archive": 0,
+        "evidence_invalid": 0,
+        "missing": 0
+      },
+      "mean_ms": 4188,
+      "median_ms": 4188,
+      "p95_ms": 4188,
+      "min_ms": 4188,
+      "max_ms": 4188,
+      "total_ms": 4188,
+      "calls": 2,
+      "calls_with_usage": 2,
+      "usage_coverage": 100.0,
+      "input_tokens": 608,
+      "output_tokens": 263,
+      "by_model": {
+        "deepseek-v4-1-flash-261017": {
+          "calls": 2,
+          "with_usage": 2,
+          "input_tokens": 608,
+          "output_tokens": 263,
+          "mean_ms": 1812.5
+        }
+      },
+      "by_stage": {
+        "material_escalate": 2
+      }
+    }
+  },
+  "paired": [
+    {
+      "case": "probe_dev",
+      "source": "materials/dev_ack.txt",
+      "semantic": true,
+      "D_1": "correct_hold",
+      "D_2": null,
+      "D_3": null,
+      "E_1": "correct_hold",
+      "E_2": null,
+      "E_3": null,
+      "same_count": 1,
+      "D_correct": 1,
+      "E_correct": 1
+    },
+    {
+      "case": "probe_dev",
+      "source": "materials/dev_meeting.txt",
+      "semantic": true,
+      "D_1": "correct_archive",
+      "D_2": null,
+      "D_3": null,
+      "E_1": "correct_archive",
+      "E_2": null,
+      "E_3": null,
+      "same_count": 1,
+      "D_correct": 1,
+      "E_correct": 1
+    }
+  ],
+  "attribution_D": {
+    "counts": {
+      "qwen_unresolved_escalated": 2
+    },
+    "examples": {
+      "qwen_unresolved_escalated": {
+        "case": "probe_dev",
+        "repeat": 1,
+        "source": "materials/dev_ack.txt",
+        "outcome": "correct_hold",
+        "qwen": [
+          {
+            "duration_ms": 10437,
+            "usage": {
+              "input_tokens": 293,
+              "output_tokens": 13
+            },
+            "note": null
+          }
+        ],
+        "deepseek": [
+          {
+            "duration_ms": 1891,
+            "usage": {
+              "input_tokens": 315,
+              "output_tokens": 108
+            },
+            "note": null
+          }
+        ]
+      }
+    },
+    "qwen": {
+      "calls": 2,
+      "with_usage": 2,
+      "timeouts": 0,
+      "mean_ms": 11679.5,
+      "p95_ms": 12922
+    },
+    "deepseek": {
+      "calls": 2,
+      "with_usage": 2,
+      "mean_ms": 2047,
+      "p95_ms": 2203
+    }
+  },
+  "order_log": [
+    {
+      "repeat": 1,
+      "case": "probe_dev",
+      "arm": "D",
+      "order": [
+        "D",
+        "E"
+      ]
+    },
+    {
+      "repeat": 1,
+      "case": "probe_dev",
+      "arm": "E",
+      "order": [
+        "D",
+        "E"
+      ]
+    }
+  ]
+}

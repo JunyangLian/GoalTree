@@ -225,7 +225,7 @@ def export_evidence(report):
     import os
     from pico.config import _parse_env_line
     secrets={v.encode() for k,v in os.environ.items() if any(w in k.upper() for w in ('API_KEY','TOKEN','SECRET','PASSWORD')) and len(v)>=8}
-    for project in (ROOT,ROOT.parent/'pico-main'):
+    for project in (ROOT,):
         for p in project.glob('.env*'):
             if not p.is_file() or p.name=='.env.example':continue
             for line in p.read_text('utf-8').splitlines():

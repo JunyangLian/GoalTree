@@ -1,0 +1,1231 @@
+{
+  "suite": "repeat-v0.2",
+  "comparisons": [
+    {
+      "baseline": {
+        "agent_label": "offline-teacher-direct",
+        "mode": "direct",
+        "demonstrate": {
+          "calls": 0,
+          "models": [],
+          "adapter_duration_ms": 0,
+          "trial_duration_ms": 0,
+          "input_tokens_known": null,
+          "output_tokens_known": null,
+          "calls_with_usage": 0,
+          "known_cost_usd": null,
+          "calls_with_cost": 0
+        },
+        "learn": {
+          "calls": 0,
+          "models": [],
+          "adapter_duration_ms": 0,
+          "trial_duration_ms": 0,
+          "input_tokens_known": null,
+          "output_tokens_known": null,
+          "calls_with_usage": 0,
+          "known_cost_usd": null,
+          "calls_with_cost": 0
+        },
+        "stages": {
+          "demonstrate": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "learn": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "prepare": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "check": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "execute": {
+            "calls": 5,
+            "models": [
+              "offline:worker"
+            ],
+            "adapter_duration_ms": 2250,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "review": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          }
+        },
+        "mean_task_score": 100.0,
+        "environment": {
+          "python": "3.10.1",
+          "platform": "Windows"
+        }
+      },
+      "variant": {
+        "agent_label": "offline-worker-direct",
+        "mode": "direct",
+        "demonstrate": {
+          "calls": 0,
+          "models": [],
+          "adapter_duration_ms": 0,
+          "trial_duration_ms": 0,
+          "input_tokens_known": null,
+          "output_tokens_known": null,
+          "calls_with_usage": 0,
+          "known_cost_usd": null,
+          "calls_with_cost": 0
+        },
+        "learn": {
+          "calls": 0,
+          "models": [],
+          "adapter_duration_ms": 0,
+          "trial_duration_ms": 0,
+          "input_tokens_known": null,
+          "output_tokens_known": null,
+          "calls_with_usage": 0,
+          "known_cost_usd": null,
+          "calls_with_cost": 0
+        },
+        "stages": {
+          "demonstrate": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "learn": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "prepare": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "check": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "execute": {
+            "calls": 5,
+            "models": [
+              "offline:worker"
+            ],
+            "adapter_duration_ms": 2172,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "review": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          }
+        },
+        "mean_task_score": 100.0,
+        "environment": {
+          "python": "3.10.1",
+          "platform": "Windows"
+        }
+      },
+      "same_workflows": null,
+      "metrics": {
+        "score": {
+          "paired_trials": 5,
+          "mean_delta": 0.0,
+          "median_delta": 0
+        },
+        "time_ms": {
+          "paired_trials": 5,
+          "mean_delta": -15.4,
+          "median_delta": 0
+        },
+        "input_tokens": {
+          "paired_trials": 0,
+          "mean_delta": null,
+          "median_delta": null
+        },
+        "output_tokens": {
+          "paired_trials": 0,
+          "mean_delta": null,
+          "median_delta": null
+        },
+        "tokens": {
+          "paired_trials": 0,
+          "mean_delta": null,
+          "median_delta": null
+        },
+        "cost_usd": {
+          "paired_trials": 0,
+          "mean_delta": null,
+          "median_delta": null
+        }
+      },
+      "pairs": [
+        {
+          "family": "records",
+          "case": "records_conflicting_owner",
+          "repeat": 1,
+          "baseline": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 422,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 422,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0,
+            "time_ms": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_label_aliases",
+          "repeat": 1,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 453,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 484,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0.0,
+            "time_ms": 31,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_missing_due",
+          "repeat": 1,
+          "baseline": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 500,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 438,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0,
+            "time_ms": -62,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_new_values",
+          "repeat": 1,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 500,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 454,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0.0,
+            "time_ms": -46,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_two_notes",
+          "repeat": 1,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 484,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 484,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0.0,
+            "time_ms": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        }
+      ]
+    },
+    {
+      "baseline": {
+        "agent_label": "offline-teacher-direct",
+        "mode": "direct",
+        "demonstrate": {
+          "calls": 0,
+          "models": [],
+          "adapter_duration_ms": 0,
+          "trial_duration_ms": 0,
+          "input_tokens_known": null,
+          "output_tokens_known": null,
+          "calls_with_usage": 0,
+          "known_cost_usd": null,
+          "calls_with_cost": 0
+        },
+        "learn": {
+          "calls": 0,
+          "models": [],
+          "adapter_duration_ms": 0,
+          "trial_duration_ms": 0,
+          "input_tokens_known": null,
+          "output_tokens_known": null,
+          "calls_with_usage": 0,
+          "known_cost_usd": null,
+          "calls_with_cost": 0
+        },
+        "stages": {
+          "demonstrate": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "learn": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "prepare": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "check": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "execute": {
+            "calls": 5,
+            "models": [
+              "offline:worker"
+            ],
+            "adapter_duration_ms": 2250,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "review": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          }
+        },
+        "mean_task_score": 100.0,
+        "environment": {
+          "python": "3.10.1",
+          "platform": "Windows"
+        }
+      },
+      "variant": {
+        "agent_label": "offline-small-frozen-flow",
+        "mode": "reuse",
+        "demonstrate": {
+          "calls": 1,
+          "models": [
+            "offline:teacher"
+          ],
+          "adapter_duration_ms": 469,
+          "trial_duration_ms": 500,
+          "input_tokens_known": null,
+          "output_tokens_known": null,
+          "calls_with_usage": 0,
+          "known_cost_usd": null,
+          "calls_with_cost": 0
+        },
+        "learn": {
+          "calls": 1,
+          "models": [
+            "offline:teacher"
+          ],
+          "adapter_duration_ms": 532,
+          "trial_duration_ms": 532,
+          "input_tokens_known": null,
+          "output_tokens_known": null,
+          "calls_with_usage": 0,
+          "known_cost_usd": null,
+          "calls_with_cost": 0
+        },
+        "stages": {
+          "demonstrate": {
+            "calls": 1,
+            "models": [
+              "offline:teacher"
+            ],
+            "adapter_duration_ms": 469,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "learn": {
+            "calls": 1,
+            "models": [
+              "offline:teacher"
+            ],
+            "adapter_duration_ms": 532,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "prepare": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "check": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "execute": {
+            "calls": 5,
+            "models": [
+              "offline:worker"
+            ],
+            "adapter_duration_ms": 2330,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "review": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          }
+        },
+        "mean_task_score": 100.0,
+        "environment": {
+          "python": "3.10.1",
+          "platform": "Windows"
+        }
+      },
+      "same_workflows": null,
+      "metrics": {
+        "score": {
+          "paired_trials": 5,
+          "mean_delta": 0.0,
+          "median_delta": 0
+        },
+        "time_ms": {
+          "paired_trials": 5,
+          "mean_delta": 12.6,
+          "median_delta": 15
+        },
+        "input_tokens": {
+          "paired_trials": 0,
+          "mean_delta": null,
+          "median_delta": null
+        },
+        "output_tokens": {
+          "paired_trials": 0,
+          "mean_delta": null,
+          "median_delta": null
+        },
+        "tokens": {
+          "paired_trials": 0,
+          "mean_delta": null,
+          "median_delta": null
+        },
+        "cost_usd": {
+          "paired_trials": 0,
+          "mean_delta": null,
+          "median_delta": null
+        }
+      },
+      "pairs": [
+        {
+          "family": "records",
+          "case": "records_conflicting_owner",
+          "repeat": 1,
+          "baseline": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 422,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 454,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0,
+            "time_ms": 32,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_label_aliases",
+          "repeat": 1,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 453,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 547,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0.0,
+            "time_ms": 94,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_missing_due",
+          "repeat": 1,
+          "baseline": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 500,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 453,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0,
+            "time_ms": -47,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_new_values",
+          "repeat": 1,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 500,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 515,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0.0,
+            "time_ms": 15,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_two_notes",
+          "repeat": 1,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 484,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 453,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0.0,
+            "time_ms": -31,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        }
+      ]
+    },
+    {
+      "baseline": {
+        "agent_label": "offline-teacher-direct",
+        "mode": "direct",
+        "demonstrate": {
+          "calls": 0,
+          "models": [],
+          "adapter_duration_ms": 0,
+          "trial_duration_ms": 0,
+          "input_tokens_known": null,
+          "output_tokens_known": null,
+          "calls_with_usage": 0,
+          "known_cost_usd": null,
+          "calls_with_cost": 0
+        },
+        "learn": {
+          "calls": 0,
+          "models": [],
+          "adapter_duration_ms": 0,
+          "trial_duration_ms": 0,
+          "input_tokens_known": null,
+          "output_tokens_known": null,
+          "calls_with_usage": 0,
+          "known_cost_usd": null,
+          "calls_with_cost": 0
+        },
+        "stages": {
+          "demonstrate": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "learn": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "prepare": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "check": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "execute": {
+            "calls": 5,
+            "models": [
+              "offline:worker"
+            ],
+            "adapter_duration_ms": 2250,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "review": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          }
+        },
+        "mean_task_score": 100.0,
+        "environment": {
+          "python": "3.10.1",
+          "platform": "Windows"
+        }
+      },
+      "variant": {
+        "agent_label": "offline-small-frozen-review",
+        "mode": "review",
+        "demonstrate": {
+          "calls": 0,
+          "models": [],
+          "adapter_duration_ms": 0,
+          "trial_duration_ms": 0,
+          "input_tokens_known": null,
+          "output_tokens_known": null,
+          "calls_with_usage": 0,
+          "known_cost_usd": null,
+          "calls_with_cost": 0
+        },
+        "learn": {
+          "calls": 0,
+          "models": [],
+          "adapter_duration_ms": 0,
+          "trial_duration_ms": 0,
+          "input_tokens_known": null,
+          "output_tokens_known": null,
+          "calls_with_usage": 0,
+          "known_cost_usd": null,
+          "calls_with_cost": 0
+        },
+        "stages": {
+          "demonstrate": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "learn": {
+            "calls": 0,
+            "models": [],
+            "adapter_duration_ms": 0,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "prepare": {
+            "calls": 5,
+            "models": [
+              "offline:worker"
+            ],
+            "adapter_duration_ms": 2436,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "check": {
+            "calls": 5,
+            "models": [
+              "offline:teacher"
+            ],
+            "adapter_duration_ms": 2485,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "execute": {
+            "calls": 3,
+            "models": [
+              "offline:worker"
+            ],
+            "adapter_duration_ms": 1219,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          },
+          "review": {
+            "calls": 3,
+            "models": [
+              "offline:teacher"
+            ],
+            "adapter_duration_ms": 1391,
+            "trial_duration_ms": 0,
+            "input_tokens_known": null,
+            "output_tokens_known": null,
+            "calls_with_usage": 0,
+            "known_cost_usd": null,
+            "calls_with_cost": 0
+          }
+        },
+        "mean_task_score": 100.0,
+        "environment": {
+          "python": "3.10.1",
+          "platform": "Windows"
+        }
+      },
+      "same_workflows": null,
+      "metrics": {
+        "score": {
+          "paired_trials": 5,
+          "mean_delta": 0.0,
+          "median_delta": 0
+        },
+        "time_ms": {
+          "paired_trials": 5,
+          "mean_delta": 1056.2,
+          "median_delta": 1187
+        },
+        "input_tokens": {
+          "paired_trials": 0,
+          "mean_delta": null,
+          "median_delta": null
+        },
+        "output_tokens": {
+          "paired_trials": 0,
+          "mean_delta": null,
+          "median_delta": null
+        },
+        "tokens": {
+          "paired_trials": 0,
+          "mean_delta": null,
+          "median_delta": null
+        },
+        "cost_usd": {
+          "paired_trials": 0,
+          "mean_delta": null,
+          "median_delta": null
+        }
+      },
+      "pairs": [
+        {
+          "family": "records",
+          "case": "records_conflicting_owner",
+          "repeat": 1,
+          "baseline": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 422,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 1484,
+            "calls": 2,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0,
+            "time_ms": 1062,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_label_aliases",
+          "repeat": 1,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 453,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 1719,
+            "calls": 4,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0.0,
+            "time_ms": 1266,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_missing_due",
+          "repeat": 1,
+          "baseline": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 500,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100,
+            "passed": true,
+            "time_ms": 953,
+            "calls": 2,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0,
+            "time_ms": 453,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_new_values",
+          "repeat": 1,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 500,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 1687,
+            "calls": 4,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0.0,
+            "time_ms": 1187,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        },
+        {
+          "family": "records",
+          "case": "records_two_notes",
+          "repeat": 1,
+          "baseline": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 484,
+            "calls": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "variant": {
+            "score": 100.0,
+            "passed": true,
+            "time_ms": 1797,
+            "calls": 4,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          },
+          "delta": {
+            "score": 0.0,
+            "time_ms": 1313,
+            "input_tokens": null,
+            "output_tokens": null,
+            "tokens": null,
+            "cost_usd": null
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -67,7 +67,7 @@ def source_snippets(path, text, source_text):
 
 
 def normalize_read(agent, call_id, args, output, source_text):
-    """Normalize actual CodeTrail/ApeCode numbered read output with provenance.
+    """Normalize actual GoalTree/ApeCode numbered read output with provenance.
 
     source_text is read by the external observer at the tool boundary, never by
     evaluating agent-supplied Python. Unknown output formats yield no spans.
