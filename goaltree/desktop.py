@@ -1,8 +1,9 @@
-"""Portable Windows launcher for the GoalTree Workbench.
+"""Portable Windows application for the GoalTree Workbench.
 
-Double-click opens a small window with two entry points: a user workspace or
-the bundled offline after-sales demo. The HTTP service binds to 127.0.0.1 only,
-opens the default browser when ready, and is stopped when the window closes.
+Double-click opens a small native chooser; the chosen Workbench is rendered in
+a single desktop window through the system WebView2 control, so no external
+browser is used. The HTTP service binds to 127.0.0.1 only and is stopped when
+the window closes.
 """
 import argparse
 import json
@@ -31,6 +32,18 @@ def init_logging():
     sys.stdout = sys.stderr = stream
     logging.basicConfig(stream=stream, level=logging.INFO,
                         format='%(asctime)s %(levelname)s %(message)s')
+    # WebView2 throws these races while its window is being destroyed; the
+    # service shutdown that follows is unaffected.
+    class TeardownNoise(logging.Filter):
+        def filter(self, record):
+            try:
+                message = record.getMessage()
+            except Exception:
+                return True
+            return ('can only be accessed from the UI thread' not in message
+                    and 'maximum recursion depth exceeded' not in message)
+    for handler in logging.getLogger().handlers:
+        handler.addFilter(TeardownNoise())
     return logs
 
 
@@ -146,135 +159,127 @@ def _run_headless(mode, workspace, preferred, exit_after, open_browser):
     return 0
 
 
-def _run_window(mode, workspace, preferred, open_browser):
-    import tkinter as tk
-    from tkinter import filedialog, messagebox, ttk
-
-    window = tk.Tk()
-    window.title('GoalTree')
-    window.geometry('520x360')
-    window.minsize(480, 320)
-    window.configure(bg='#f9f9f9')
-    state = {'server': None, 'thread': None, 'url': None, 'busy': False, 'closing': False}
-
-    style = ttk.Style(window)
+def _show_error(title, text):
     try:
-        style.theme_use('clam')
-    except tk.TclError:
-        pass
-    style.configure('TButton', padding=(10, 6))
-    style.configure('Accent.TButton', padding=(12, 8))
+        import tkinter as tk
+        from tkinter import messagebox
+        root = tk.Tk()
+        root.withdraw()
+        messagebox.showerror(title, text)
+        root.destroy()
+    except Exception:
+        logging.exception('could not show error dialog')
 
-    card = tk.Frame(window, bg='#ffffff', highlightbackground='#e6e6e6',
-                    highlightthickness=1, padx=24, pady=20)
-    card.pack(fill='both', expand=True, padx=20, pady=18)
+
+def _open_workbench(url):
+    import webview
+    webview.create_window('GoalTree', url, width=1280, height=840,
+                          min_size=(960, 640), background_color='#f9f9f9')
+    webview.start()
+
+
+def _choose_entry():
+    import tkinter as tk
+    from tkinter import filedialog
+
+    root = tk.Tk()
+    root.title('GoalTree')
+    root.geometry('580x430')
+    root.minsize(520, 400)
+    root.configure(bg='#f9f9f9')
+    choice = {}
+
+    card = tk.Frame(root, bg='#ffffff', highlightbackground='#e6e6e6',
+                    highlightthickness=1, padx=30, pady=24)
+    card.pack(fill='both', expand=True, padx=22, pady=20)
     tk.Label(card, text='GoalTree', bg='#ffffff', fg='#0d0d0d',
-             font=('Segoe UI', 20, 'bold')).pack(anchor='w')
-    tk.Label(card, text='本地工作区与重复任务 Agent', bg='#ffffff', fg='#5d5d5d',
-             font=('Segoe UI', 10)).pack(anchor='w', pady=(2, 16))
-    status = tk.Label(card, text='选择一个入口开始。服务只监听 127.0.0.1。',
-                      bg='#ffffff', fg='#5d5d5d', anchor='w', justify='left',
-                      wraplength=440, font=('Segoe UI', 9))
-    status.pack(fill='x', pady=(0, 12))
+             font=('Segoe UI', 22, 'bold')).pack(anchor='w')
+    tk.Label(card, text='本地工作区与重复任务 Agent · 工作台在本窗口中打开',
+             bg='#ffffff', fg='#5d5d5d', font=('Segoe UI', 10)).pack(anchor='w', pady=(4, 18))
 
-    buttons = tk.Frame(card, bg='#ffffff')
-    buttons.pack(fill='x')
-    workspace_button = ttk.Button(buttons, text='打开工作区…')
-    demo_button = ttk.Button(buttons, text='启动售后 Demo（离线）')
-    last = last_workspace()
-    last_button = ttk.Button(buttons, text='打开上次工作区')
-    workspace_button.pack(side='left', padx=(0, 8))
-    demo_button.pack(side='left', padx=(0, 8))
-    if last:
-        last_button.pack(side='left')
+    def pick(mode, path=None):
+        choice['mode'], choice['path'] = mode, path
+        root.destroy()
 
-    exit_button = ttk.Button(card, text='退出 GoalTree')
-    exit_button.pack(anchor='e', pady=(18, 0))
+    demo = tk.Button(card, text='启动售后 Demo（离线）', anchor='w', justify='left',
+                     bg='#0d0d0d', fg='#ffffff', activebackground='#2b2b2b',
+                     activeforeground='#ffffff', relief='flat', bd=0, cursor='hand2',
+                     font=('Segoe UI', 11, 'bold'), padx=16, pady=11,
+                     command=lambda: pick('demo'))
+    demo.pack(fill='x')
+    tk.Label(card, text='脚本化夹具，不读取真实模型 Key，不发送 API 请求',
+             bg='#ffffff', fg='#7a7a7a', font=('Segoe UI', 9)).pack(anchor='w', pady=(5, 12))
 
-    def set_busy(value, text=None):
-        state['busy'] = value
-        for widget in (workspace_button, demo_button, last_button):
-            widget.state(['disabled'] if value else ['!disabled'])
-        if text:
-            status.configure(text=text)
-
-    def stop():
-        if state['closing']:
-            return
-        state['closing'] = True
-        server = state['server']
-        if server is not None:
-            try:
-                server.shutdown()
-                server.server_close()
-            except Exception:
-                logging.exception('server shutdown failed')
-            thread = state['thread']
-            if thread is not None:
-                thread.join(timeout=5)
-            logging.info('GoalTree service stopped; runtime cleared')
-        clear_runtime()
-        window.destroy()
-
-    def started(server, port, app):
-        state['server'] = server
-        state['url'] = 'http://127.0.0.1:%s/' % port
-        thread = threading.Thread(target=server.serve_forever, daemon=True)
-        thread.start()
-        state['thread'] = thread
-        write_runtime(mode=state.get('mode'), url=state['url'], port=port,
-                      workspace=str(app.root))
-        logging.info('started mode=%s url=%s workspace=%s', state.get('mode'), state['url'], app.root)
-        if open_browser:
-            webbrowser.open(state['url'])
-        set_busy(False, '服务已就绪：%s\n浏览器已打开。关闭本窗口或点击“退出 GoalTree”即可停止服务。'
-                 % state['url'])
-        window.title('GoalTree · %s' % state.get('mode'))
-
-    def failed(exc):
-        logging.exception('startup failed')
-        set_busy(False, '启动失败：%s\n日志：%s' % (exc, user_root() / 'logs' / 'launcher.log'))
-        messagebox.showerror('GoalTree 启动失败',
-                             '%s\n\n可操作建议：\n'
-                             '1. 关闭占用 8765/8775 端口的程序后重试；\n'
-                             '2. 确认工作区可读写；\n'
-                             '3. 查看日志：%s' % (exc, user_root() / 'logs' / 'launcher.log'))
-
-    def start(mode, path=None):
-        if state['busy'] or state['server'] is not None:
-            return
-        state['mode'] = mode
-        set_busy(True, '正在启动…（%s）' % ('售后 Demo' if mode == 'demo' else path))
-        def worker():
-            try:
-                app = build_app(mode, path)
-                server, port = bind_server(app, preferred)
-            except Exception as exc:  # noqa: BLE001 - shown to the user
-                window.after(0, lambda: failed(exc))
-                return
-            def apply():
-                if not state['closing']:
-                    started(server, port, app)
-            window.after(0, apply)
-        threading.Thread(target=worker, daemon=True).start()
-
-    def choose():
-        path = filedialog.askdirectory(title='选择 GoalTree 工作区')
+    def choose_folder():
+        path = filedialog.askdirectory(parent=root, title='选择 GoalTree 工作区')
         if path:
-            start('workspace', path)
+            pick('workspace', path)
 
-    workspace_button.configure(command=choose)
-    demo_button.configure(command=lambda: start('demo'))
-    last_button.configure(command=lambda: start('workspace', last))
-    exit_button.configure(command=stop)
-    window.protocol('WM_DELETE_WINDOW', stop)
+    workspace_button = tk.Button(card, text='打开工作区…', anchor='w',
+                                 bg='#ffffff', fg='#0d0d0d', activebackground='#f2f2f2',
+                                 relief='flat', bd=0, cursor='hand2',
+                                 highlightthickness=1, highlightbackground='#d9d9d9',
+                                 font=('Segoe UI', 11, 'bold'), padx=16, pady=11,
+                                 command=choose_folder)
+    workspace_button.pack(fill='x')
+    tk.Label(card, text='选择本地文件夹，启动普通 Workbench',
+             bg='#ffffff', fg='#7a7a7a', font=('Segoe UI', 9)).pack(anchor='w', pady=(5, 12))
 
-    if mode == 'demo':
-        window.after(200, lambda: start('demo'))
-    elif mode == 'workspace' and workspace:
-        window.after(200, lambda: start('workspace', workspace))
-    window.mainloop()
-    stop()
+    last = last_workspace()
+    if last:
+        tk.Label(card, text='上次工作区：%s' % last, bg='#ffffff', fg='#5d5d5d',
+                 font=('Segoe UI', 9), wraplength=470, justify='left').pack(anchor='w')
+        tk.Button(card, text='继续上次工作区', anchor='w',
+                  bg='#ffffff', fg='#0d0d0d', activebackground='#f2f2f2',
+                  relief='flat', bd=0, cursor='hand2',
+                  highlightthickness=1, highlightbackground='#d9d9d9',
+                  font=('Segoe UI', 10), padx=16, pady=9,
+                  command=lambda: pick('workspace', last)).pack(fill='x', pady=(6, 0))
+
+    tk.Label(card, text='服务只监听 127.0.0.1。关闭工作台窗口即停止服务并释放端口。\n'
+                        '日志：%LOCALAPPDATA%\\GoalTree\\logs\\launcher.log',
+             bg='#ffffff', fg='#7a7a7a', font=('Segoe UI', 9), justify='left').pack(
+        anchor='w', side='bottom', pady=(16, 0))
+
+    root.protocol('WM_DELETE_WINDOW', root.destroy)
+    root.mainloop()
+    if not choice:
+        return None
+    return choice['mode'], choice.get('path')
+
+
+def _run_app_window(mode, workspace, preferred):
+    if mode:
+        choice = (mode, workspace)
+    else:
+        choice = _choose_entry()
+        if not choice:
+            return 0
+    mode, workspace = choice
+    try:
+        app = build_app(mode, workspace)
+        server, port = bind_server(app, preferred)
+    except Exception as exc:  # noqa: BLE001 - shown to the user
+        logging.exception('startup failed')
+        _show_error('GoalTree 启动失败',
+                    '%s\n\n可操作建议：\n'
+                    '1. 关闭占用 %s 端口的程序后重试；\n'
+                    '2. 确认工作区可读写；\n'
+                    '3. 查看日志：%s' % (exc, preferred, user_root() / 'logs' / 'launcher.log'))
+        return 1
+    url = 'http://127.0.0.1:%s/' % server.server_port
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    write_runtime(mode=mode, url=url, port=server.server_port, workspace=str(app.root))
+    logging.info('started mode=%s url=%s workspace=%s', mode, url, app.root)
+    try:
+        _open_workbench(url)
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+        clear_runtime()
+        logging.info('window closed; service stopped; port released')
     return 0
 
 
@@ -286,12 +291,12 @@ def main(argv=None):
         sys.argv = [str(target)] + argv[2:]
         runpy.run_path(str(target), run_name='__main__')
         return 0
-    parser = argparse.ArgumentParser(description='GoalTree portable launcher')
+    parser = argparse.ArgumentParser(description='GoalTree portable application')
     parser.add_argument('--workspace', type=Path, help='Open a workspace directly')
     parser.add_argument('--demo', action='store_true', help='Start the offline after-sales demo')
     parser.add_argument('--port', type=int, default=None, help='Preferred port')
     parser.add_argument('--headless', action='store_true', help='No window; for automated acceptance')
-    parser.add_argument('--no-browser', action='store_true', help='Do not open the browser')
+    parser.add_argument('--no-browser', action='store_true', help='Do not open the browser in headless mode')
     parser.add_argument('--exit-after', type=int, default=0, help='Headless run seconds before exit')
     args = parser.parse_args(argv)
     init_logging()
@@ -309,15 +314,13 @@ def main(argv=None):
             print('GoalTree failed: %s' % exc)
             return 1
     try:
-        return _run_window(mode, args.workspace, preferred, open_browser)
+        return _run_app_window(mode, args.workspace, preferred)
     except Exception as exc:  # noqa: BLE001 - windowed exe has no console
         logging.exception('window startup failed')
-        try:
-            import tkinter.messagebox as messagebox
-            messagebox.showerror('GoalTree 启动失败',
-                                 '%s\n日志：%s' % (exc, user_root() / 'logs' / 'launcher.log'))
-        except Exception:
-            pass
+        _show_error(
+            'GoalTree 启动失败',
+            '%s\n\n请确认系统已安装 Microsoft Edge WebView2 Runtime。\n日志：%s'
+            % (exc, user_root() / 'logs' / 'launcher.log'))
         return 1
 
 

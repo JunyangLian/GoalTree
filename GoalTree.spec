@@ -2,6 +2,8 @@
 """PyInstaller onedir specification for the portable GoalTree launcher."""
 from pathlib import Path
 
+from PyInstaller.utils.hooks import collect_data_files
+
 ROOT = Path(SPECPATH).resolve()
 datas = [
     (str(ROOT / 'pico' / 'web_assets'), 'pico/web_assets'),
@@ -11,11 +13,19 @@ datas = [
     (str(ROOT / 'pico' / 'folder_picker.py'), 'pico'),
     (str(ROOT / 'pico' / 'mcp_docs_server.py'), 'pico'),
 ]
+# The WebView2 bridge injects these scripts at runtime.
+datas += collect_data_files('webview', includes=['js/**/*.js'])
 # The launcher imports the Workbench statically; lazy imports inside pico are
 # still picked up by bytecode analysis. Avoid collect_submodules(), which
 # drags optional evaluation/training stacks (torch, transformers, onnx) into
 # the package and makes the build fragile on developer machines.
-hiddenimports = []
+hiddenimports = [
+    # pywebview selects its Windows backend through a runtime import.
+    'webview.platforms.winforms',
+    'webview.platforms.win32',
+    'webview.platforms.edgechromium',
+    'clr', 'clr_loader', 'pythonnet',
+]
 excludes = [
     'onnx', 'onnxruntime', 'onnxconverter_common',
     'torch', 'torchvision', 'torchaudio', 'transformers',

@@ -8,11 +8,15 @@ Set-Location $PSScriptRoot
 $env:PYTHONUTF8 = '1'
 
 if ($Install) {
-    python -m pip install --upgrade pyinstaller
+    python -m pip install --upgrade pyinstaller pywebview
 }
 python -m PyInstaller --version | Out-Null
 if ($LASTEXITCODE -ne 0) {
     throw 'PyInstaller is missing. Re-run with -Install or install it with: python -m pip install pyinstaller'
+}
+python -c "import webview" 2>$null
+if ($LASTEXITCODE -ne 0) {
+    throw 'pywebview is missing. Re-run with -Install or install it with: python -m pip install pywebview'
 }
 
 if (Test-Path 'build\GoalTree') { Remove-Item 'build\GoalTree' -Recurse -Force }
