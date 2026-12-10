@@ -9,6 +9,7 @@ import threading
 import time
 
 from .control import kill_tree
+from .frozen import helper_command
 
 
 class PolicyChanged(RuntimeError):
@@ -121,7 +122,7 @@ class StdioMCP:
     """
     def __init__(self, root, env, cancellation, command=None, allowed_tools=('search_docs',), allowed_paths=None):
         self.root, self.env, self.cancellation = Path(root), env, cancellation
-        self.command = command or [sys.executable, '-I', str(Path(__file__).with_name('mcp_docs_server.py')), str(root)]
+        self.command = command or helper_command(Path(__file__).with_name('mcp_docs_server.py'), root)
         if command is None and allowed_paths is not None:
             self.command.append(json.dumps(allowed_paths))
         self.allowed_tools = set(allowed_tools)

@@ -86,6 +86,31 @@ python -X utf8 scripts/verify_workbench_retail_fixes.py
 
 该脚本通过真实 Workbench HTTP 入口验证六项：core 文件外发在发送前被阻止、获准数据可执行、负向候选被准入拦截、错误发布哈希被拒绝、拒绝后按原计划续跑且零模型调用、超预算请求在调用前停止。结果写入 [workbench-fix-evidence.json](docs/workbench-fix-evidence.json)。
 
+## Windows 便携版
+
+下载 `GoalTree-windows-x64.zip` 后解压到任意目录（支持中文和空格路径），双击 `GoalTree.exe`。窗口提供两个入口：
+
+- **打开工作区**：选择本地文件夹，启动普通 Workbench。
+- **启动售后 Demo（离线）**：使用脚本化夹具，不读取真实模型环境变量，不发送 API 请求。
+
+服务只监听 `127.0.0.1`，就绪后打开默认浏览器。关闭启动窗口或点击「退出 GoalTree」会停止本次服务并释放端口。首选端口被占用时会自动尝试后续端口；全部失败时窗口和日志会给出可操作提示。
+
+- 日志：`%LOCALAPPDATA%\GoalTree\logs\launcher.log`
+- 运行时信息：`%LOCALAPPDATA%\GoalTree\runtime.json`
+- 上次工作区：`%LOCALAPPDATA%\GoalTree\config.json`
+- Demo 工作区：`%LOCALAPPDATA%\GoalTree\demo-workspace\`
+
+构建（需要 Python 3.10+ 与 PyInstaller）：
+
+~~~powershell
+powershell -ExecutionPolicy Bypass -File build_windows.ps1
+# 首次安装 PyInstaller：加 -Install
+~~~
+
+输出：`dist\GoalTree\GoalTree.exe` 与 `dist\GoalTree-windows-x64.zip`。ZIP 只包含运行文件，不包含 `.env`、API Key、开发工作区 `.pico`、评测结果或私有轨迹。
+
+**外部工具依赖与限制**：便携包不携带独立 Python 解释器。PDF 附件与本地 MCP 文档子进程由包内解释器执行，已在打包后验证。普通工作区的 Shell/验证命令使用系统 `powershell`/`cmd`；自定义验收命令如需 `python`，仍依赖系统 PATH。AppContainer 验证和 Docker/Git 评测在便携包中未验证，需要相应的系统能力。售后 Demo 不依赖这些外部工具，只需要默认浏览器。验收记录见 `docs/portable-acceptance.json`。
+
 ## 安装与真实模型
 
 需要 Python 3.10 或更高版本。上面的脚本化演示不需要任何 Key；需要真实模型时：

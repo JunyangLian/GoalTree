@@ -7,6 +7,8 @@ import sqlite3
 import threading
 from contextlib import contextmanager
 
+from .frozen import helper_command
+
 
 def workspace_id(path):
     return 'ws_' + hashlib.sha256(os.path.normcase(str(Path(path).resolve())).encode()).hexdigest()[:20]
@@ -99,11 +101,11 @@ class WorkspaceManager:
 
 def choose_folder(initial):
     """Run the OS directory dialog in its own GUI process, not a server thread."""
-    import subprocess,sys
+    import subprocess
     environment={k:v for k,v in os.environ.items() if k.upper() in {'PATH','SYSTEMROOT','WINDIR','TEMP','TMP','USERPROFILE','HOMEDRIVE','HOMEPATH','DISPLAY','LANG'}}
     environment['PYTHONIOENCODING']='utf-8'
     try:
-        result=subprocess.run([sys.executable,str(Path(__file__).with_name('folder_picker.py')),initial],
+        result=subprocess.run(helper_command(Path(__file__).with_name('folder_picker.py'), initial),
             env=environment,capture_output=True,text=True,encoding='utf-8',timeout=300,
             creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0)
     except subprocess.TimeoutExpired:

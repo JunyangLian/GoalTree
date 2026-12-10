@@ -1,0 +1,94 @@
+{
+  "generated_at": "2026-12-10T11:54:30+08:00",
+  "artifact": {
+    "exe": "dist/GoalTree/GoalTree.exe",
+    "exe_bytes": 9702408,
+    "exe_sha256": "A64D2DB7A4E1207417B23D396AA7D5F0BE7F4D6DC0B88556BE7C7DFACD5FF4AB",
+    "zip": "dist/GoalTree-windows-x64.zip",
+    "zip_bytes": 54321829,
+    "zip_sha256": "76B5EC60332886901DC38D0B290A027CB9621EB96068999C607DF308D0BDFE35",
+    "zip_entries": 1152,
+    "zip_top_level": ["GoalTree.exe", "_internal"],
+    "zip_excludes": [".env", ".pico", "results", "artifacts", "benchmarks", "tests", "docs", "scripts", "logs"]
+  },
+  "environment": {
+    "os": "Windows 10.0.22000",
+    "build_python": "3.10.1",
+    "pyinstaller": "6.22.3",
+    "test_path": "<LOCALAPPDATA>/Temp/GoalTree 便携验收 20261210",
+    "test_path_has_chinese_and_spaces": true,
+    "machine_has_python_installed": true,
+    "note": "The packaged app does not require Python; this machine's system Python was used only by the external HTTP acceptance driver and the build."
+  },
+  "checks": {
+    "double_click_gui_window": {
+      "title": "GoalTree · demo",
+      "http_200": true,
+      "close_window_exit_code": 0,
+      "port_released": true,
+      "runtime_cleared": true
+    },
+    "headless_demo_acceptance": {
+      "checks": {
+        "static_assets_load": true,
+        "negative_candidate_blocked": true,
+        "baseline_default_before_publish": true,
+        "positive_candidate_published": true,
+        "write_approval_creates_output": true
+      },
+      "static": {"index": 200, "app_js": 200, "style_css": 200,
+                 "app_js_bytes": 57073, "style_css_bytes": 14727},
+      "negative": {
+        "classification": "candidate_regression",
+        "case": "duplicate_sku_explicit_line_2",
+        "line_no": 0,
+        "expected_line_no": 2,
+        "candidate_in_catalog": false,
+        "baseline_default": true
+      },
+      "positive": {
+        "published_name": "verified-retail-after-sales-review",
+        "published_version": 1,
+        "workflow_sha256": "6c6d9a588dc144aef22d5bdbb79aab4221cbe3d4a115ba96ba79a462f22fad3f",
+        "rules_sha256": "4f990d5fa74f9615bfbec0a2522cec48747c83607058ccfdc886633bc2d9b4a4",
+        "task_status": "completed",
+        "after_sales_review_json_bytes": 526,
+        "after_sales_review_json_sha256": "D5D87D8FAE089ADD1EA46CF4B93CE7AEA451E061E20208154FEC89F5792888DD"
+      },
+      "exit_code": 0,
+      "port_released": true,
+      "runtime_cleared": true
+    },
+    "occupied_port_fallback": {
+      "preferred_port": 8793,
+      "bound_port": 8794,
+      "http_200": true,
+      "exit_code": 0,
+      "port_released": true
+    },
+    "normal_workspace_mode": {
+      "workspace_path_chinese_and_spaces": true,
+      "runtime_mode": "workspace",
+      "runtime_workspace_matches": true,
+      "api_config_status": 200,
+      "exit_code": 0,
+      "port_released": true,
+      "runtime_cleared": true
+    },
+    "relaunch": {
+      "runs": ["gui demo", "headless demo", "port fallback", "normal workspace"],
+      "all_exit_code_zero": true
+    },
+    "packaged_helpers": {
+      "mcp_docs_server_initialize": true,
+      "pdf_worker_sample_pdf": {"ok": true, "page_count": 1, "parser": "pypdf/6.21.1"}
+    }
+  },
+  "not_verified": [
+    "All candidate ports, including the OS-assigned fallback, being unavailable; the error branch is implemented but was not triggered.",
+    "Automatic browser launch was not exercised in automation; runs used --no-browser and were verified over HTTP.",
+    "Interactive folder picker dialog in the packaged app (the embedded tkinter dialog requires a human click).",
+    "Custom verification commands from the workspace UI that require python on PATH, AppContainer verification, Docker and Git-based evaluation.",
+    "A clean Windows machine without Python; this machine has Python installed, but the packaged app itself was never given a system Python path for the demo or workspace startup."
+  ]
+}

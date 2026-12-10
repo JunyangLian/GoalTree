@@ -7,6 +7,7 @@ import sys
 import time
 from urllib.parse import parse_qs, urljoin, urlsplit
 
+from .frozen import helper_command
 from .web_tools import MAX_PDF_BYTES, WebAccessError, public_url
 
 
@@ -31,7 +32,7 @@ def extract_pdf(data,check,deadline):
     check();deadline=min(deadline,time.monotonic()+5)
     if deadline<=time.monotonic():raise PDFError('PDF parsing deadline exceeded')
     environment={k:v for k,v in os.environ.items() if k.upper() in {'SYSTEMROOT','WINDIR','TEMP','TMP'}}
-    command=[sys.executable,'-I','-B',str(Path(__file__).with_name('pdf_worker.py').resolve())]
+    command=helper_command(Path(__file__).with_name('pdf_worker.py'), flags=('-I','-B'))
     process=subprocess.Popen(command,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
         cwd=str(Path(sys.executable).parent),env=environment,
         creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0)
