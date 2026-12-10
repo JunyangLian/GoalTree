@@ -2,11 +2,11 @@
   "generated_at": "2026-12-10T14:06:00+08:00",
   "artifact": {
     "exe": "dist/GoalTree/GoalTree.exe",
-    "exe_bytes": 10475529,
-    "exe_sha256": "B89427742D0DC136BBD76A0F65F2518FA68E8F2EF46A2B3E106B68E72B159F1D",
+    "exe_bytes": 10475632,
+    "exe_sha256": "FA0B4D9FEFD5CA9339F606FD237C2775CC51AB81CBF8EC1A75878FFD4BDCADD8",
     "zip": "dist/GoalTree-windows-x64.zip",
-    "zip_bytes": 57533425,
-    "zip_sha256": "74050E29600F9E2652B4F8DDF37E79BDD221B0DA1FD70BB4D55052A36306DF0F",
+    "zip_bytes": 57535179,
+    "zip_sha256": "35324F3EDF4128FD8A5B7584DF5EA856998CDEA887D885916EB57E0010858A6A",
     "zip_entries": 1280,
     "zip_top_level": ["GoalTree.exe", "_internal"],
     "zip_excludes": [".env", ".pico", "results", "artifacts", "benchmarks", "tests", "docs", "scripts", "logs"]
@@ -27,6 +27,7 @@
     "entry": "double-click opens the Workbench directly; no chooser and no demo/test entry",
     "window_title": "GoalTree",
     "renderer": "embedded Microsoft Edge WebView2",
+    "style": "graphite-on-paper tokens: #f9f9f9 chrome, #ffffff canvas, #0d0d0d ink, hairline borders, 10px radii, system font, no shadows",
     "external_browser_opened": false,
     "default_workspace": "%USERPROFILE%\\Documents\\GoalTree",
     "workspace_switching": "sidebar 工作区 → ＋ 打开文件夹…"
