@@ -161,33 +161,8 @@ function renderCandidate(candidate) {
 function renderRepeatable() {
   const panel=$('repeat-detail'); if(!panel)return;
   const rows=state.config?.repeatable||[], workflows=state.config?.workflows||[];
-  const demos=state.config?.workflow_demos||[];
-  if(!rows.length && !workflows.length && !demos.length) { panel.classList.add('hidden'); panel.replaceChildren(); return; }
+  if(!rows.length && !workflows.length) { panel.classList.add('hidden'); panel.replaceChildren(); return; }
   panel.replaceChildren(node('strong','','重复流程运行'));
-  if(demos.length) {
-    const controls=node('div','repeat-run'), select=document.createElement('select');
-    for(const demo of demos) {
-      const option=document.createElement('option');
-      option.value=`${demo.family}|${demo.id}`;
-      option.textContent=demo.title||demo.id;
-      select.append(option);
-    }
-    const button=node('button','primary-button','生成候选规则');
-    button.addEventListener('click',async()=>{
-      button.disabled=true;
-      const [family,caseId]=select.value.split('|');
-      try {
-        const result=await api('/api/workflows/teach',{family,case_id:caseId});
-        state.repeatCandidate=result;
-        const acceptance=result.acceptance||{};
-        toast(acceptance.passed?'候选规则通过准入，可在下方发布。':'候选规则未通过准入，已拦截。');
-        state.config=await api('/api/config').catch(()=>state.config);
-        await renderRepeatable();
-      } catch(error) { toast(error.message); }
-      finally { button.disabled=false; }
-    });
-    controls.append(select,button); panel.append(controls);
-  }
   const candidates=state.config?.workflow_candidates||[];
   const candidate=state.repeatCandidate||candidates[0];
   if(candidate) panel.append(renderCandidate(candidate));
@@ -196,22 +171,22 @@ function renderRepeatable() {
     let defaulted=false;
     for(const workflow of workflows) {
       const option=document.createElement('option');
-      option.value=`${workflow.name}|${workflow.version}|${workflow.sha256}|${workflow.family||''}`;
+      option.value=`${workflow.name}|${workflow.version}|${workflow.sha256}`;
       option.textContent=`${workflow.name} v${workflow.version}${workflow.default?'（基础流程）':''}`;
       if(workflow.default){defaulted=true;}
       select.append(option);
     }
     if(defaulted) {
       const first=workflows.find(workflow=>workflow.default);
-      select.value=`${first.name}|${first.version}|${first.sha256}|${first.family||''}`;
+      select.value=`${first.name}|${first.version}|${first.sha256}`;
     }
     const second=node('label','muted'), box=document.createElement('input');
     box.type='checkbox'; second.append(box,document.createTextNode(' 启用针对性二次判定（实验）'));
     const run=node('button','primary-button','运行当前批次');
     run.addEventListener('click',async()=>{
       run.disabled=true;
-      const [name,version,sha256,family]=select.value.split('|');
-      const prompt=family==='retail_after_sales'?'按冻结流程审核当前售后批次':'按冻结流程整理当前材料归档批次';
+      const [name,version,sha256]=select.value.split('|');
+      const prompt=`按冻结流程「${name}」处理当前工作区`;
       try {
         const job=await api('/api/tasks',{prompt,policy:'ask',
           workflow:{name,version:Number(version),sha256},second_review:box.checked});
@@ -426,7 +401,7 @@ function activityCard(job) {
     const w=job.workflow_summary;
     if(w.family==='retail_after_sales') {
       const rules=w.rules||{}, escalation=w.escalation||{};
-      card.append(node('p','progress-detail',`售后流程 v${w.version} · ${String(w.sha256||'').slice(0,12)} · 规则 ${rules.version||''}/${String(rules.sha256||'').slice(0,12)} · 逐项 ${w.items||0} · 暂缓 ${w.held||0}`));
+      card.append(node('p','progress-detail',`流程 v${w.version} · ${String(w.sha256||'').slice(0,12)} · 规则 ${rules.version||''}/${String(rules.sha256||'').slice(0,12)} · 逐项 ${w.items||0} · 暂缓 ${w.held||0}`));
       if(rules.line_selection)card.append(node('p','progress-detail',`重复 SKU 处理 ${rules.line_selection}`));
       const roles=w.roles||{};
       if(roles.mode)card.append(node('p','progress-detail',`角色 ${roles.mode} · Teacher ${roles.teacher||'—'} · Worker ${roles.worker||'—'}`));

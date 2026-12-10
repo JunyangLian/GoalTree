@@ -2,11 +2,11 @@
   "generated_at": "2026-12-10T14:06:00+08:00",
   "artifact": {
     "exe": "dist/GoalTree/GoalTree.exe",
-    "exe_bytes": 10480611,
-    "exe_sha256": "82ED2F8B4CCF8A706D9BC0523C92062E90BD579EE00E6524779189C71FB12A52",
+    "exe_bytes": 10480475,
+    "exe_sha256": "27BC593936049DFDD808E1C96F5092E7B067261D8EDB83FA1B731F0292EECB5B",
     "zip": "dist/GoalTree-windows-x64.zip",
-    "zip_bytes": 57541460,
-    "zip_sha256": "B5C99913DC07AECD895ED6677347CA7E0528EA09A0084148F082E3175BC85835",
+    "zip_bytes": 57541407,
+    "zip_sha256": "03FBF532909E421648C8F479CED65C6F9F00BE234CED41504B39AEBD32C5EFEC",
     "zip_entries": 1280,
     "zip_top_level": ["GoalTree.exe", "_internal"],
     "zip_excludes": [".env", ".pico", "results", "artifacts", "benchmarks", "tests", "docs", "scripts", "logs"]
@@ -31,7 +31,8 @@
     "external_browser_opened": false,
     "default_workspace": "%USERPROFILE%\\Documents\\GoalTree",
     "workspace_switching": "sidebar 工作区 → ＋ 打开文件夹…",
-    "model_settings": "sidebar bottom-left 模型设置 → 通用对话 / Teacher / Student"
+    "model_settings": "sidebar bottom-left 模型设置 → 通用对话 / Teacher / Student",
+    "workflow_panel": "generic published-workflow selector only; no demo cases or generate-candidate controls"
   },
   "checks": {
     "direct_open": {
