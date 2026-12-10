@@ -7,7 +7,7 @@
 @media(max-width:760px){.brand .brand-mark{width:32px;height:32px}.hub-summary{gap:8px}}
 
 /* Graphite-on-paper theme: achromatic chrome, hairline elevation. */
-.brand .brand-mark,.hub-icon img{filter:grayscale(1)}
+.hub-icon img{filter:grayscale(1)}
 .new-session{background:transparent;border:1px solid #e6e6e6;color:#0d0d0d}
 .new-session:hover{background:#0000000d}
 .goal-item.selected{background:#f2f2f2;border-color:#e6e6e6}

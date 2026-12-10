@@ -1,11 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
   <title>GoalTree</title>
-  <rect x="1" y="1" width="62" height="62" rx="18" fill="#254C3B"/>
-  <path d="M31 49V32M31 37 17 25V19M31 32 45 18" stroke="#D7E9CC" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M31 31V17" stroke="#91BC8B" stroke-width="4.5" stroke-linecap="round"/>
-  <circle cx="17" cy="18" r="4.5" fill="#D7E9CC"/>
-  <circle cx="31" cy="15" r="4" fill="#91BC8B"/>
-  <circle cx="46" cy="17" r="7" fill="#254C3B" stroke="#E4C582" stroke-width="3"/>
-  <circle cx="46" cy="17" r="2.5" fill="#E4C582"/>
-  <circle cx="31" cy="49" r="4.5" fill="#D7E9CC"/>
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B5D43"/><stop offset="1" stop-color="#23B884"/>
+    </linearGradient>
+    <radialGradient id="sheen" cx=".22" cy=".12" r=".9">
+      <stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#EAFBF3"/>
+    </linearGradient>
+    <radialGradient id="gold" cx=".35" cy=".3" r=".85">
+      <stop offset="0" stop-color="#FFF0BE"/><stop offset="1" stop-color="#EDA42B"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#tile)"/>
+  <rect width="64" height="64" rx="14" fill="url(#sheen)"/>
+  <path d="M32 7.5 52 37.5H12Z" fill="url(#pine)" stroke="url(#pine)" stroke-width="6" stroke-linejoin="round"/>
+  <rect x="29.2" y="35.5" width="5.6" height="19" rx="2.8" fill="#FFFFFF"/>
+  <path d="M27.17 26.23 30.85 30.14 37.29 22.55" fill="none" stroke="url(#gold)" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

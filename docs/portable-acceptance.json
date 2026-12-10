@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-10T17:40:00+08:00",
+  "generated_at": "2026-12-11T01:04:30+08:00",
   "artifact": {
     "exe": "dist/GoalTree/GoalTree.exe",
-    "exe_bytes": 10498398,
-    "exe_sha256": "AFAE4FA095A5FA72E4BB651C82DCD96BB3BC39AB91A67B62B51A28914A9B480E",
+    "exe_bytes": 10517786,
+    "exe_sha256": "49CED1776771C92E649B28B67C7FE47527BA410D63C8B6931E3F42A305B08BD9",
     "zip": "dist/GoalTree-windows-x64.zip",
-    "zip_bytes": 57558650,
-    "zip_sha256": "ED3DAF789B192CA47D873A1320853A551BE4E328AEFF5FDB4AF422F82F213C2E",
+    "zip_bytes": 57609188,
+    "zip_sha256": "CF30FA225264AE949D52886B771F4B2F1D146E27A17758719AAD7DA38893C378",
     "zip_entries": 1280,
     "zip_top_level": ["GoalTree.exe", "_internal"],
     "zip_excludes": [".env", ".pico", "results", "artifacts", "benchmarks", "tests", "docs", "scripts", "logs"]
@@ -28,6 +28,7 @@
     "window_title": "GoalTree",
     "renderer": "embedded Microsoft Edge WebView2",
     "style": "graphite-on-paper tokens: #f9f9f9 chrome, #ffffff canvas, #0d0d0d ink, hairline borders, 10px radii, system font, no shadows",
+    "icon": "original pine tree + gold verification check on an emerald tile; used by the EXE, window, favicon and sidebar brand mark",
     "external_browser_opened": false,
     "default_workspace": "%USERPROFILE%\\Documents\\GoalTree",
     "workspace_switching": "sidebar 工作区 → ＋ 打开文件夹…",

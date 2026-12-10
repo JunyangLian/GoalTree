@@ -1,6 +1,6 @@
 # 图标来源
 
-GoalTree 的 `goaltree.svg` 是本项目原创的“分支树与目标节点”标识，按项目MIT许可提供。`goaltree.png`和多尺寸`goaltree.ico`从同一SVG导出，用于兼容浏览器标签与网页快捷方式，图案一致。
+GoalTree 的 `goaltree.svg` 是本项目原创的“松树与验收对勾”标识：树冠代表目标树，金色对勾代表验收通过，按项目MIT许可提供。`goaltree.png`和多尺寸`goaltree.ico`从同一SVG导出，用于兼容浏览器标签与网页快捷方式，图案一致。
 
 `superpowers.svg`为GoalTree设计的Superpowers集成标识：“能力火花＋工具”，紫色底、浅色扳手和金色星芒，按项目MIT许可提供。它不是上游官方Logo。`superpowers.png`是同一SVG的兼容导出，替代此前的作者头像；插件与相关技能统一使用这一设计。
 
