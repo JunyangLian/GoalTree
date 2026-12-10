@@ -2,11 +2,11 @@
   "generated_at": "2026-12-10T14:06:00+08:00",
   "artifact": {
     "exe": "dist/GoalTree/GoalTree.exe",
-    "exe_bytes": 10475632,
-    "exe_sha256": "FA0B4D9FEFD5CA9339F606FD237C2775CC51AB81CBF8EC1A75878FFD4BDCADD8",
+    "exe_bytes": 10475797,
+    "exe_sha256": "114DC8E10102806F97DCC29310E466C76C42F66B85E1ED74D70F9F6E8EDC1D56",
     "zip": "dist/GoalTree-windows-x64.zip",
-    "zip_bytes": 57535179,
-    "zip_sha256": "35324F3EDF4128FD8A5B7584DF5EA856998CDEA887D885916EB57E0010858A6A",
+    "zip_bytes": 57532878,
+    "zip_sha256": "E90E10DFAB2C3CC799A471E4F405F5BBF327CBA3EA596A0C6332EB0A7E8E182D",
     "zip_entries": 1280,
     "zip_top_level": ["GoalTree.exe", "_internal"],
     "zip_excludes": [".env", ".pico", "results", "artifacts", "benchmarks", "tests", "docs", "scripts", "logs"]

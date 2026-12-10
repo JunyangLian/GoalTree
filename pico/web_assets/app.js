@@ -172,7 +172,7 @@ function renderRepeatable() {
       option.textContent=demo.title||demo.id;
       select.append(option);
     }
-    const button=node('button','primary-button','示范并生成候选规则');
+    const button=node('button','primary-button','生成候选规则');
     button.addEventListener('click',async()=>{
       button.disabled=true;
       const [family,caseId]=select.value.split('|');

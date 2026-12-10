@@ -86,8 +86,8 @@ TEACHER_RULES = {
 
 def demo_cases():
     return [
-        {"id": "retail_teach_refund", "title": "售后示例：窗口内退款（单行商品）",
+        {"id": "retail_teach_refund", "title": "窗口内退款（单行商品）",
          "family": "retail_after_sales"},
-        {"id": "retail_teach_deprecated", "title": "负向示例：教师规则导致同 SKU 误暂缓",
+        {"id": "retail_teach_deprecated", "title": "教师规则导致同 SKU 误暂缓",
          "family": "retail_after_sales"},
     ]
