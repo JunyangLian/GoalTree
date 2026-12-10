@@ -43,6 +43,7 @@ class WorkspaceManager:
             shell_backend=original.shell_backend,native_input_budget=original.native_context_policy.input_budget,
             native_context_window=original.native_context_policy.context_window,harness_profile=original.harness_profile,
             embedding_mode=original.embedding_mode,model_factory=original.make_model,
+            workflow_offline=original.workflow_offline,
             network_route=original.network_route,load_env=False,web_access=original.web_access,
             search_backend=original.search_backend,search_mcp=original.search_mcp,
             privacy_protection=original.privacy_protection,

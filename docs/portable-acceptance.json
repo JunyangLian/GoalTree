@@ -2,11 +2,11 @@
   "generated_at": "2026-12-10T14:06:00+08:00",
   "artifact": {
     "exe": "dist/GoalTree/GoalTree.exe",
-    "exe_bytes": 10498409,
-    "exe_sha256": "DE722C01200D30D04EB24E4E204FA5C72734D53CDCC6DC728878717CDDB57290",
+    "exe_bytes": 10498331,
+    "exe_sha256": "AE00DF5C5C69B45D86B4E6B26D6A83036A2CB803CF42F9516D65055A98D611BA",
     "zip": "dist/GoalTree-windows-x64.zip",
-    "zip_bytes": 57558472,
-    "zip_sha256": "0478DB8032EED099A4BC4573032AFDDECE410B58744F2C58BA04B38B640BB945",
+    "zip_bytes": 57557724,
+    "zip_sha256": "0D3ABD0E8383A198D83A36C255A7864E18E2734F8CA2AEB2599B534E58A13B7C",
     "zip_entries": 1280,
     "zip_top_level": ["GoalTree.exe", "_internal"],
     "zip_excludes": [".env", ".pico", "results", "artifacts", "benchmarks", "tests", "docs", "scripts", "logs"]
@@ -77,8 +77,17 @@
         "answer": "文件 real-test.txt 中的数字是 42。",
         "tokens": "8710/2799"
       },
+      "dual_role_workflow": {
+        "roles_mode": "real",
+        "teacher": "deepseek-v4-1-flash-261017 (Ark)",
+        "student": "Qwen/Qwen3.5-4B (SiliconFlow)",
+        "teach_status": "blocked",
+        "admission": "candidate_regression",
+        "note": "Both configured role models ran through GoalTree in a temporary workspace; the real teacher rule was correctly blocked by admission. The temporary workspace and registry entry were removed."
+      },
       "notes": "The DeepSeek key found in the local .env returned HTTP 402 insufficient balance; the real run used the BigModel key with glm-4.5-flash.",
-      "packaging_fix": "goaltree.scientific was excluded from the first portable build and caused 'No module named goaltree'; it is now bundled and the real run passed."
+      "packaging_fix": "goaltree.scientific was excluded from the first portable build and caused 'No module named goaltree'; it is now bundled and the real run passed.",
+      "workspace_switch_fix": "Workspaces opened through the sidebar now inherit the real workflow mode instead of being treated as offline."
     }
   },
   "previous_evidence": {
