@@ -138,6 +138,14 @@ def _validated(payload, previous):
     }
     for role in ROLE_FIELDS:
         block = payload.get(role)
+        if role == 'teacher' and block is None:
+            # The desktop UI merges the chat and Teacher roles.
+            settings[role] = {
+                'model': settings['main']['model'],
+                'base_url': settings['main']['base_url'],
+                'api_key': settings['main']['api_key'],
+            }
+            continue
         if not isinstance(block, dict):
             raise ValueError('缺少%s模型设置。' % ('Teacher' if role == 'teacher' else 'Student'))
         old = old_roles[role]

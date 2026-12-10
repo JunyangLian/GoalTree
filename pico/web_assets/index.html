@@ -102,21 +102,14 @@
   </dialog>
   <dialog id="model-settings-dialog" class="model-settings-dialog" aria-labelledby="model-settings-title">
     <strong id="model-settings-title">模型设置</strong>
-    <p class="model-settings-note">配置通用对话、Teacher 与 Student 模型。密钥只保存在本机，接口地址必须是 https 或本机 127.0.0.1。</p>
+    <p class="model-settings-note">通用对话模型同时作为 Teacher 使用；Student 用于流程中的局部判断。密钥只保存在本机，接口地址必须是 https 或本机 127.0.0.1。</p>
     <div class="model-settings-body">
     <section class="model-block">
-      <h3>通用对话</h3>
-      <label for="main-provider">服务类型<select id="main-provider"><option value="openai">OpenAI 兼容</option><option value="deepseek">DeepSeek</option><option value="anthropic">Anthropic</option></select></label>
-      <label for="main-model">模型名称<input id="main-model" type="text" autocomplete="off" placeholder="例如 deepseek-v4-pro"></label>
+      <h3>通用对话 / Teacher 模型</h3>
+      <label for="main-model">模型名称<input id="main-model" type="text" autocomplete="off" placeholder="例如 glm-4.5-flash"></label>
       <label for="main-base">接口地址<input id="main-base" type="text" autocomplete="off" placeholder="例如 https://api.example.com/v1"></label>
       <label for="main-format" id="main-format-row">接口格式<select id="main-format"><option value="chat_completions">Chat Completions</option><option value="responses">Responses</option></select></label>
       <label for="main-key">API Key<input id="main-key" type="password" autocomplete="off" placeholder="留空保持不变"></label>
-    </section>
-    <section class="model-block">
-      <h3>Teacher 模型</h3>
-      <label for="teacher-model">模型名称<input id="teacher-model" type="text" autocomplete="off"></label>
-      <label for="teacher-base">接口地址<input id="teacher-base" type="text" autocomplete="off"></label>
-      <label for="teacher-key">API Key<input id="teacher-key" type="password" autocomplete="off" placeholder="留空保持不变"></label>
     </section>
     <section class="model-block">
       <h3>Student 模型</h3>

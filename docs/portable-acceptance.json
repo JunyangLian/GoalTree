@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-10T14:06:00+08:00",
+  "generated_at": "2026-12-10T17:40:00+08:00",
   "artifact": {
     "exe": "dist/GoalTree/GoalTree.exe",
-    "exe_bytes": 10498331,
-    "exe_sha256": "AE00DF5C5C69B45D86B4E6B26D6A83036A2CB803CF42F9516D65055A98D611BA",
+    "exe_bytes": 10498398,
+    "exe_sha256": "AFAE4FA095A5FA72E4BB651C82DCD96BB3BC39AB91A67B62B51A28914A9B480E",
     "zip": "dist/GoalTree-windows-x64.zip",
-    "zip_bytes": 57557724,
-    "zip_sha256": "0D3ABD0E8383A198D83A36C255A7864E18E2734F8CA2AEB2599B534E58A13B7C",
+    "zip_bytes": 57558650,
+    "zip_sha256": "ED3DAF789B192CA47D873A1320853A551BE4E328AEFF5FDB4AF422F82F213C2E",
     "zip_entries": 1280,
     "zip_top_level": ["GoalTree.exe", "_internal"],
     "zip_excludes": [".env", ".pico", "results", "artifacts", "benchmarks", "tests", "docs", "scripts", "logs"]
@@ -31,7 +31,7 @@
     "external_browser_opened": false,
     "default_workspace": "%USERPROFILE%\\Documents\\GoalTree",
     "workspace_switching": "sidebar 工作区 → ＋ 打开文件夹…",
-    "model_settings": "sidebar bottom-left 模型设置 → 通用对话 / Teacher / Student",
+    "model_settings": "sidebar bottom-left 模型设置 → 通用对话 / Teacher（合并为一个配置）+ Student",
     "workflow_panel": "generic published-workflow selector only; no demo cases or generate-candidate controls"
   },
   "checks": {
@@ -60,7 +60,9 @@
       "persisted_file": "%LOCALAPPDATA%\\GoalTree\\models.json",
       "invalid_http_endpoint_rejected": 400,
       "restart_kept_settings": true,
-      "packaged_save_used_isolated_localappdata": true
+      "packaged_save_used_isolated_localappdata": true,
+      "merged_teacher_mirrors_main": true,
+      "merged_note": "The packaged GET /api/models returns teacher identical to main (model, base_url, has_key) after a save without a teacher block."
     },
     "real_model_run": {
       "provider": "BigModel OpenAI-compatible",
@@ -88,6 +90,49 @@
       "notes": "The DeepSeek key found in the local .env returned HTTP 402 insufficient balance; the real run used the BigModel key with glm-4.5-flash.",
       "packaging_fix": "goaltree.scientific was excluded from the first portable build and caused 'No module named goaltree'; it is now bundled and the real run passed.",
       "workspace_switch_fix": "Workspaces opened through the sidebar now inherit the real workflow mode instead of being treated as offline."
+    },
+    "full_workflow_flow": {
+      "app": "packaged dist/GoalTree/GoalTree.exe (embedded WebView2)",
+      "workspace": "<LOCALAPPDATA>/Temp/gt-fullflow",
+      "workspace_id": "ws_3107a0c4eb0104865047",
+      "roles_mode": "real",
+      "teacher": "glm-4-flash (BigModel)",
+      "student": "Qwen/Qwen3.5-4B (SiliconFlow)",
+      "teach": {
+        "endpoint": "POST /api/workflows/teach",
+        "status": 200,
+        "candidate_status": "candidate",
+        "candidate_id": "cand_7bf76418a5964cc5",
+        "admission": "passed",
+        "admission_cases": ["duplicate_sku_without_source_line: passed",
+                            "duplicate_sku_explicit_line_2: passed"],
+        "rules_sha256": "64ca96c2d059a3e8fdb54857b4e03ae9d74b50f4159cc82ba0a9da1bac6f3434"
+      },
+      "publish": {
+        "endpoint": "POST /api/workflows/candidates/cand_7bf76418a5964cc5/publish",
+        "status": 200,
+        "workflow": "verified-retail-after-sales-review v1",
+        "workflow_sha256": "3782237e86303581dbfaaee00f094e5ed2b1cc750a63e2cd036688da53a3d9fc"
+      },
+      "run": {
+        "task_id": "123a4c2fb4e66cc4177c8e53",
+        "approval": {"name": "write_file", "approved": true},
+        "status": "completed",
+        "events": ["workflow_started", "workflow_planned", "approval_requested",
+                   "approval_resolved", "workflow_completed"],
+        "tokens": "415 input / 54 output",
+        "worker_note": "The Student model once returned invalid JSON; the frozen flow escalated to the Teacher and still completed.",
+        "output": "after_sales_review.json",
+        "result": {
+          "M1#A": "refund 2 x 100p = 200p, within_policy",
+          "M2#B": "hold, ambiguous_order_line (SKU B appears on lines 2 and 3 without an explicit source line)"
+        }
+      },
+      "notes": [
+        "glm-4.5-flash passed the demonstration but stalled (>180s) on the rule-extraction prompt, so the merged Teacher was switched to glm-4-flash for this run.",
+        "The demonstration prompt now states the exact evidence reference forms (messages.json:<message_id>, orders.json:<order_id>:<line_no>, policy.json:<version>).",
+        "The temporary workspace and its registry entry were kept so the run can be inspected from the sidebar."
+      ]
     }
   },
   "previous_evidence": {

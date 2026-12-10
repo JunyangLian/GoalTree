@@ -1277,7 +1277,10 @@ class RepeatableRunner:
             'Use an exact reason code. For an eligible refund or exchange use within_policy. '
             'For rejection use already_cancelled or outside_window. For a hold use '
             'identity_unverified, insufficient_evidence, ambiguous_order_line, invalid_quantity '
-            'or manual_review, as appropriate. Sort evidence references lexicographically. '
+            'or manual_review, as appropriate. '
+            'Use exactly these evidence reference forms: "messages.json:<message_id>", '
+            '"orders.json:<order_id>:<line_no>", "policy.json:<policy_version>". '
+            'Sort evidence references lexicographically. '
             'Do not add prose or fields outside that object.\n\n'
             + json.dumps({'inputs': inputs}, ensure_ascii=False))
         from .privacy import PrivacyDenied

@@ -720,20 +720,15 @@ function installControls() {
   $('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send();}});
 }
 function modelStatus(text,error){const el=$('model-settings-status');if(!el)return;el.textContent=text||'';el.classList.toggle('error',!!error);}
-function toggleMainFormat(){const row=$('main-format-row');if(row)row.classList.toggle('hidden',$('main-provider').value!=='openai');}
 function fillModels(models){
-  const main=models.main||{},teacher=models.teacher||{},student=models.student||{};
-  $('main-provider').value=main.provider||'openai';
+  const main=models.main||{},student=models.student||{};
   $('main-model').value=main.model||'';
   $('main-base').value=main.base_url||'';
   $('main-format').value=main.api_format||'chat_completions';
   $('main-key').value='';$('main-key').placeholder=main.has_key?'已配置，留空保持不变':'未配置';
-  for(const [prefix,block] of [['teacher',teacher],['student',student]]){
-    $(prefix+'-model').value=block.model||'';
-    $(prefix+'-base').value=block.base_url||'';
-    $(prefix+'-key').value='';$(prefix+'-key').placeholder=block.has_key?'已配置，留空保持不变':'未配置';
-  }
-  toggleMainFormat();
+  $('student-model').value=student.model||'';
+  $('student-base').value=student.base_url||'';
+  $('student-key').value='';$('student-key').placeholder=student.has_key?'已配置，留空保持不变':'未配置';
 }
 async function openModelSettings(){
   const dialog=$('model-settings-dialog');if(!dialog)return;
@@ -746,11 +741,9 @@ async function saveModelSettings(){
   const button=$('save-model-settings');button.disabled=true;modelStatus('保存中…');
   try{
     const payload={
-      main:{provider:$('main-provider').value,model:$('main-model').value.trim(),
+      main:{provider:'openai',model:$('main-model').value.trim(),
             base_url:$('main-base').value.trim(),api_format:$('main-format').value,
             api_key:$('main-key').value},
-      teacher:{model:$('teacher-model').value.trim(),base_url:$('teacher-base').value.trim(),
-               api_key:$('teacher-key').value},
       student:{model:$('student-model').value.trim(),base_url:$('student-base').value.trim(),
                api_key:$('student-key').value},
     };
@@ -768,7 +761,6 @@ function bindModelSettings(){
   open.addEventListener('click',openModelSettings);
   $('close-model-settings').addEventListener('click',()=>$('model-settings-dialog').close());
   $('save-model-settings').addEventListener('click',saveModelSettings);
-  $('main-provider').addEventListener('change',toggleMainFormat);
 }
 async function init() {
   state.initializing=true; $('workspace-select').disabled=true; $('goals').inert=true; $('prompt').disabled=true; $('send').disabled=true; $('new-session').disabled=true;
