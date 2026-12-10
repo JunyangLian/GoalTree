@@ -73,6 +73,27 @@ tests/test_workflow_routing.py
 - Local run state under `benchmarks/**/{formal,smoke,workbench_verify}/*/_state`, `*_workspace`, `drift_*`, and historical `repeat_*` run directories.
 - Personal interview/resume notes matched by `.gitignore`.
 
+## Retail teacher→student closure (2026-12-09)
+
+Modified: `pico/retail_flow.py`, `pico/repeatable.py`, `pico/web.py`, `pico/runtime.py`,
+`pico/web_assets/app.js`, `README.md`, `tests/test_retail_flow.py`.
+
+New: `pico/retail_samples.py`; `tests/test_retail_workflow_teacher.py`,
+`tests/test_workbench_retail_workflow.py`, `tests/test_workbench_retail_resume.py`,
+`tests/test_retail_workflow_privacy.py`, `tests/test_workflow_roles.py`,
+`tests/test_context_overflow.py`; `scripts/retail_workflow_demo_support.py`,
+`scripts/run_retail_workflow_demo.py`, `scripts/verify_retail_workflow.py`,
+`scripts/verify_workbench_retail_fixes.py`; `docs/retail-workflow-evidence.json`,
+`docs/workbench-fix-evidence.json`, `docs/retail-workflow-fixes.md`.
+
+Candidate admission (2026-12-10): `pico/retail_admission.py` (host-owned
+challenge replay), `WorkflowCandidateStore` in `pico/repeatable.py`, teaching
+and publish endpoints in `pico/web.py`, candidate UI in `pico/web_assets/app.js`,
+`tests/test_retail_admission.py`, and updated README/demo docs.
+
+Verification: 88 targeted tests passed; `scripts/verify_workbench_retail_fixes.py`
+reported all six HTTP checks true, including the blocked negative candidate and rejected publication hashes.
+
 ## Verification for this scope
 
 ```

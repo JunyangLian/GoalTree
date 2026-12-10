@@ -1,0 +1,60 @@
+{
+  "mode": "real Workbench HTTP entry / scripted fixtures / no API key",
+  "privacy_denied": {
+    "http_status": 403,
+    "error": "隐私策略已在发送前阻止售后示范：core_external_forbidden",
+    "model_sends": 0
+  },
+  "privacy_allowed": {
+    "http_status": 200,
+    "teaching": "candidate",
+    "admission": "passed",
+    "invalid_publish_http_status": 409,
+    "candidate_visible_after_invalid_publish": false,
+    "task": "completed",
+    "model_sends": 4,
+    "rules_sha256": "4f990d5fa74f9615bfbec0a2522cec48747c83607058ccfdc886633bc2d9b4a4"
+  },
+  "candidate_blocked": {
+    "teaching_status": "blocked",
+    "candidate_status": "blocked",
+    "classification": "candidate_regression",
+    "failure": {
+      "case": "duplicate_sku_explicit_line_2",
+      "classification": "candidate_regression",
+      "item": "M1#84968A",
+      "line_no": 0,
+      "expected_line_no": 2,
+      "expected_decision": "refund",
+      "actual_decision": "hold",
+      "expected_reason": "within_policy",
+      "actual_reason": "ambiguous_order_line",
+      "field": "decision"
+    },
+    "candidate_in_catalog": false,
+    "baseline_default": true
+  },
+  "resume": {
+    "rejected_status": "failed",
+    "plan_id": "plan_ab1b6fe5be2596434986f7aa",
+    "resumed_status": "completed",
+    "same_plan": true,
+    "model_calls": 0,
+    "calls_delta": 0,
+    "output_exists": true
+  },
+  "budget": {
+    "status": "failed",
+    "error": "",
+    "answer": "上下文预算不足：压缩可选上下文后仍需 16274 字符，预算 12000 字符；已停止在模型调用之前。请缩小输入或提高上下文预算。",
+    "model_calls": 0
+  },
+  "checks": {
+    "core_blocked_before_send": true,
+    "authorized_data_runs": true,
+    "candidate_blocked_before_publish": true,
+    "invalid_publish_leaves_catalog_unchanged": true,
+    "resume_same_plan_zero_models": true,
+    "over_budget_stops_before_model": true
+  }
+}

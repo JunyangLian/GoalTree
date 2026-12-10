@@ -43,6 +43,49 @@ python benchmarks/material_archive_v03/workbench_verify/browser_acceptance.py
 - 截图：[部分交付](benchmarks/material_archive_v03/workbench_verify/browser_partial.png) · [续跑完成](benchmarks/material_archive_v03/workbench_verify/browser_completed.png)；逐项证据在 [browser_acceptance.json](benchmarks/material_archive_v03/workbench_verify/browser_acceptance.json)。
 - 已确认写入不会重复：续跑时相同归档标记为 `existing_verified`，不产生第二次写入；用户改动过的归档报冲突并保留用户内容。
 
+### 3. 教师示范 → 冻结规则 → 小模型复用（售后审核）
+
+~~~sh
+python -X utf8 scripts/run_retail_workflow_demo.py --port 8775 --open
+~~~
+
+工作台右侧「重复流程运行」的流程：
+
+1. **示范并生成候选规则**：选择售后示例，教师完成草案并生成结构化提取规则。宿主校验规则字段，再把候选与基础流程分别用同一组固定 Worker 提取结果回放两道同 SKU 订单行题。验收区显示失败题目、受影响订单行、预期/实际决定和原因。
+2. **发布通过的候选**：只有两道题的关键断言全部通过才允许发布；发布时核对候选哈希与验收记录。未通过候选保持隔离，不会进入可运行列表。
+3. **使用流程处理新任务**：发布前执行入口默认选中基础流程；发布后可以选择新版本。Worker 按规则抽取诉求、商品、数量和证据，程序核对订单归属、政策、金额和证据。结果页显示规则版本/哈希、各步骤模型、升级原因、逐项状态和 Token。
+
+规则只接受执行器支持的有限字段：`request_detection`、`evidence_types`、`line_selection`、`normalization`、`quantity_policy`。金额、身份、政策、审批和写入范围仍由宿主校验。负向示例使用上一轮真实冻结的 `unique_sku_only` 规则：源记录明确指定第 2 行时仍误暂缓，准入会拦截；正向示例改用 `source_order_line_for_duplicate_sku`，两道题通过后可以发布并运行。
+
+离线证据链（无需 API Key）：
+
+~~~sh
+python -X utf8 scripts/verify_retail_workflow.py --out docs/retail-workflow-evidence.json
+~~~
+
+输出记录冻结版本与规则哈希、实际发给 Worker 的请求摘要、规则原文是否进入请求、执行轨迹中的 `rules_sha256`、逐项退款/暂缓结果。当前夹具结果：教师规则 `4f990d5f…`，示例流程 `6c6d9a58…`，M1 退款、M2 重复 SKU 暂缓。
+
+真实模型通过环境变量启用，默认权重为 Teacher `deepseek-v4-1-flash-261017`、Worker `Qwen/Qwen3.5-4B`：
+
+~~~sh
+GOALTREE_TEACHER_MODEL=... GOALTREE_TEACHER_BASE_URL=... GOALTREE_TEACHER_KEY=...
+GOALTREE_WORKER_MODEL=...  GOALTREE_WORKER_BASE_URL=...  GOALTREE_WORKER_KEY=...
+~~~
+
+真实售后使用 Teacher 和 Worker 各自的端点与 Key。通用聊天读取下面的 `.env` 配置。显式离线演示和注入的测试客户端优先于角色环境变量。默认的 Ark DeepSeek 与 SiliconFlow Qwen 在售后链路使用非思考模式生成结构化回复。
+
+### 4. 隐私、续跑与上下文预算
+
+- 售后示范、规则生成、回放、Worker 提取和升级调用都激活现有隐私作用域，按实际输入文件与模型目的地做发送前校验。`messages.json` 标为 core 时，外部目的地会在请求发出前被阻止，审计记录保留规则与字节数。
+- 首次写入审批前持久化流程版本、输入目录与摘要、草案内容和哈希。拒绝写入、等待审批时宿主重启都可续跑；续跑核对原计划，输入变化和文件冲突直接拒绝，已存在的一致产物标记 `existing_verified`，模型调用为 0。
+- 上下文预算沿用现有分段裁剪顺序；压缩可选上下文后仍超限时，在模型调用前返回“上下文预算不足”并记录预算、实际大小和裁剪项。
+
+~~~sh
+python -X utf8 scripts/verify_workbench_retail_fixes.py
+~~~
+
+该脚本通过真实 Workbench HTTP 入口验证六项：core 文件外发在发送前被阻止、获准数据可执行、负向候选被准入拦截、错误发布哈希被拒绝、拒绝后按原计划续跑且零模型调用、超预算请求在调用前停止。结果写入 [workbench-fix-evidence.json](docs/workbench-fix-evidence.json)。
+
 ## 安装与真实模型
 
 需要 Python 3.10 或更高版本。上面的脚本化演示不需要任何 Key；需要真实模型时：

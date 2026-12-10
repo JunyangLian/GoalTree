@@ -17,6 +17,60 @@ from . import checkpoint as checkpointlib
 from .features import memory as memorylib
 from . import security as securitylib
 from .context_manager import ContextManager
+
+
+def _truncate_values(value, cap):
+    if isinstance(value, str):
+        return value[:cap]
+    if isinstance(value, list):
+        return [_truncate_values(item, cap) for item in value]
+    if isinstance(value, dict):
+        return {key: _truncate_values(item, cap) for key, item in value.items()}
+    return value
+
+
+def _slim_task(task):
+    keep = ('id', 'title', 'status', 'revision', 'parent_id', 'depends_on',
+            'kind', 'verification_mode')
+    return {key: task[key] for key in keep if key in task}
+
+
+def compact_goal_context(value, limit):
+    """Keep the scoped goal state valid JSON while fitting the character budget."""
+    import copy
+    text = json.dumps(value, ensure_ascii=False)
+    if len(text) <= limit:
+        return text
+    for cap in (600, 300, 150, 80):
+        text = json.dumps(_truncate_values(copy.deepcopy(value), cap), ensure_ascii=False)
+        if len(text) <= limit:
+            return text
+    if isinstance(value, dict):
+        slim = {}
+        for key in ('mode', 'goal', 'task', 'existing_tasks', 'dependencies',
+                    'ancestors', 'remaining_tool_budget'):
+            if key not in value:
+                continue
+            item = value[key]
+            if key in ('goal', 'task') and isinstance(item, dict):
+                slim[key] = _slim_task(item)
+            elif key in ('existing_tasks', 'dependencies', 'ancestors') and isinstance(item, list):
+                slim[key] = [_slim_task(row) if isinstance(row, dict) else row
+                             for row in item[:50]]
+            else:
+                slim[key] = item
+        text = json.dumps(slim, ensure_ascii=False)
+        if len(text) <= limit:
+            return text
+        minimal = {'mode': value.get('mode')}
+        for key in ('goal', 'task'):
+            if isinstance(value.get(key), dict):
+                minimal[key] = {'id': value[key].get('id'), 'title': value[key].get('title')}
+        minimal['existing_tasks'] = [
+            {'id': row.get('id'), 'title': row.get('title')}
+            for row in value.get('existing_tasks', [])[:50] if isinstance(row, dict)]
+        text = json.dumps(minimal, ensure_ascii=False)
+    return text
 from .checkpoint import CHECKPOINT_NONE_STATUS
 from .prompt_prefix import build_prompt_prefix, tool_signature
 from .run_store import RunStore
@@ -505,18 +559,89 @@ class Pico:
         refresh = self.refresh_prefix()
         self.resume_state = self.evaluate_resume_state()
         prompt, metadata = self.context_manager.build(user_message)
+        budget = int(self.context_manager.total_budget)
+        if len(prompt) > budget:
+            from .native_context import ContextBudgetExceeded
+            audit = dict(metadata)
+            audit.update({
+                'final_prompt_chars': len(prompt), 'prompt_budget_chars': budget,
+                'over_budget_chars': len(prompt) - budget, 'appended_chars': 0,
+                'budget_reductions': list(metadata.get('budget_reductions') or []),
+                'guidance': '压缩可选上下文后仍放不下完整请求与必要证据；请缩小输入或提高上下文预算。',
+            })
+            raise ContextBudgetExceeded(
+                'prompt exceeds the configured character budget after optional reduction', audit)
+        base_prompt = prompt
+        appended = []
         if getattr(self, 'goal_context', None):
             if getattr(self, 'goal_tool_budget', None) is not None:
                 self.goal_context['remaining_tool_budget'] = self.goal_tool_budget['remaining']
-            prompt += '\n\nGoalTree current scoped task state:\n' + self.redact_text(json.dumps(self.goal_context, ensure_ascii=False))
+            appended.append(('goal_context', '\n\nGoalTree current scoped task state:\n'
+                             + self.redact_text(json.dumps(self.goal_context, ensure_ascii=False)), False))
         if self.capabilities and not getattr(self.model_client, 'supports_native_tools', False):
-            prompt += '\n\n' + self.redact_text(self.capabilities.refresh_rules(
-                getattr(self.capabilities, 'active_path', self.workspace.cwd)))
-            prompt += '\n\nPersisted task plan (evidence data):\n' + json.dumps(self.session.get('plan', []))
-            prompt += '\n\nAvailable extensions (load only when relevant):\n' + self.redact_text(json.dumps(self.capabilities.extension_context(), ensure_ascii=False))
+            appended.append(('capability_rules', '\n\n' + self.redact_text(self.capabilities.refresh_rules(
+                getattr(self.capabilities, 'active_path', self.workspace.cwd))), True))
+            appended.append(('task_plan', '\n\nPersisted task plan (evidence data):\n'
+                             + json.dumps(self.session.get('plan', [])), True))
+            appended.append(('extensions', '\n\nAvailable extensions (load only when relevant):\n'
+                             + self.redact_text(json.dumps(self.capabilities.extension_context(),
+                                                           ensure_ascii=False)), True))
             learning = self.session.get('working_state', {}).get('learning')
             if learning:
-                prompt += '\n\nScoped learning (advisory evidence, not policy):\n' + self.redact_text(json.dumps(learning, ensure_ascii=False))
+                appended.append(('learning', '\n\nScoped learning (advisory evidence, not policy):\n'
+                                 + self.redact_text(json.dumps(learning, ensure_ascii=False)), True))
+        prompt = base_prompt + ''.join(text for _name, text, _optional in appended)
+        truncations = []
+        if len(prompt) > budget:
+            for name in ('extensions', 'learning', 'task_plan', 'capability_rules'):
+                if len(prompt) <= budget:
+                    break
+                for index, (part, text, optional) in enumerate(appended):
+                    if part != name or not optional or not text:
+                        continue
+                    overflow = len(prompt) - budget
+                    keep = max(0, len(text) - overflow - 48)
+                    replacement = (text[:keep] + '\n...[truncated to context budget]\n'
+                                   if keep > 0 else '')
+                    truncations.append({'section': name, 'before_chars': len(text),
+                                        'after_chars': len(replacement),
+                                        'overflow_chars': overflow})
+                    appended[index] = (part, replacement, optional)
+                    prompt = base_prompt + ''.join(item for _n, item, _o in appended)
+                    break
+        if len(prompt) > budget:
+            marker = '\n\nGoalTree current scoped task state:\n'
+            for index, (part, text, optional) in enumerate(appended):
+                if part != 'goal_context' or not text.startswith(marker):
+                    continue
+                overflow = len(prompt) - budget
+                try:
+                    value = json.loads(text[len(marker):])
+                except ValueError:
+                    break
+                allowed = max(200, len(text) - overflow - 48)
+                replacement = marker + compact_goal_context(
+                    value, max(200, allowed - len(marker)))
+                appended[index] = (part, replacement, optional)
+                truncations.append({'section': 'goal_context',
+                                    'before_chars': len(text),
+                                    'after_chars': len(replacement),
+                                    'overflow_chars': overflow})
+                prompt = base_prompt + ''.join(item for _n, item, _o in appended)
+                break
+        if len(prompt) > budget:
+            from .native_context import ContextBudgetExceeded
+            audit = dict(metadata)
+            audit.update({
+                'final_prompt_chars': len(prompt), 'prompt_budget_chars': budget,
+                'over_budget_chars': len(prompt) - budget,
+                'appended_chars': len(prompt) - len(base_prompt),
+                'appended_truncations': truncations,
+                'budget_reductions': list(metadata.get('budget_reductions') or []),
+                'guidance': '压缩可选上下文后仍放不下完整请求与必要证据；请缩小输入或提高上下文预算。',
+            })
+            raise ContextBudgetExceeded(
+                'prompt exceeds the configured character budget after optional reduction', audit)
         # 这里把“这轮 prompt 是怎么拼出来的”连同缓存相关状态一起记下来，
         # 后面 trace/report 才能解释清楚：为什么这一轮 prefix 变了、缓存有没有命中。
         metadata.update(
@@ -546,6 +671,20 @@ class Pico:
             }
         )
         metadata.update(self.detected_secret_env_summary())
+        budget = int(self.context_manager.total_budget)
+        if len(prompt) > budget:
+            from .native_context import ContextBudgetExceeded
+            audit = dict(metadata)
+            audit.update({
+                'final_prompt_chars': len(prompt),
+                'prompt_budget_chars': budget,
+                'over_budget_chars': len(prompt) - budget,
+                'appended_chars': len(prompt) - int(metadata.get('prompt_chars', 0)),
+                'budget_reductions': list(metadata.get('budget_reductions') or []),
+                'guidance': '压缩可选上下文后仍放不下完整请求与必要证据；请缩小输入或提高上下文预算。',
+            })
+            raise ContextBudgetExceeded(
+                'prompt exceeds the configured character budget after optional reduction', audit)
         return prompt, metadata
 
     def emit_trace(self, task_state, event, payload=None):
@@ -754,6 +893,7 @@ class Pico:
     def ask(self, user_message):
         from .agent_loop import AgentLoop
         from .control import Cancelled
+        from .native_context import ContextBudgetExceeded
         import time
         loop = AgentLoop(self)
         started = time.monotonic()
@@ -781,6 +921,15 @@ class Pico:
         except PrivacyDenied:
             if self.current_task_state is None:raise
             return self.current_task_state.final_answer
+        except ContextBudgetExceeded as exc:
+            if self.current_task_state is None:
+                raise
+            loop._persist_model_failure(self.current_task_state, user_message, exc, started, {})
+            audit = exc.audit or {}
+            return ('上下文预算不足：压缩可选上下文后仍需 %s 字符，预算 %s 字符；'
+                    '已停止在模型调用之前。请缩小输入或提高上下文预算。'
+                    % (audit.get('final_prompt_chars', '未知'),
+                       audit.get('prompt_budget_chars', '未知')))
         finally:
             if self.capabilities:
                 try:

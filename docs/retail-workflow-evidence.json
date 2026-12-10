@@ -1,0 +1,108 @@
+{
+  "mode": "scripted-offline / no API key",
+  "frozen": {
+    "name": "verified-retail-after-sales-review",
+    "version": 1,
+    "sha256": "6c6d9a588dc144aef22d5bdbb79aab4221cbe3d4a115ba96ba79a462f22fad3f",
+    "source": {
+      "demonstration": "verified",
+      "demonstration_sha256": "7ff8044bb614f0faf04a525b7542514bd7809a75de626a727102b5c20e364d69",
+      "rules_version": "retail-rules-v1",
+      "rules_sha256": "4f990d5fa74f9615bfbec0a2522cec48747c83607058ccfdc886633bc2d9b4a4",
+      "teacher_model": "offline-scripted-fixture / no LLM",
+      "worker_model": "offline-scripted-fixture / no LLM"
+    }
+  },
+  "rules": {
+    "version": "retail-rules-v1",
+    "sha256": "4f990d5fa74f9615bfbec0a2522cec48747c83607058ccfdc886633bc2d9b4a4",
+    "content": {
+      "request_detection": [
+        "Treat a message as a request when it asks for a refund or exchange of a product from a specific order.",
+        "Use the exact SKU from the matched order line; ignore product descriptions that are not an order line."
+      ],
+      "evidence_types": [
+        "messages.json",
+        "orders.json",
+        "policy.json",
+        "cancellations.json"
+      ],
+      "line_selection": "source_order_line_for_duplicate_sku",
+      "normalization": [
+        "fenced_json",
+        "wrapper_object_array",
+        "item_array"
+      ],
+      "quantity_policy": "stated_quantity_else_full_line"
+    }
+  },
+  "worker_request": {
+    "prompt_sha256": "99e055d5af074f5040db50ba64b95c92ac132de74efd352079e3998d46b97c7c",
+    "contains_rule_text": true,
+    "rule_text": "Treat a message as a request when it asks for a refund or exchange of a product from a specific order.",
+    "excerpt": "Extract every after-sales request from the customer messages. Return one item per requested product per message as {\"items\":[{\"message_id\":\"M1\",\"sku\":\"<exact sku>\",\"action\":\"refund|exchange\",\"quantity\":<positive integer>}]}. Use only the listed order lines. Do not decide eligibility, do not add policy or amounts, and return JSON only.\n\nTeacher extraction rules (retail-rules-v1):\n- Treat a message as a request when it asks for a refund or exchange of a product from a specific order.\n- Use the exact SKU from the matched order line; ignore product descriptions that are not an order line.\n- Cite only these source evidence types: messages.json, orders.json, policy.json, cancellations.json.\n- If one SKU appears on multiple order lines, use the source record's order line number (message.order_line_no) to choose the line. Never guess between duplicates.\n- Accepted reply shapes: fenced_json, wrapper_object_array, item_array, or one items object.\n- Quantity: use the stated quantity; otherwise the full quantity of the matched order line.\n\n{\"messages\": [{\"message_id\": \"M1\", \"order_id\": \"700001\", \"order_line_no\": null, \"text\": \"Please refund two red cups from order 700001.\"}, {\"message_id\": \"M2"
+  },
+  "execution": {
+    "trace": {
+      "stage": "retail_extract",
+      "rules_version": "retail-rules-v1",
+      "rules_sha256": "4f990d5fa74f9615bfbec0a2522cec48747c83607058ccfdc886633bc2d9b4a4",
+      "rules_applied": [
+        "evidence_types",
+        "line_selection",
+        "normalization",
+        "quantity_policy",
+        "request_detection"
+      ],
+      "line_selection": "source_order_line_for_duplicate_sku",
+      "prompt_sha256": "99e055d5af074f5040db50ba64b95c92ac132de74efd352079e3998d46b97c7c",
+      "actor": "primary",
+      "status": "completed",
+      "items": 2,
+      "skipped": 0,
+      "response_shape": "object",
+      "fallback_reason": null
+    },
+    "reviews": {
+      "M1#A": {
+        "order_id": "700001",
+        "line_no": 1,
+        "sku": "A",
+        "decision": "refund",
+        "quantity": 2,
+        "refund_pence": 200,
+        "policy_version": "v1",
+        "reason": "within_policy",
+        "evidence": [
+          "messages.json:M1",
+          "orders.json:700001:1",
+          "policy.json:v1"
+        ]
+      },
+      "M2#B": {
+        "order_id": "700001",
+        "line_no": 0,
+        "sku": "B",
+        "decision": "hold",
+        "quantity": 0,
+        "refund_pence": 0,
+        "policy_version": "v1",
+        "reason": "ambiguous_order_line",
+        "evidence": [
+          "messages.json:M2",
+          "orders.json:700001:2",
+          "orders.json:700001:3",
+          "policy.json:v1"
+        ]
+      }
+    },
+    "status": "completed"
+  },
+  "checks": {
+    "rules_frozen": true,
+    "rule_in_worker_request": true,
+    "trace_matches_frozen_rules": true,
+    "worker_completed_without_escalation": true,
+    "partial_delivery_visible": true
+  }
+}

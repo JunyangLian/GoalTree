@@ -6,6 +6,7 @@ checks, and persists what happened.
 """
 from __future__ import annotations
 
+import contextlib
 import fnmatch
 import hashlib
 import json
@@ -27,6 +28,7 @@ TEACHER = 'teacher'
 WORKER = 'worker'
 DISPATCH = 'dispatch_ledger'
 MATERIAL = 'material_archive'
+RETAIL = 'retail_after_sales'
 REASONS = ('missing_required', 'conflicting_required', 'unsupported_category',
            'archive_conflict', 'duplicate_id', 'invalid_amount', 'other')
 FIELD_ALIASES = {
@@ -63,7 +65,7 @@ class WorkflowStore:
         self.evolution = evolution or EvolutionStore(self.root)
 
     def freeze(self, workflow, *, source=None, session_id='', task_id='', run_id='',
-               evidence_paths=(), observation=''):
+               evidence_paths=(), observation='', make_current=True):
         clean = validate_workflow(workflow)
         name = slug(clean['name'])
         folder = self.directory / name
@@ -101,11 +103,26 @@ class WorkflowStore:
                 frozen['receipt_error'] = str(exc)
         path = folder / ('v%d.json' % version)
         path.write_text(json.dumps(frozen, ensure_ascii=False, indent=2), encoding='utf-8')
-        (self.directory / 'current.json').write_text(json.dumps({
-            'name': name, 'version': version, 'sha256': sha256,
-            'path': str(path.relative_to(self.root))}, ensure_ascii=False, indent=2),
-            encoding='utf-8')
+        if make_current:
+            (self.directory / 'current.json').write_text(json.dumps({
+                'name': name, 'version': version, 'sha256': sha256,
+                'path': str(path.relative_to(self.root))}, ensure_ascii=False, indent=2),
+                encoding='utf-8')
         return dict(frozen, path=str(path.relative_to(self.root)))
+
+    def _publication_matches(self, frozen):
+        source = frozen.get('source') or {}
+        candidate_id = source.get('candidate_id')
+        if not candidate_id:
+            return True
+        try:
+            candidate = WorkflowCandidateStore(self.root).load(candidate_id)
+        except (OSError, ValueError, RepeatableError):
+            return False
+        ref = candidate.get('workflow') or {}
+        return (candidate.get('status') == 'published'
+                and all(ref.get(key) == frozen.get(key) for key in ('name', 'version', 'sha256'))
+                and all(source.get(key) == candidate.get(key) for key in ('rules_sha256', 'acceptance_sha256')))
 
     def load(self, name, version=None):
         folder = self.directory / slug(name)
@@ -121,6 +138,8 @@ class WorkflowStore:
         frozen = json.loads(path.read_text(encoding='utf-8'))
         if frozen.get('sha256') != digest(frozen['workflow']):
             raise RepeatableError('workflow artifact failed its integrity check')
+        if not self._publication_matches(frozen):
+            raise RepeatableError('workflow candidate has no matching publication record')
         return frozen
 
     def list(self, limit=20):
@@ -131,6 +150,8 @@ class WorkflowStore:
             try:
                 frozen = json.loads(path.read_text(encoding='utf-8'))
             except (OSError, ValueError):
+                continue
+            if not self._publication_matches(frozen):
                 continue
             result.append({
                 'name': frozen.get('name'), 'version': frozen.get('version'),
@@ -384,6 +405,110 @@ def manifest_signature(manifest):
     return (manifest.get('batch'), tuple(sorted(rows)))
 
 
+class WorkflowCandidateStore:
+    """Teacher-rule candidates that cannot run until the host admits them."""
+
+    def __init__(self, root):
+        self.root = Path(root)
+        self.directory = self.root / '.pico/workflow_candidates'
+
+    def _path(self, candidate_id):
+        return self.directory / (checked_candidate_id(candidate_id) + '.json')
+
+    def create(self, *, family, base_workflow, rules, source_demonstration_sha256,
+               acceptance, workflow_name='verified-retail-after-sales-review'):
+        from .persistence import write_json_atomic
+        from .retail_flow import compile_rules
+        cleaned = compile_rules(rules)
+        candidate_id = 'cand_' + uuid.uuid4().hex[:16]
+        candidate = {
+            'schema': 'goaltree.workflow-candidate.v1',
+            'id': candidate_id,
+            'created_at': datetime.now().isoformat(timespec='seconds'),
+            'family': str(family),
+            'status': 'candidate' if acceptance.get('passed') else 'blocked',
+            'base_workflow': dict(base_workflow or {}),
+            'workflow_name': workflow_name,
+            'rules': cleaned,
+            'rules_sha256': digest(cleaned),
+            'source_demonstration_sha256': str(source_demonstration_sha256 or ''),
+            'acceptance': acceptance,
+            'acceptance_sha256': digest(acceptance),
+            'workflow': None,
+        }
+        candidate['candidate_sha256'] = digest(candidate)
+        self.directory.mkdir(parents=True, exist_ok=True)
+        write_json_atomic(self._path(candidate_id), candidate)
+        return candidate
+
+    def load(self, candidate_id):
+        path = self._path(candidate_id)
+        if path.is_symlink() or not path.is_file():
+            raise RepeatableError('unknown workflow candidate')
+        value = json.loads(path.read_text(encoding='utf-8'))
+        body = {key: item for key, item in value.items() if key != 'candidate_sha256'}
+        if value.get('candidate_sha256') != digest(body):
+            raise RepeatableError('workflow candidate failed its integrity check')
+        return value
+
+    def list(self, limit=50):
+        if not self.directory.exists():
+            return []
+        rows = []
+        for path in sorted(self.directory.glob('cand_*.json'), reverse=True)[:limit]:
+            try:
+                value = self.load(path.stem)
+            except (OSError, ValueError, RepeatableError):
+                continue
+            acceptance = value.get('acceptance') or {}
+            rows.append({
+                'id': value['id'], 'family': value.get('family'),
+                'status': value.get('status'), 'created_at': value.get('created_at'),
+                'rules_sha256': value.get('rules_sha256'),
+                'source_demonstration_sha256': value.get('source_demonstration_sha256'),
+                'base_workflow': value.get('base_workflow'),
+                'acceptance': acceptance,
+                'acceptance_sha256': value.get('acceptance_sha256'),
+                'candidate_sha256': value.get('candidate_sha256'),
+                'workflow': value.get('workflow'),
+            })
+        return rows
+
+    def ready_to_publish(self, candidate_id, candidate_sha256, acceptance_sha256):
+        value = self.load(candidate_id)
+        if value.get('status') == 'published':
+            raise RepeatableError('workflow candidate is already published')
+        if value.get('candidate_sha256') != candidate_sha256:
+            raise RepeatableError('workflow candidate hash does not match the acceptance record')
+        if value.get('acceptance_sha256') != acceptance_sha256:
+            raise RepeatableError('workflow acceptance hash does not match')
+        acceptance = value.get('acceptance') or {}
+        if acceptance.get('digest') != digest({key: item for key, item in acceptance.items()
+                                                if key != 'digest'}):
+            raise RepeatableError('workflow acceptance record failed its integrity check')
+        if not acceptance.get('passed'):
+            raise RepeatableError('workflow candidate did not pass acceptance')
+        return value
+
+    def publish(self, candidate_id, candidate_sha256, acceptance_sha256, workflow):
+        from .persistence import write_json_atomic
+        value = self.ready_to_publish(candidate_id, candidate_sha256, acceptance_sha256)
+        value['status'] = 'published'
+        value['workflow'] = dict(workflow or {})
+        value['published_at'] = datetime.now().isoformat(timespec='seconds')
+        value['candidate_sha256'] = digest({key: item for key, item in value.items()
+                                            if key != 'candidate_sha256'})
+        write_json_atomic(self._path(candidate_id), value)
+        return value
+
+
+def checked_candidate_id(value):
+    text = str(value or '')
+    if not re.fullmatch(r'cand_[0-9a-f]{16}', text):
+        raise ValueError('invalid candidate id')
+    return text
+
+
 class RepeatableRunner:
     """Stage orchestration for one flow; clients are injected per role."""
 
@@ -404,6 +529,7 @@ class RepeatableRunner:
         self.workflow = None
         self.last_trace = []
         self.material_trace = []
+        self.privacy_prefix = ''
         self.run_id = 'repeat_' + uuid.uuid4().hex[:16]
         self.created_at = datetime.now().isoformat(timespec='seconds')
 
@@ -1105,70 +1231,158 @@ class RepeatableRunner:
                      duration_ms=round((time.monotonic() - started) * 1000))
         return result
 
+    def _privacy_scope(self, inputs):
+        """Activate the existing privacy guard with the actual source files."""
+        from .privacy import CURRENT, PrivacyGuard, PrivacyStore, activate
+        if not self.root:
+            return contextlib.nullcontext()
+        store = PrivacyStore(self.root)
+        if not store.enabled:
+            return contextlib.nullcontext()
+        prefix = (self.privacy_prefix or '').strip('/')
+        sources = ['file:' + ((prefix + '/' + name) if prefix else name)
+                   for name in sorted(inputs)]
+        parent = CURRENT.get()
+        if parent is not None:
+            parent.observe(sources=sources)
+            return contextlib.nullcontext(parent)
+        guard = PrivacyGuard(store, ['artifact:workflow-retail'])
+        guard.observe(sources=sources)
+        return activate(guard)
+
     def _retail_extractor(self, role, stage):
         def call(prompt):
+            from .privacy import PrivacyDenied
             try:
                 text, _ = self._call(role, stage, prompt)
                 return text
+            except PrivacyDenied:
+                raise
             except Exception as exc:  # noqa: BLE001 - the flow escalates on an unusable reply
                 self._record(stage, role, 'failed', model='model-error', note=str(exc)[:200])
                 return ''
         return call
 
-    def learn_retail_contract(self, verified, inputs, output_paths):
-        from .retail_flow import (FAMILY, RetailFlowError, compile_retail_flow, execute_retail_flow,
-                                  policy_digest)
+    def demonstrate_retail(self, inputs, output_paths, reference=None):
+        """Teacher-authored demonstration, checked by the host before it is frozen."""
+        from .retail_flow import RetailFlowError, validate_review
 
         prompt = (
-            'Summarize the reusable extraction steps for the verified retail after-sales '
-            'demonstration and the conditions that should escalate to a second model. '
-            'Return only {"steps":["..."],"escalations":["..."]}. Keep 1-8 short items each. '
-            'Do not include order IDs, message IDs, SKUs or customer IDs in the summary.\n\n'
-            + json.dumps({'inputs': inputs, 'verified_demonstration': verified}, ensure_ascii=False))
+            'You are the teacher. Complete one verified after-sales demonstration. '
+            'Apply the versioned policy, order lines, cancellations and customer identity. '
+            'Return only {"reviews":{"<message_id>#<sku>":'
+            '{"order_id":"...","line_no":1,"sku":"...","decision":"refund|exchange|hold|reject",'
+            '"quantity":1,"refund_pence":0,"policy_version":"v1","reason":"...",'
+            '"evidence":["messages.json:...","orders.json:...:...","policy.json:..."]}}}. '
+            'Use an exact reason code. For an eligible refund or exchange use within_policy. '
+            'For rejection use already_cancelled or outside_window. For a hold use '
+            'identity_unverified, insufficient_evidence, ambiguous_order_line, invalid_quantity '
+            'or manual_review, as appropriate. Sort evidence references lexicographically. '
+            'Do not add prose or fields outside that object.\n\n'
+            + json.dumps({'inputs': inputs}, ensure_ascii=False))
+        from .privacy import PrivacyDenied
         started = time.monotonic()
         try:
-            text, call = self._call(TEACHER, 'learn', prompt)
+            with self._privacy_scope(inputs):
+                text, call = self._call(TEACHER, 'retail_demo', prompt)
+                value = _json_object(text)
+                validate_review(value)
+                if reference is not None and value != reference:
+                    raise RetailFlowError('demonstration does not match the independent reference')
+        except PrivacyDenied:
+            raise
+        except (RepeatableError, ValueError, KeyError, TypeError) as exc:
+            if 'call' in locals():
+                call.update(status='needs_review', note=str(exc)[:200])
+            else:
+                self._call_failure('retail_demo', TEACHER, started, exc)
+            return {'status': 'needs_review', 'reason': 'other', 'detail': str(exc)[:200]}
+        return {'status': 'completed',
+                'writes': {output_paths[0]: json.dumps(value, ensure_ascii=False)}}
+
+    def learn_retail_contract(self, verified, inputs, output_paths, profile=None, freeze=True):
+        from .retail_flow import (FAMILY, RULES_VERSION, RetailFlowError, compile_retail_flow,
+                                  execute_retail_flow, policy_digest, rules_digest)
+
+        prompt = (
+            'Extract the reusable extraction rules the worker must follow for this retail '
+            'after-sales workflow. Return only {"rules":{...},"escalations":["..."]}. '
+            'rules must contain exactly: request_detection (1-8 short strings describing how to '
+            'recognize refund/exchange requests), evidence_types (subset of messages.json, '
+            'orders.json, policy.json, cancellations.json; messages.json, orders.json and '
+            'policy.json are required), line_selection (source_order_line_for_duplicate_sku or '
+            'unique_sku_only), normalization (subset of fenced_json, wrapper_object_array, '
+            'item_array), quantity_policy (stated_quantity_else_full_line). When a SKU appears '
+            'on multiple order lines, request_detection must say to use the source record order '
+            'line number. Do not include order IDs, message IDs, SKUs or customer IDs.\n\n'
+            + json.dumps({'inputs': inputs, 'verified_demonstration': verified,
+                          **({'profile': profile} if profile else {})}, ensure_ascii=False))
+        from .privacy import PrivacyDenied
+        started = time.monotonic()
+        try:
+            with self._privacy_scope(inputs):
+                text, call = self._call(TEACHER, 'learn', prompt)
+        except PrivacyDenied:
+            raise
         except Exception as exc:  # noqa: BLE001 - retain failed capture telemetry
             self._call_failure('learn', TEACHER, started, exc)
             return {'status': 'needs_review', 'reason': 'other'}
         try:
-            value = _json_object(text)
-            if value.keys() != {'steps', 'escalations'}:
-                raise RetailFlowError('expected extraction steps and escalation conditions')
-            spec = compile_retail_flow({
-                'kind': FAMILY, 'version': 1,
-                'policy_sha256': policy_digest(inputs['policy.json']),
-                'extraction_version': 'messages-v1',
-                'steps': value['steps'], 'escalations': value['escalations'],
-            })
-            result, self.last_trace = execute_retail_flow(
-                spec, inputs, extractor=self._retail_extractor(TEACHER, 'retail_replay'))
-            actual = json.loads(result['writes']['after_sales_review.json']) if result.get('status') == 'completed' else None
-            expected = json.loads(verified['writes']['after_sales_review.json'])
-            if actual != expected:
-                raise RetailFlowError('compiled retail flow does not reproduce the verified demonstration')
+            with self._privacy_scope(inputs):
+                value = _json_object(text)
+                if value.keys() != {'rules', 'escalations'}:
+                    raise RetailFlowError('expected extraction rules and escalation conditions')
+                spec = compile_retail_flow({
+                    'kind': FAMILY, 'version': 1,
+                    'policy_sha256': policy_digest(inputs['policy.json']),
+                    'extraction_version': 'messages-v1',
+                    'steps': ['Bind orders, messages, cancellations and policy',
+                              'Extract requests with the frozen teacher rules',
+                              'Resolve each product to one order line',
+                              'Apply host policy, identity and amount checks'],
+                    'escalations': value['escalations'],
+                    'rules': value['rules'],
+                })
+                result, self.last_trace = execute_retail_flow(
+                    spec, inputs, extractor=self._retail_extractor(TEACHER, 'retail_replay'))
+                actual = json.loads(result['writes']['after_sales_review.json']) if result.get('status') == 'completed' else None
+                expected = json.loads(verified['writes']['after_sales_review.json'])
+                if actual != expected:
+                    raise RetailFlowError('compiled retail rules do not reproduce the verified demonstration')
+        except PrivacyDenied:
+            raise
         except (RepeatableError, ValueError, KeyError, TypeError) as exc:
             call.update(status='needs_review', note=str(exc)[:200])
-            return {'status': 'needs_review', 'reason': 'other'}
+            return {'status': 'needs_review', 'reason': 'other', 'detail': str(exc)[:200]}
         workflow = validate_workflow({
             'name': 'verified-retail-after-sales-review', 'family': FAMILY,
             'applicability': 'Versioned after-sales requests over real order lines with deterministic money and policy checks.',
             'steps': ['Bind the orders, cancellations, messages and versioned policy',
-                      'Extract each message request as product and action',
+                      'Extract each message request as product and action with the teacher rules',
                       'Resolve the requested product to one order line',
                       'Apply cancellation, identity, window, quantity and manual-review rules',
                       'Emit per-item decisions, amounts and evidence'],
             'parameters': ['Orders', 'Cancellations', 'Messages', 'Policy versions'],
             'outputs': list(output_paths),
-            'checks': ['Policy digest', 'Order-line localization', 'Exact integer amounts', 'Evidence references'],
+            'checks': ['Policy digest', 'Teacher rule validation', 'Order-line localization',
+                       'Exact integer amounts', 'Evidence references'],
             'escalations': value['escalations'] or ['Unusable extraction reply'],
             'executable': spec,
         })
-        frozen = WorkflowStore(self.root).freeze(
-            workflow, source={'demonstration': 'verified'},
-            session_id='workflow-' + slug(workflow['name'])) if self.root else None
+        source = {
+            'demonstration': 'verified',
+            'demonstration_sha256': digest(verified.get('writes') or {}),
+            'rules_version': RULES_VERSION,
+            'rules_sha256': rules_digest(spec['rules']),
+            'teacher_model': getattr(self.teacher, 'model', '') or '',
+            'worker_model': getattr(self.worker, 'model', '') or '',
+        }
+        frozen = (WorkflowStore(self.root).freeze(
+            workflow, source=source,
+            session_id='workflow-' + slug(workflow['name']))
+            if self.root and freeze else None)
         self.workflow = {'workflow': workflow, 'frozen': frozen}
-        return {'status': 'completed', 'workflow': workflow}
+        return {'status': 'completed', 'workflow': workflow, 'source': source}
 
     def execute_retail_contract(self, workflow, inputs, output_paths):
         from .retail_flow import RetailFlowError, compile_retail_flow, execute_retail_flow
@@ -1185,8 +1399,9 @@ class RepeatableRunner:
                      if worker is not None and self.teacher is not None
                      and self.enable_escalation and not self.offline else None)
         try:
-            result, self.last_trace = execute_retail_flow(spec, inputs, extractor=extractor,
-                                                          escalator=escalator)
+            with self._privacy_scope(inputs):
+                result, self.last_trace = execute_retail_flow(spec, inputs, extractor=extractor,
+                                                              escalator=escalator)
         except RetailFlowError as exc:
             self._record('execute', WORKER, 'needs_review', model='host:guard', note=str(exc))
             return {'status': 'needs_review', 'reason': 'conflicting_required'}

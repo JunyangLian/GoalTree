@@ -161,7 +161,7 @@ class Workbench:
     def __init__(self, workspace, factory=None, verification_command=None, model_timeout=180, max_new_tokens=None, shell_backend='host',
                  native_input_budget=32768, native_context_window=65536, harness_profile='classic', embedding_mode='off', model_factory=None, network_route='environment',load_env=True,web_access=False,search_backend='public',search_mcp=None,
                  web_output_chars=10000,web_result_chars=3800,web_read_lines=20,privacy_protection=False,
-                 approval_timeout=None):
+                 approval_timeout=None, workflow_offline=None):
         from .native_context import NativeContextBudget
         self.native_context_policy = NativeContextBudget(native_input_budget, native_context_window)
         from .web_context import WebBudget
@@ -214,6 +214,9 @@ class Workbench:
             "--ollama-timeout", str(model_timeout),
         ])
         self.make_model = model_factory or (lambda: _build_model_client(self.args))
+        self.workflow_injected = model_factory is not None
+        self.workflow_offline = (bool(model_factory) if workflow_offline is None
+                                 else bool(workflow_offline))
         self.model = self.make_model()
         from .context_tokens import policy_for_client
         self.native_context_policy = policy_for_client(self.model, native_input_budget, native_context_window)
@@ -298,6 +301,9 @@ class Workbench:
             "web_output_limits":self.web_budget_options,
             "repeatable": self.repeatable_runs(),
             "workflows": self.workflow_catalog(),
+            "workflow_demos": self.workflow_demos(),
+            "workflow_candidates": self.workflow_candidates(),
+            "workflow_roles": self.workflow_roles(),
             "demo": self.root == (Path(__file__).resolve().parent.parent / "examples/interview-demo"),
         }
 
@@ -308,7 +314,8 @@ class Workbench:
 
     def workflow_catalog(self):
         """Executable frozen flows that can run from the Workbench entry."""
-        from .repeatable import WorkflowStore
+        from .repeatable import MATERIAL, RETAIL, RepeatableError, WorkflowStore
+        from .retail_flow import RULES_VERSION, rules_digest
         try:
             store = WorkflowStore(self.root)
             items = store.list(100)
@@ -318,19 +325,169 @@ class Workbench:
         for item in items:
             try:
                 frozen = store.load(item['name'], item['version'])
-            except (OSError, ValueError, KeyError):
+            except (OSError, ValueError, KeyError, RepeatableError):
                 continue
             workflow = frozen.get('workflow') or {}
             executable = workflow.get('executable') or {}
-            if (workflow.get('family') != 'material_archive'
-                    or executable.get('kind') != 'material_archive'):
+            family = workflow.get('family')
+            if family not in {MATERIAL, RETAIL} or executable.get('kind') != family:
                 continue
+            rules = executable.get('rules') or {}
             result.append({
                 'name': item['name'], 'version': item['version'],
                 'sha256': item['sha256'], 'frozen_at': item.get('frozen_at', ''),
-                'family': workflow['family'],
+                'family': family,
+                'default': (family == RETAIL
+                            and workflow.get('name') == 'retail-after-sales-baseline'),
+                **({'rules_version': RULES_VERSION, 'rules_sha256': rules_digest(rules),
+                    'line_selection': rules.get('line_selection', '')}
+                   if family == RETAIL and rules else {}),
             })
         return result
+
+    def workflow_candidates(self):
+        from .repeatable import WorkflowCandidateStore
+        try:
+            return WorkflowCandidateStore(self.root).list(30)
+        except (OSError, ValueError, KeyError):
+            return []
+
+    def workflow_demos(self):
+        from .retail_samples import demo_cases
+        return demo_cases()
+
+    def _ensure_retail_baseline(self, workflow):
+        from .repeatable import WorkflowStore, digest
+        from .workflow_schema import validate_workflow
+        executable = {key: value for key, value in
+                      (workflow.get('executable') or {}).items() if key != 'rules'}
+        body = validate_workflow({**workflow, 'name': 'retail-after-sales-baseline',
+                                  'executable': executable})
+        store = WorkflowStore(self.root)
+        sha256 = digest(body)
+        for item in store.list(200):
+            if item.get('name') == body['name'] and item.get('sha256') == sha256:
+                return item
+        frozen = store.freeze(body, source={'origin': 'retail-demonstration-baseline'})
+        return {'name': frozen['name'], 'version': frozen['version'],
+                'sha256': frozen['sha256'], 'path': frozen['path'],
+                'frozen_at': frozen.get('frozen_at', '')}
+
+    def teach_workflow(self, data):
+        """Teacher demonstration -> candidate rules -> paired replay admissions."""
+        from .repeatable import RETAIL, RepeatableRunner, WorkflowCandidateStore, digest
+        from .retail_flow import RULES_VERSION, rules_digest
+        from .retail_admission import evaluate
+        from .retail_samples import DEMO_INPUTS, DEMO_REVIEW
+        family = str(data.get('family') or RETAIL)
+        case_id = str(data.get('case_id') or 'retail_teach_refund')
+        if family != RETAIL:
+            raise RequestError('当前只支持售后审核示范。')
+        if case_id not in {'retail_teach_refund', 'retail_teach_deprecated'}:
+            raise RequestError('未知的示范示例。')
+        inputs = dict(DEMO_INPUTS)
+        outputs = ['after_sales_review.json']
+        teacher, worker, roles = self._workflow_clients(self.make_model())
+        runner = RepeatableRunner(teacher, worker, root=self.root, family=RETAIL,
+                                  max_new_tokens=max(4096, self.max_new_tokens),
+                                  enable_worker=True, enable_escalation=True)
+        from .privacy import PrivacyDenied
+        try:
+            demo = runner.demonstrate_retail(inputs, outputs, reference=DEMO_REVIEW)
+            if demo.get('status') != 'completed':
+                raise RequestError('教师示范未通过：' + str(demo.get('detail') or demo.get('reason')))
+            learned = runner.learn_retail_contract(
+                demo, inputs, outputs, freeze=False,
+                profile='deprecated' if case_id == 'retail_teach_deprecated' else None)
+        except PrivacyDenied as exc:
+            raise RequestError('隐私策略已在发送前阻止售后示范：%s' % exc.rule, 403) from exc
+        if learned.get('status') != 'completed':
+            raise RequestError('规则校验或示范回放未通过：'
+                               + str(learned.get('detail') or learned.get('reason')))
+        workflow = learned['workflow']
+        rules = (workflow.get('executable') or {}).get('rules') or {}
+        baseline = self._ensure_retail_baseline(workflow)
+        base_executable = {key: value for key, value in
+                           (workflow.get('executable') or {}).items() if key != 'rules'}
+        acceptance = evaluate(base_executable, rules)
+        candidate = WorkflowCandidateStore(self.root).create(
+            family=RETAIL, base_workflow={'name': baseline['name'],
+                                          'version': baseline['version'],
+                                          'sha256': baseline['sha256']},
+            rules=rules, source_demonstration_sha256=digest(demo.get('writes') or {}),
+            acceptance=acceptance)
+        return {
+            'status': 'blocked' if not acceptance['passed'] else 'candidate',
+            'family': RETAIL, 'case_id': case_id, 'roles': roles,
+            'candidate': candidate, 'acceptance': acceptance, 'baseline': baseline,
+            'workflow': {'name': workflow['name'], 'family': RETAIL,
+                         'steps': workflow.get('steps'), 'checks': workflow.get('checks')},
+            'rules': {'version': RULES_VERSION, 'sha256': rules_digest(rules),
+                      'content': rules},
+            'calls': [{key: stage.get(key) for key in (
+                'stage', 'status', 'requested_model', 'response_model',
+                'duration_ms', 'input_tokens', 'output_tokens')}
+                for stage in runner.stages],
+        }
+
+    def demo_workflow(self, data):
+        """Compatibility alias: teaching now returns a candidate, never a frozen flow."""
+        return self.teach_workflow(data)
+
+    def publish_candidate(self, candidate_id, data):
+        with self.lock:
+            return self._publish_candidate(candidate_id, data)
+
+    def _publish_candidate(self, candidate_id, data):
+        from .repeatable import RepeatableError, WorkflowCandidateStore, WorkflowStore, digest
+        from .retail_admission import evaluate
+        from .workflow_schema import validate_workflow
+        store = WorkflowCandidateStore(self.root)
+        candidate_hash = str(data.get('candidate_sha256') or '')
+        acceptance_hash = str(data.get('acceptance_sha256') or '')
+        try:
+            candidate = store.ready_to_publish(candidate_id, candidate_hash, acceptance_hash)
+        except (RepeatableError, OSError, ValueError) as exc:
+            raise RequestError('候选规则无法发布：%s' % exc, 409) from exc
+        if candidate.get('status') != 'candidate':
+            raise RequestError('只有通过准入的候选规则才能发布。', 409)
+        base_ref = candidate.get('base_workflow') or {}
+        try:
+            base = WorkflowStore(self.root).load(base_ref['name'], base_ref['version'])
+        except (OSError, ValueError, KeyError, RepeatableError) as exc:
+            raise RequestError('候选绑定的基础流程不可用。', 409) from exc
+        if base.get('sha256') != base_ref.get('sha256'):
+            raise RequestError('候选绑定的基础流程哈希已变化。', 409)
+        base_executable = {key: value for key, value in
+                           (base.get('workflow') or {}).get('executable', {}).items()
+                           if key != 'rules'}
+        acceptance = evaluate(base_executable, candidate['rules'])
+        if acceptance.get('digest') != (candidate.get('acceptance') or {}).get('digest'):
+            raise RequestError('准入回放结果与候选记录不一致，请重新教学。', 409)
+        if not acceptance.get('passed'):
+            raise RequestError('候选规则未通过准入回放，不能发布。', 409)
+        workflow = validate_workflow({
+            **(base.get('workflow') or {}),
+            'name': candidate.get('workflow_name') or 'verified-retail-after-sales-review',
+            'executable': {**base_executable, 'rules': candidate['rules']},
+        })
+        frozen = WorkflowStore(self.root).freeze(workflow, source={
+            'candidate_id': candidate['id'],
+            'rules_sha256': candidate['rules_sha256'],
+            'acceptance_sha256': candidate['acceptance_sha256'],
+            'source_demonstration_sha256': candidate.get('source_demonstration_sha256', ''),
+        }, make_current=False)
+        try:
+            published = store.publish(candidate_id, candidate_hash, acceptance_hash, {
+                                          'name': frozen['name'], 'version': frozen['version'],
+                                          'sha256': frozen['sha256'], 'path': frozen['path']})
+        except RepeatableError as exc:
+            raise RequestError(str(exc), 409) from exc
+        return {'status': 'published', 'candidate': published,
+                'workflow': {'name': frozen['name'], 'version': frozen['version'],
+                             'sha256': frozen['sha256'],
+                             'path': frozen.get('path'),
+                             'family': frozen['workflow'].get('family')}}
 
     def recoverable_summaries(self):
         """User-facing descriptors for tasks interrupted by a host restart."""
@@ -375,8 +532,11 @@ class Workbench:
         return {'status': 'effect_confirmed', 'operations': rows,
                 'next_step': '已记录完成的操作不会重复执行；继续完成剩余步骤。'}
 
-    def _build_agent(self, session_id, policy, max_steps, coordinator=False):
-        model = self.make_model()
+    def _build_agent(self, session_id, policy, max_steps, coordinator=False, workflow=None):
+        if (workflow or {}).get('family') == 'retail_after_sales' and not self.workflow_offline:
+            _, model, _ = self._workflow_clients(None)
+        else:
+            model = self.make_model()
         if hasattr(model, "api_key") and not model.api_key:
             raise RequestError("请先在本地 .env 填入模型 API Key，然后重启工作台。")
         workspace = WorkspaceContext.build(self.root, repo_root_override=self.root,lightweight=coordinator)
@@ -454,25 +614,35 @@ class Workbench:
         if workflow_request is not None:
             if not isinstance(workflow_request, dict):
                 raise RequestError('流程运行参数必须是对象。')
+            if workflow_request.get('candidate_id'):
+                raise RequestError('候选规则在发布前不能直接运行；请先发布或选择基础流程。', 409)
             name = str(workflow_request.get('name', '')).strip()
             version = workflow_request.get('version')
             sha256 = str(workflow_request.get('sha256', '')).strip()
             if not name or type(version) is not int or version < 1:
                 raise RequestError('流程名称和整数版本是必需的。')
-            from .repeatable import WorkflowStore
+            from .repeatable import RepeatableError, WorkflowStore
             try:
                 frozen = WorkflowStore(self.root).load(name, version)
-            except (OSError, ValueError, KeyError) as exc:
+            except (OSError, ValueError, KeyError, RepeatableError) as exc:
                 raise RequestError('流程版本不存在或损坏。', 404) from exc
             if sha256 and sha256 != frozen.get('sha256'):
                 raise RequestError('流程哈希与当前版本不一致，请刷新后重试。', 409)
             workflow_body = frozen.get('workflow') or {}
             executable = workflow_body.get('executable') or {}
-            if (workflow_body.get('family') != 'material_archive'
-                    or executable.get('kind') != 'material_archive'):
+            from .repeatable import MATERIAL, RETAIL
+            if (workflow_body.get('family') not in {MATERIAL, RETAIL}
+                    or executable.get('kind') != workflow_body.get('family')):
                 raise RequestError('此流程类型不支持从工作台运行。')
             if not data.get('prompt'):
-                data['prompt'] = '按冻结流程整理当前材料归档批次'
+                data['prompt'] = ('按冻结流程审核当前售后批次'
+                                  if workflow_body.get('family') == RETAIL
+                                  else '按冻结流程整理当前材料归档批次')
+            input_dir = str(workflow_request.get('input_dir') or '').strip()
+            if input_dir:
+                relative = Path(input_dir)
+                if relative.is_absolute() or '..' in relative.parts:
+                    raise RequestError('输入目录必须是工作区内的相对路径。')
             resume_of = workflow_request.get('resume_of')
             if resume_of is not None:
                 resume_of = checked_id(resume_of)
@@ -550,6 +720,8 @@ class Workbench:
             if workflow_request is not None:
                 task.workflow_run = {
                     'name': name, 'version': version, 'sha256': frozen.get('sha256'),
+                    'family': (frozen.get('workflow') or {}).get('family'),
+                    'input_dir': input_dir,
                     'second_review': bool(data.get('second_review')),
                 }
                 if resume_of:
@@ -1068,6 +1240,7 @@ class Workbench:
             workflow = {'name': task.workflow_run['name'],
                         'version': task.workflow_run['version'],
                         'sha256': task.workflow_run.get('sha256', ''),
+                        'input_dir': task.workflow_run.get('input_dir', ''),
                         'resume_of': task.id,
                         'plan_id': task.workflow_plan['plan_id'],
                         'plan_digest': task.workflow_plan['digest']}
@@ -1263,7 +1436,9 @@ class Workbench:
         parent = getattr(task, 'parent_task', None)
         terminal_status = "failed"
         try:
-            agent = (self._build_agent(task.session_id, task.policy, task.max_steps,coordinator=bool(task.binding and task.binding['mode']=='assistant'))
+            agent = (self._build_agent(task.session_id, task.policy, task.max_steps,
+                                       coordinator=bool(task.binding and task.binding['mode'] == 'assistant'),
+                                       workflow=task.workflow_run)
                      if self.factory==self._build_agent else self.factory(task.session_id, task.policy, task.max_steps))
             agent.learning_trial = getattr(task, 'learning_trial', None)
             agent.defer_learning_activation = bool(parent)
@@ -1424,20 +1599,94 @@ class Workbench:
                         parent.child_agent = None
                     task.condition.notify_all()
 
+    @staticmethod
+    def _role_config(role):
+        model_default = ('deepseek-v4-1-flash-261017' if role == 'TEACHER'
+                         else 'Qwen/Qwen3.5-4B')
+        return {
+            'model': os.environ.get('GOALTREE_%s_MODEL' % role, '').strip() or model_default,
+            'base_url': os.environ.get('GOALTREE_%s_BASE_URL' % role, '').strip(),
+            'key': os.environ.get('GOALTREE_%s_KEY' % role, '').strip(),
+        }
+
+    def workflow_roles(self):
+        if self.workflow_offline:
+            model = getattr(self.model, 'model', '') or 'scripted-offline'
+            return {'mode': 'offline', 'teacher': model, 'worker': model,
+                    'configured': True, 'missing': []}
+        teacher, worker = self._role_config('TEACHER'), self._role_config('WORKER')
+        missing = [label for label, value in (
+            ('GOALTREE_TEACHER_BASE_URL', teacher['base_url']),
+            ('GOALTREE_TEACHER_KEY', teacher['key']),
+            ('GOALTREE_WORKER_BASE_URL', worker['base_url']),
+            ('GOALTREE_WORKER_KEY', worker['key'])) if not value]
+        return {'mode': 'real', 'teacher': teacher['model'], 'worker': worker['model'],
+                'configured': not missing, 'missing': missing}
+
+    def _workflow_clients(self, fallback):
+        """Explicit offline/injected clients win; real mode validates both roles."""
+        if self.workflow_offline:
+            return fallback, fallback, self.workflow_roles()
+        roles = self.workflow_roles()
+        if not roles['configured']:
+            raise RequestError('真实双模型配置缺少：' + '、'.join(roles['missing'])
+                               + '。请配置 Teacher/Worker 端点与 Key，或使用离线演示。')
+        teacher = self._workflow_teacher(fallback)
+        worker = self._workflow_worker(fallback)
+        # The retail contract expects short structured replies. Reserve the
+        # output budget for those replies on the supported provider/model pairs.
+        if (urlsplit(teacher.base_url).hostname == 'ark.cn-beijing.volces.com'
+                and teacher.model.startswith('deepseek-v4-1-flash-')):
+            teacher.chat_options['thinking'] = {'type': 'disabled'}
+        if (urlsplit(worker.base_url).hostname == 'api.siliconflow.cn'
+                and worker.model == 'Qwen/Qwen3.5-4B'):
+            worker.chat_options['enable_thinking'] = False
+        return teacher, worker, roles
+
     def _workflow_teacher(self, fallback):
         """Use the authorized Ark teacher for frozen-flow runs when configured."""
-        model = os.environ.get('GOALTREE_TEACHER_MODEL', '').strip()
-        base = os.environ.get('GOALTREE_TEACHER_BASE_URL', '').strip()
-        key = os.environ.get('GOALTREE_TEACHER_KEY', '').strip()
-        if model and base and key:
+        if self.workflow_offline:
+            return fallback
+        model = self._role_config('TEACHER')
+        if model['base_url'] and model['key']:
             from .providers.clients import OpenAICompatibleModelClient
             return OpenAICompatibleModelClient(
-                model=model, base_url=base, api_key=key, temperature=0.2,
-                timeout=self.args.openai_timeout, api_format='chat_completions')
+                model=model['model'], base_url=model['base_url'], api_key=model['key'],
+                temperature=0.2, timeout=self.args.openai_timeout,
+                api_format='chat_completions')
         return fallback
 
-    def _workflow_inputs(self, workflow):
+    def _workflow_worker(self, fallback):
+        """Use the pinned small worker for the local judgment branch."""
+        if self.workflow_offline:
+            return fallback
+        model = self._role_config('WORKER')
+        if model['base_url'] and model['key']:
+            from .providers.clients import OpenAICompatibleModelClient
+            return OpenAICompatibleModelClient(
+                model=model['model'], base_url=model['base_url'], api_key=model['key'],
+                temperature=0.2, timeout=self.args.openai_timeout,
+                api_format='chat_completions')
+        return fallback
+
+    def _workflow_inputs(self, workflow, input_dir=''):
         executable = workflow.get('executable') or {}
+        if executable.get('kind') == 'retail_after_sales':
+            from .retail_flow import FILE_KEYS
+            root = Path(self.root).resolve()
+            base = (root / input_dir).resolve() if input_dir else root
+            if not base.is_relative_to(root):
+                raise RequestError('输入目录越出工作区。')
+            inputs = {}
+            for name in FILE_KEYS:
+                path = base / name
+                if path.is_symlink() or not path.is_file():
+                    raise RequestError('售后输入缺少 %s。' % name)
+                try:
+                    inputs[name] = path.read_text(encoding='utf-8')
+                except (OSError, UnicodeError) as exc:
+                    raise RequestError('售后输入无法读取：%s' % name) from exc
+            return inputs
         inputs = {}
         root = Path(self.root).resolve()
         for key in ('index', 'materials'):
@@ -1583,6 +1832,91 @@ class Workbench:
             raise RequestError('本批次计划中的清单校验失败。', 409)
         return plan
 
+    def _persist_retail_plan(self, task, frozen, runner, content, inputs_sha256,
+                             input_dir, output_path):
+        """Persist the retail draft before the first write approval."""
+        import hashlib
+        import secrets
+        from .persistence import write_json_atomic
+        plan_id = 'plan_' + secrets.token_hex(12)
+        sha256 = hashlib.sha256(content.encode('utf-8')).hexdigest()
+        plan = {
+            'version': 1, 'kind': 'retail_after_sales', 'plan_id': plan_id,
+            'created_at': now(), 'task_id': task.id, 'run_id': runner.run_id,
+            'workflow': {'name': frozen['name'], 'version': frozen['version'],
+                         'sha256': frozen['sha256']},
+            'input_dir': input_dir, 'inputs_sha256': inputs_sha256,
+            'draft': {'path': output_path, 'sha256': sha256, 'content': content},
+            'writes': [{'path': output_path, 'kind': 'draft',
+                        'sha256': sha256, 'content': content}],
+        }
+        plan['digest'] = self._plan_digest(plan)
+        path = self._workflow_plan_path(plan_id)
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            if path.exists():
+                raise RequestError('计划标识冲突，已停止在写入之前。', 409)
+            write_json_atomic(path, plan)
+        except RequestError:
+            raise
+        except (OSError, ValueError) as exc:
+            raise RequestError('无法持久化售后草案计划，已停止在写入之前。', 500) from exc
+        task.workflow_plan = {'plan_id': plan_id, 'digest': plan['digest'],
+                              'path': path.relative_to(self.root).as_posix()}
+        return plan
+
+    def _load_retail_workflow_plan(self, ref, frozen, inputs_sha256, input_dir):
+        import hashlib
+        if not isinstance(ref, dict) or not ref.get('plan_id'):
+            raise RequestError('该任务没有持久化计划，不能自动续跑；请核对现有文件后重新运行。', 409)
+        plan_id = checked_id(ref['plan_id'])
+        path = self._workflow_plan_path(plan_id)
+        if path.is_symlink() or not path.is_file():
+            raise RequestError('本批次计划文件缺失，不能自动续跑。', 409)
+        try:
+            plan = json.loads(path.read_text(encoding='utf-8'))
+        except (OSError, ValueError) as exc:
+            raise RequestError('本批次计划损坏，不能自动续跑。', 409) from exc
+        actual = self._plan_digest(plan)
+        if actual != plan.get('digest') or actual != ref.get('digest'):
+            raise RequestError('本批次计划完整性校验失败，不能自动续跑。', 409)
+        if (plan.get('version') != 1 or plan.get('kind') != 'retail_after_sales'
+                or plan.get('plan_id') != plan_id):
+            raise RequestError('本批次计划版本或标识不匹配。', 409)
+        origin_id = str(plan.get('task_id', ''))
+        if not ID_PATTERN.fullmatch(origin_id):
+            raise RequestError('本批次计划没有绑定有效的原始任务。', 409)
+        origin_path = self.root / '.pico/web/tasks' / (origin_id + '.json')
+        if origin_path.is_symlink() or not origin_path.is_file():
+            raise RequestError('计划绑定的原始任务快照缺失，不能自动续跑。', 409)
+        try:
+            origin = json.loads(origin_path.read_text(encoding='utf-8'))
+        except (OSError, ValueError) as exc:
+            raise RequestError('计划绑定的原始任务快照损坏，不能自动续跑。', 409) from exc
+        origin_ref = origin.get('workflow_plan') or {}
+        if (origin_ref.get('plan_id') != plan_id
+                or origin_ref.get('digest') != plan.get('digest')):
+            raise RequestError('计划与原始任务不匹配，不能自动续跑。', 409)
+        expected_workflow = {'name': frozen['name'], 'version': frozen['version'],
+                             'sha256': frozen['sha256']}
+        if plan.get('workflow') != expected_workflow:
+            raise RequestError('本批次计划与当前冻结流程版本不一致。', 409)
+        if plan.get('input_dir', '') != input_dir:
+            raise RequestError('续跑输入目录已变化，请核对后重新运行。', 409)
+        if plan.get('inputs_sha256') != inputs_sha256:
+            raise RequestError('续跑输入已变化，请核对后重新运行；不会重新生成草案。', 409)
+        draft = plan.get('draft') or {}
+        content = draft.get('content')
+        if (not isinstance(content, str)
+                or hashlib.sha256(content.encode('utf-8')).hexdigest() != draft.get('sha256')):
+            raise RequestError('本批次计划中的草案内容校验失败。', 409)
+        writes = plan.get('writes') or []
+        if (not writes or writes[0].get('path') != draft.get('path')
+                or writes[0].get('sha256') != draft.get('sha256')
+                or not isinstance(writes[0].get('content'), str)):
+            raise RequestError('本批次计划中的写入内容校验失败。', 409)
+        return plan
+
     def _workflow_plan_block_reason(self, task):
         """Synchronous resume preflight: no model, no writes, clear blocker."""
         ref = getattr(task, 'workflow_plan', None)
@@ -1596,8 +1930,13 @@ class Workbench:
                     and frozen.get('sha256') != task.workflow_run['sha256']):
                 return '冻结流程哈希已变化，不能自动续跑。'
             workflow = frozen.get('workflow') or {}
-            inputs = self._workflow_inputs(workflow)
-            plan = self._load_workflow_plan(ref, frozen, self._inputs_digest(inputs))
+            input_dir = (task.workflow_run or {}).get('input_dir', '')
+            inputs = self._workflow_inputs(workflow, input_dir)
+            if (workflow.get('executable') or {}).get('kind') == 'retail_after_sales':
+                plan = self._load_retail_workflow_plan(
+                    ref, frozen, self._inputs_digest(inputs), input_dir)
+            else:
+                plan = self._load_workflow_plan(ref, frozen, self._inputs_digest(inputs))
         except RequestError as exc:
             return str(exc)
         except (OSError, ValueError, KeyError) as exc:
@@ -1610,18 +1949,208 @@ class Workbench:
                                 for op in unresolved)
                     + '。请先在治理入口核对。')
         for item in plan.get('writes') or []:
-            if item.get('kind') != 'archive':
+            if item.get('kind') not in {'archive', 'draft'}:
                 continue
             target = self.root / item['path']
             if target.is_symlink() or not target.is_file():
                 continue
             try:
                 if target.read_bytes() != str(item['content']).encode('utf-8'):
-                    return ('已归档文件与计划不一致：%s。已保留现有文件，不会覆盖。'
-                            % item['path'])
+                    label = '售后草案' if item.get('kind') == 'draft' else '已归档文件'
+                    return ('%s与计划不一致：%s。已保留现有文件，不会覆盖。'
+                            % (label, item['path']))
             except OSError:
-                return '无法读取已归档文件：' + item['path']
+                return '无法读取计划目标文件：' + item['path']
         return ''
+
+    def _execute_retail_workflow(self, task, agent, task_event, frozen, workflow):
+        """Run a frozen retail flow with the teacher rules, then use the normal write gate."""
+        from collections import Counter
+        from .repeatable import RETAIL, RepeatableRunner
+        from .retail_flow import (OUTPUT, RULES_VERSION, rules_digest,
+                                  validate_review)
+        from .task_state import TaskState
+        executable = workflow.get('executable') or {}
+        rules = executable.get('rules') or {}
+        inputs = self._workflow_inputs(workflow, (task.workflow_run or {}).get('input_dir', ''))
+        outputs = [path for path in (workflow.get('outputs') or []) if isinstance(path, str)]
+        if OUTPUT not in outputs:
+            outputs.append(OUTPUT)
+        import secrets
+        input_dir = (task.workflow_run or {}).get('input_dir', '')
+        inputs_sha256 = self._inputs_digest(inputs)
+        resume_of = task.workflow_run.get('resume_of') or ''
+        roles = self.workflow_roles()
+        plan, content, failure_reason = None, None, ''
+        trace, stages, calls, model_calls, known, escalation = [], [], [], [], [], None
+        if resume_of:
+            plan = self._load_retail_workflow_plan(task.workflow_plan, frozen,
+                                                   inputs_sha256, input_dir)
+            content = plan['draft']['content']
+            runner = RepeatableRunner(None, None, root=self.root, family=RETAIL, offline=True)
+            runner.run_id = 'resume_' + secrets.token_hex(8)
+            task_event('workflow_started', {
+                'name': frozen['name'], 'version': frozen['version'],
+                'sha256': frozen['sha256'], 'family': RETAIL,
+                'inputs': sorted(inputs), 'rules_version': RULES_VERSION,
+                'rules_sha256': rules_digest(rules), 'roles': roles,
+                'resume_of': resume_of, 'plan_id': plan['plan_id'],
+                'plan_digest': plan['digest'], 'model_calls_expected': 0})
+            task_event('workflow_planned', {
+                'plan_id': plan['plan_id'], 'digest': plan['digest'],
+                'writes': [plan['draft']['path']], 'resumed': True})
+        else:
+            teacher, worker, roles = self._workflow_clients(agent.model_client)
+            runner = RepeatableRunner(
+                teacher, worker, root=self.root, family=RETAIL,
+                max_new_tokens=max(2048, self.max_new_tokens),
+                enable_worker=True, enable_escalation=True,
+                enable_second=bool((task.workflow_run or {}).get('second_review')))
+            runner.privacy_prefix = input_dir
+            task_event('workflow_started', {
+                'name': frozen['name'], 'version': frozen['version'],
+                'sha256': frozen['sha256'], 'family': RETAIL,
+                'inputs': sorted(inputs), 'rules_version': RULES_VERSION,
+                'rules_sha256': rules_digest(rules), 'roles': roles,
+                'line_selection': rules.get('line_selection', '')})
+            result = runner.execute_retail_contract(workflow, inputs, outputs)
+            trace = list(getattr(runner, 'last_trace', []) or [])
+            stages = list(getattr(runner, 'stages', []) or [])
+            calls = [stage for stage in stages if stage.get('role') in {'teacher', 'worker'}]
+            model_calls = [stage for stage in calls
+                           if stage.get('model') not in {'', 'offline', 'host:guard'}
+                           and not str(stage.get('model', '')).startswith(('engine:', 'host:'))]
+            known = [stage for stage in calls if isinstance(stage.get('input_tokens'), int)
+                     and isinstance(stage.get('output_tokens'), int)]
+            escalation = next((item for item in trace if item.get('actor') == 'escalated'), None)
+            content = (result.get('writes') or {}).get(OUTPUT)
+            if result.get('status') != 'completed' or not content:
+                failure_reason = str(result.get('reason') or 'conflicting_required')
+            else:
+                try:
+                    validate_review(json.loads(content))
+                except (ValueError, TypeError, json.JSONDecodeError) as exc:
+                    raise RequestError('售后草案格式校验失败：%s' % str(exc)[:160]) from exc
+                plan = self._persist_retail_plan(task, frozen, runner, content,
+                                                 inputs_sha256, input_dir, OUTPUT)
+                task_event('workflow_planned', {
+                    'plan_id': plan['plan_id'], 'digest': plan['digest'],
+                    'writes': [OUTPUT], 'resumed': False})
+        base = {
+            'name': frozen['name'], 'version': frozen['version'],
+            'sha256': frozen['sha256'], 'family': RETAIL, 'roles': roles,
+            'rules': {'version': RULES_VERSION, 'sha256': rules_digest(rules),
+                      'line_selection': rules.get('line_selection', ''),
+                      'request_detection': rules.get('request_detection') or [],
+                      'evidence_types': rules.get('evidence_types') or []},
+            'models': {stage.get('stage'): stage.get('model') for stage in calls
+                       if stage.get('stage')},
+            'escalation': {'used': escalation is not None,
+                           'reason': (escalation or {}).get('fallback_reason', '')},
+            'model_calls': len(model_calls),
+            'input_tokens': sum(stage['input_tokens'] for stage in known) if known else None,
+            'output_tokens': sum(stage['output_tokens'] for stage in known) if known else None,
+            'usage_reported': bool(known) and len(known) == len(calls),
+            'calls': [{'stage': stage.get('stage'), 'role': stage.get('role'),
+                       'model': stage.get('model'),
+                       'requested_model': stage.get('requested_model'),
+                       'response_model': stage.get('response_model'),
+                       'duration_ms': stage.get('duration_ms'),
+                       'input_tokens': stage.get('input_tokens'),
+                       'output_tokens': stage.get('output_tokens')}
+                      for stage in calls],
+            'trace': trace[:8], 'run_id': runner.run_id,
+            'inputs_sha256': inputs_sha256, 'resumed': bool(resume_of),
+            'resume_of': resume_of, 'input_dir': input_dir,
+            'plan_id': (plan or {}).get('plan_id', ''),
+            'plan_digest': (plan or {}).get('digest', ''),
+        }
+        if failure_reason or not content:
+            summary = dict(base, status='needs_review', reviews=[], held=0, items=0,
+                           reason=failure_reason or 'conflicting_required',
+                           writes=[], delivery={'written': 0, 'existing_verified': 0,
+                                                'rejected': 0, 'failed': 0})
+            task.workflow_summary = summary
+            task_event('workflow_partial', summary)
+            return ('冻结售后流程未生成草案：%s。可回到示范入口或检查输入。'
+                    % summary['reason']), 'failed'
+        try:
+            review = validate_review(json.loads(content))
+        except (ValueError, TypeError, json.JSONDecodeError) as exc:
+            raise RequestError('售后草案格式校验失败：%s' % str(exc)[:160]) from exc
+        state = TaskState.create(task.id, task.prompt, run_id=runner.run_id)
+        agent.current_task_state = state
+        agent.run_store.start_run(state)
+        target = self.root / OUTPUT
+        write_status = 'failed'
+        if target.is_symlink():
+            write_status = 'conflict'
+        elif target.exists():
+            try:
+                write_status = ('existing_verified'
+                                if target.read_text(encoding='utf-8') == content
+                                else 'conflict')
+            except (OSError, UnicodeError):
+                write_status = 'conflict'
+        elif not target.exists():
+            agent.execute_tool('write_file', {'path': OUTPUT, 'content': content})
+            metadata = dict(getattr(agent, '_last_tool_result_metadata', {}) or {})
+            tool_status = metadata.get('tool_status') or ''
+            write_status = ('committed' if tool_status == 'ok' else
+                            'rejected' if tool_status == 'rejected' else 'failed')
+        reviews = [dict(key=key, **item) for key, item in review['reviews'].items()]
+        held = [item for item in reviews if item.get('decision') == 'hold']
+        delivery = {'written': int(write_status == 'committed'),
+                    'existing_verified': int(write_status == 'existing_verified'),
+                    'rejected': int(write_status == 'rejected'),
+                    'failed': int(write_status == 'failed'),
+                    'conflicts': int(write_status == 'conflict')}
+        terminal = write_status in {'committed', 'existing_verified'}
+        summary = dict(base, status='completed' if terminal else 'needs_review',
+                       items=len(reviews), held=len(held), reviews=reviews,
+                       writes=[{'path': OUTPUT, 'status': write_status}],
+                       delivery=delivery)
+        task.run_id = runner.run_id
+        task.workflow_summary = summary
+        runner.save_run(self.root, status='completed' if terminal else 'needs_review',
+                        inputs=inputs, writes=[OUTPUT] if terminal else [],
+                        prompt=task.prompt, write_contents={OUTPUT: content} if terminal else {})
+        task_event('workflow_completed' if terminal else 'workflow_partial', summary)
+        decision_counts = Counter(item.get('decision') for item in reviews)
+        lines = []
+        if resume_of:
+            lines.append('继续原计划 %s：模型调用 0 次，草案沿用已持久化内容。'
+                         % str((plan or {}).get('plan_id', ''))[:19])
+        lines.append('流程 %s v%s（%s）· 规则 %s/%s。' % (
+            frozen['name'], frozen['version'], frozen['sha256'][:12],
+            RULES_VERSION, rules_digest(rules)[:12]))
+        lines.append('逐项请求 %d 条：退款 %d · 换货 %d · 暂缓 %d · 拒绝 %d。' % (
+            len(reviews), decision_counts.get('refund', 0), decision_counts.get('exchange', 0),
+            decision_counts.get('hold', 0), decision_counts.get('reject', 0)))
+        if escalation is not None:
+            lines.append('已按需升级 DeepSeek：%s。' % (
+                escalation.get('fallback_reason') or '主模型回复不可用'))
+        else:
+            lines.append('未升级：主模型提取通过，程序完成业务判定。')
+        names = {}
+        for stage in calls:
+            model = stage.get('model') or ''
+            if stage.get('role') and model and not str(model).startswith(('engine:', 'host:', 'offline')):
+                names.setdefault(stage['role'], model)
+        if names:
+            lines.append('本次模型：' + '；'.join('%s=%s' % (role, model)
+                                                for role, model in sorted(names.items())) + '。')
+        if held:
+            lines.append('暂缓：' + '；'.join(
+                '%s（%s）' % (item['key'], item.get('reason')) for item in held[:8]) + '。')
+        if summary['input_tokens'] is not None:
+            lines.append('Token：%d 输入 / %d 输出。' % (
+                summary['input_tokens'], summary['output_tokens']))
+        if write_status == 'conflict':
+            lines.append('现有草案与计划内容不一致，已保留现有文件且未覆盖；请核对后重新运行。')
+        elif not terminal:
+            lines.append('草案未写入：%s。' % write_status)
+        return '\n'.join(lines), ('completed' if terminal else 'failed')
 
     def _execute_workflow(self, task, agent, task_event):
         """Run a frozen material flow, then commit candidate writes via the existing tool gate."""
@@ -1634,10 +2163,12 @@ class Workbench:
         if task.workflow_run.get('sha256') and frozen.get('sha256') != task.workflow_run['sha256']:
             raise RequestError('流程哈希在运行前发生变化，请刷新后重试。', 409)
         workflow = frozen.get('workflow') or {}
+        if (workflow.get('executable') or {}).get('kind') == 'retail_after_sales':
+            return self._execute_retail_workflow(task, agent, task_event, frozen, workflow)
         if (workflow.get('family') != MATERIAL
                 or (workflow.get('executable') or {}).get('kind') != 'material_archive'):
             raise RequestError('此流程类型不支持材料归档。')
-        inputs = self._workflow_inputs(workflow)
+        inputs = self._workflow_inputs(workflow, (task.workflow_run or {}).get('input_dir', ''))
         inputs_sha256 = self._inputs_digest(inputs)
         second_review = bool(task.workflow_run.get('second_review'))
         resume_of = task.workflow_run.get('resume_of') or ''
@@ -2125,6 +2656,12 @@ def make_server(workbench, port=8765, workspace_manager=None):
                 path = urlsplit(self.path).path
                 if path == "/api/tasks":
                     return self.reply(202, workspace_manager.submit(workbench,data) if workspace_manager else workbench.submit(data))
+                if path in {'/api/workflows/demo', '/api/workflows/teach'}:
+                    return self.reply(200, workbench.teach_workflow(data))
+                workflow_parts = path.strip('/').split('/')
+                if (len(workflow_parts) == 5 and workflow_parts[:2] == ['api', 'workflows']
+                        and workflow_parts[2] == 'candidates' and workflow_parts[4] == 'publish'):
+                    return self.reply(200, workbench.publish_candidate(workflow_parts[3], data))
                 if path in {'/api/workspaces/open','/api/workspaces/pick'}:
                     if workspace_manager is None:raise RequestError('此服务未启用多工作区。')
                     try:id=workspace_manager.open(data.get('path')) if path.endswith('/open') else workspace_manager.pick(workbench)

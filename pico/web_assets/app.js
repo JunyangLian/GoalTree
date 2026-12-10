@@ -132,27 +132,88 @@ function renderConnection() {
 }
 async function refreshSessions() { /* Goal conversations replace the old session list. */ }
 async function refreshTree() { state.tree=await api('/api/tree'); renderTree(); }
+function renderCandidate(candidate) {
+  const card=node('div','repeat-run'), acceptance=candidate.acceptance||{}, base=candidate.base_workflow||{};
+  const status=candidate.status==='published'?'已发布':candidate.status==='blocked'?'已拦截':'待发布';
+  card.append(node('strong','',`候选规则 · ${status}`));
+  card.append(node('p','muted',`规则 ${String(candidate.rules_sha256||'').slice(0,12)} · 基础流程 ${base.name||''} v${base.version??'?'} · 验收 ${acceptance.classification||''}`));
+  for(const item of acceptance.cases||[])
+    card.append(node('p','progress-detail',`${item.case} · 基线 ${item.baseline} · 候选 ${item.candidate}`));
+  const failure=acceptance.failure;
+  if(failure)card.append(node('p','progress-detail',`失败 ${failure.case} · ${failure.item||''} · 行 ${failure.expected_line_no??'—'}→${failure.line_no??'—'} · 预期 ${failure.expected_decision||''} / 实际 ${failure.actual_decision||''} · ${failure.actual_reason||failure.reason||''}`));
+  const publish=node('button','primary-button','发布候选规则');
+  publish.disabled=candidate.status!=='candidate'||!acceptance.passed;
+  publish.addEventListener('click',async()=>{
+    publish.disabled=true;
+    try{
+      const result=await api(`/api/workflows/candidates/${candidate.id}/publish`,
+        {candidate_sha256:candidate.candidate_sha256,acceptance_sha256:candidate.acceptance_sha256});
+      toast(`已发布 ${result.workflow.name} v${result.workflow.version}。`);
+      state.repeatCandidate=null;
+      state.config=await api('/api/config').catch(()=>state.config);
+      await renderRepeatable();
+    }catch(error){toast(error.message);}
+    finally{publish.disabled=false;}
+  });
+  card.append(publish);
+  return card;
+}
 function renderRepeatable() {
   const panel=$('repeat-detail'); if(!panel)return;
   const rows=state.config?.repeatable||[], workflows=state.config?.workflows||[];
-  if(!rows.length && !workflows.length) { panel.classList.add('hidden'); panel.replaceChildren(); return; }
+  const demos=state.config?.workflow_demos||[];
+  if(!rows.length && !workflows.length && !demos.length) { panel.classList.add('hidden'); panel.replaceChildren(); return; }
   panel.replaceChildren(node('strong','','重复流程运行'));
+  if(demos.length) {
+    const controls=node('div','repeat-run'), select=document.createElement('select');
+    for(const demo of demos) {
+      const option=document.createElement('option');
+      option.value=`${demo.family}|${demo.id}`;
+      option.textContent=demo.title||demo.id;
+      select.append(option);
+    }
+    const button=node('button','primary-button','示范并生成候选规则');
+    button.addEventListener('click',async()=>{
+      button.disabled=true;
+      const [family,caseId]=select.value.split('|');
+      try {
+        const result=await api('/api/workflows/teach',{family,case_id:caseId});
+        state.repeatCandidate=result;
+        const acceptance=result.acceptance||{};
+        toast(acceptance.passed?'候选规则通过准入，可在下方发布。':'候选规则未通过准入，已拦截。');
+        state.config=await api('/api/config').catch(()=>state.config);
+        await renderRepeatable();
+      } catch(error) { toast(error.message); }
+      finally { button.disabled=false; }
+    });
+    controls.append(select,button); panel.append(controls);
+  }
+  const candidates=state.config?.workflow_candidates||[];
+  const candidate=state.repeatCandidate||candidates[0];
+  if(candidate) panel.append(renderCandidate(candidate));
   if(workflows.length) {
     const controls=node('div','repeat-run'), select=document.createElement('select');
+    let defaulted=false;
     for(const workflow of workflows) {
       const option=document.createElement('option');
-      option.value=`${workflow.name}|${workflow.version}|${workflow.sha256}`;
-      option.textContent=`${workflow.name} v${workflow.version}`;
+      option.value=`${workflow.name}|${workflow.version}|${workflow.sha256}|${workflow.family||''}`;
+      option.textContent=`${workflow.name} v${workflow.version}${workflow.default?'（基础流程）':''}`;
+      if(workflow.default){defaulted=true;}
       select.append(option);
+    }
+    if(defaulted) {
+      const first=workflows.find(workflow=>workflow.default);
+      select.value=`${first.name}|${first.version}|${first.sha256}|${first.family||''}`;
     }
     const second=node('label','muted'), box=document.createElement('input');
     box.type='checkbox'; second.append(box,document.createTextNode(' 启用针对性二次判定（实验）'));
     const run=node('button','primary-button','运行当前批次');
     run.addEventListener('click',async()=>{
       run.disabled=true;
-      const [name,version,sha256]=select.value.split('|');
+      const [name,version,sha256,family]=select.value.split('|');
+      const prompt=family==='retail_after_sales'?'按冻结流程审核当前售后批次':'按冻结流程整理当前材料归档批次';
       try {
-        const job=await api('/api/tasks',{prompt:'按冻结流程整理当前材料归档批次',policy:'ask',
+        const job=await api('/api/tasks',{prompt,policy:'ask',
           workflow:{name,version:Number(version),sha256},second_review:box.checked});
         state.taskId=job.id; state.latestJob=job; state.base=[{role:'user',content:job.prompt}];
         adoptGoal(job); if(isViewedJob(job))renderJob(job); setBusy(true); poll(job.id);
@@ -362,31 +423,47 @@ function activityCard(job) {
     if(models)card.append(node('p','progress-detail',models));
   }
   if(job.workflow_summary) {
-    const w=job.workflow_summary, sources=Object.entries(w.decision_sources||{}).map(([k,v])=>`${k}:${v}`).join(' · ');
-    card.append(node('p','progress-detail',`冻结流程 v${w.version} · ${w.sha256?.slice(0,12)||''} · 归档 ${w.archived} · 重复 ${w.duplicates} · 待核对 ${w.held} · ${Math.round((w.duration_ms||0)/1000)}秒`));
-    if(w.plan_id)card.append(node('p','progress-detail',`批次计划 ${String(w.plan_id).slice(0,19)} · ${w.resume_of?'续跑原计划':'新建计划'}${w.resume_of?` · 本次补写 ${w.written_files||0} 个文件 · 模型调用 ${w.model_calls||0} 次`:''}`));
-    if(w.delivery) {
-      const d=w.delivery;
-      card.append(node('p','progress-detail',`实际交付 已落盘 ${d.landed} · 新写入 ${d.written} · 已存在核对 ${d.existing_verified} · 拒绝 ${d.rejected} · 失败 ${d.failed} · 尚未尝试 ${d.not_attempted} · 冲突 ${d.conflicts}`));
+    const w=job.workflow_summary;
+    if(w.family==='retail_after_sales') {
+      const rules=w.rules||{}, escalation=w.escalation||{};
+      card.append(node('p','progress-detail',`售后流程 v${w.version} · ${String(w.sha256||'').slice(0,12)} · 规则 ${rules.version||''}/${String(rules.sha256||'').slice(0,12)} · 逐项 ${w.items||0} · 暂缓 ${w.held||0}`));
+      if(rules.line_selection)card.append(node('p','progress-detail',`重复 SKU 处理 ${rules.line_selection}`));
+      const roles=w.roles||{};
+      if(roles.mode)card.append(node('p','progress-detail',`角色 ${roles.mode} · Teacher ${roles.teacher||'—'} · Worker ${roles.worker||'—'}`));
+      const calls=(w.calls||[]).filter(call=>call.model&&!String(call.model).startsWith('engine:'))
+        .map(call=>`${call.stage}${call.role?'/'+call.role:''}: ${call.requested_model||call.model}${call.response_model?' → '+call.response_model:''}`).join('；');
+      if(calls)card.append(node('p','progress-detail',`模型调用 ${calls}`));
+      card.append(node('p','progress-detail',`升级 ${escalation.used?('已使用 · '+(escalation.reason||'')):'未使用（主模型提取通过）'}`));
+      for(const item of (w.reviews||[]).slice(0,12))
+        card.append(node('p','progress-detail',`${item.key} · ${item.decision} · ${item.reason||''} · 数量 ${item.quantity} · ${item.refund_pence||0} 便士 · 行 ${item.line_no||0} · ${(item.evidence||[]).join(' , ')}`));
+      if(w.input_tokens!=null)card.append(node('p','progress-detail',`Token ${w.input_tokens} 输入 / ${w.output_tokens} 输出`));
+    } else {
+      const sources=Object.entries(w.decision_sources||{}).map(([k,v])=>`${k}:${v}`).join(' · ');
+      card.append(node('p','progress-detail',`冻结流程 v${w.version} · ${w.sha256?.slice(0,12)||''} · 归档 ${w.archived} · 重复 ${w.duplicates} · 待核对 ${w.held} · ${Math.round((w.duration_ms||0)/1000)}秒`));
+      if(w.plan_id)card.append(node('p','progress-detail',`批次计划 ${String(w.plan_id).slice(0,19)} · ${w.resume_of?'续跑原计划':'新建计划'}${w.resume_of?` · 本次补写 ${w.written_files||0} 个文件 · 模型调用 ${w.model_calls||0} 次`:''}`));
+      if(w.delivery) {
+        const d=w.delivery;
+        card.append(node('p','progress-detail',`实际交付 已落盘 ${d.landed} · 新写入 ${d.written} · 已存在核对 ${d.existing_verified} · 拒绝 ${d.rejected} · 失败 ${d.failed} · 尚未尝试 ${d.not_attempted} · 冲突 ${d.conflicts}`));
+      }
+      if(w.manifest) {
+        const labels={committed:'已提交',existing_verified:'已存在且核对',rejected:'本轮被拒绝',failed:'写入失败',not_attempted:'尚未尝试',conflict:'冲突未提交'};
+        const m=w.manifest;
+        card.append(node('p','progress-detail',`清单 ${m.submitted?'已提交':(labels[m.status]||m.status||'未提交')}${m.previous_present?' · 保留旧清单':''}${m.error?' · '+m.error:''}`));
+      }
+      if(sources)card.append(node('p','progress-detail',`判断来源 ${sources}`));
+      if(w.input_tokens!=null)card.append(node('p','progress-detail',`Token ${w.input_tokens} 输入 / ${w.output_tokens} 输出`));
+      for(const item of (w.materials||[]).filter(item=>item.status==='held').slice(0,8))
+        card.append(node('p','progress-detail',`待核对 ${item.source} · ${item.reason||''} · ${item.evidence||item.note||'无证据'}${item.second?' · 二次判定：'+(item.second.result||''):''}`));
+      const deliveryLabels={existing_verified:'已存在且核对，未重复写入',rejected:'被拒绝',failed:'写入失败',not_attempted:'尚未尝试',conflict:'内容冲突，已保留现有文件'};
+      for(const item of (w.materials||[]).filter(item=>item.status==='archived'&&item.delivery&&item.delivery!=='committed').slice(0,8))
+        card.append(node('p','progress-detail',`归档 ${item.source} → ${item.archive_path||''} · ${deliveryLabels[item.delivery]||item.delivery}`));
+      for(const item of (w.materials||[]).filter(item=>item.status==='duplicate'&&item.main_landed!==undefined).slice(0,8))
+        card.append(node('p','progress-detail',`重复 ${item.source} · 主件${item.main_landed?'已落盘':'未落盘'}`));
+      if(w.writes?.length) {
+        const bad=w.writes.filter(item=>!['committed','existing_verified'].includes(item.status));
+        if(bad.length)card.append(node('p','progress-detail',`未完成：${bad.map(item=>item.path+'（'+(item.error||item.status)+'）').join('；')}`));
+      } else if(w.failures?.length) card.append(node('p','progress-detail',`写入未完成：${w.failures.map(item=>item.path+'（'+(item.error||item.status)+'）').join('；')}`));
     }
-    if(w.manifest) {
-      const labels={committed:'已提交',existing_verified:'已存在且核对',rejected:'本轮被拒绝',failed:'写入失败',not_attempted:'尚未尝试',conflict:'冲突未提交'};
-      const m=w.manifest;
-      card.append(node('p','progress-detail',`清单 ${m.submitted?'已提交':(labels[m.status]||m.status||'未提交')}${m.previous_present?' · 保留旧清单':''}${m.error?' · '+m.error:''}`));
-    }
-    if(sources)card.append(node('p','progress-detail',`判断来源 ${sources}`));
-    if(w.input_tokens!=null)card.append(node('p','progress-detail',`Token ${w.input_tokens} 输入 / ${w.output_tokens} 输出`));
-    for(const item of (w.materials||[]).filter(item=>item.status==='held').slice(0,8))
-      card.append(node('p','progress-detail',`待核对 ${item.source} · ${item.reason||''} · ${item.evidence||item.note||'无证据'}${item.second?' · 二次判定：'+(item.second.result||''):''}`));
-    const deliveryLabels={existing_verified:'已存在且核对，未重复写入',rejected:'被拒绝',failed:'写入失败',not_attempted:'尚未尝试',conflict:'内容冲突，已保留现有文件'};
-    for(const item of (w.materials||[]).filter(item=>item.status==='archived'&&item.delivery&&item.delivery!=='committed').slice(0,8))
-      card.append(node('p','progress-detail',`归档 ${item.source} → ${item.archive_path||''} · ${deliveryLabels[item.delivery]||item.delivery}`));
-    for(const item of (w.materials||[]).filter(item=>item.status==='duplicate'&&item.main_landed!==undefined).slice(0,8))
-      card.append(node('p','progress-detail',`重复 ${item.source} · 主件${item.main_landed?'已落盘':'未落盘'}`));
-    if(w.writes?.length) {
-      const bad=w.writes.filter(item=>!['committed','existing_verified'].includes(item.status));
-      if(bad.length)card.append(node('p','progress-detail',`未完成：${bad.map(item=>item.path+'（'+(item.error||item.status)+'）').join('；')}`));
-    } else if(w.failures?.length) card.append(node('p','progress-detail',`写入未完成：${w.failures.map(item=>item.path+'（'+(item.error||item.status)+'）').join('；')}`));
   }
   return card;
 }
