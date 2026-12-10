@@ -277,9 +277,9 @@ def main(argv=None):
             evidence['candidate_blocked']['candidate_status'] == 'blocked'
             and evidence['candidate_blocked']['classification'] == 'candidate_regression'
             and not evidence['candidate_blocked']['candidate_in_catalog']
-            and evidence['candidate_blocked']['baseline_default']
             and (evidence['candidate_blocked']['failure'] or {}).get('expected_line_no') == 2
             and (evidence['candidate_blocked']['failure'] or {}).get('line_no') == 0),
+        'baseline_default_before_publish': evidence['candidate_blocked']['baseline_default'],
         'invalid_publish_leaves_catalog_unchanged': (
             evidence['privacy_allowed']['invalid_publish_http_status'] == 409
             and not evidence['privacy_allowed']['candidate_visible_after_invalid_publish']),

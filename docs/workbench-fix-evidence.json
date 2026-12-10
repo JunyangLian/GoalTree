@@ -36,7 +36,7 @@
   },
   "resume": {
     "rejected_status": "failed",
-    "plan_id": "plan_ab1b6fe5be2596434986f7aa",
+    "plan_id": "plan_ce5083052ca0c055c44fe375",
     "resumed_status": "completed",
     "same_plan": true,
     "model_calls": 0,
@@ -53,6 +53,7 @@
     "core_blocked_before_send": true,
     "authorized_data_runs": true,
     "candidate_blocked_before_publish": true,
+    "baseline_default_before_publish": true,
     "invalid_publish_leaves_catalog_unchanged": true,
     "resume_same_plan_zero_models": true,
     "over_budget_stops_before_model": true
