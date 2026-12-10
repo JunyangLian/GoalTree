@@ -33,7 +33,7 @@ excludes = [
     'matplotlib', 'scipy', 'pandas', 'geopandas', 'pyarrow', 'sklearn',
     'datasets', 'sentence_transformers',
     'pico.evaluation', 'pico.improver', 'pico.improver_cli',
-    'goaltree.scientific', 'goaltree.improver', 'goaltree.learning',
+    'goaltree.improver', 'goaltree.learning',
     'pytest', 'tests', 'setuptools', 'pip',
 ]
 
