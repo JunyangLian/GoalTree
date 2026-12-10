@@ -2,11 +2,11 @@
   "generated_at": "2026-12-10T14:06:00+08:00",
   "artifact": {
     "exe": "dist/GoalTree/GoalTree.exe",
-    "exe_bytes": 10475797,
-    "exe_sha256": "114DC8E10102806F97DCC29310E466C76C42F66B85E1ED74D70F9F6E8EDC1D56",
+    "exe_bytes": 10480611,
+    "exe_sha256": "82ED2F8B4CCF8A706D9BC0523C92062E90BD579EE00E6524779189C71FB12A52",
     "zip": "dist/GoalTree-windows-x64.zip",
-    "zip_bytes": 57532878,
-    "zip_sha256": "E90E10DFAB2C3CC799A471E4F405F5BBF327CBA3EA596A0C6332EB0A7E8E182D",
+    "zip_bytes": 57541460,
+    "zip_sha256": "B5C99913DC07AECD895ED6677347CA7E0528EA09A0084148F082E3175BC85835",
     "zip_entries": 1280,
     "zip_top_level": ["GoalTree.exe", "_internal"],
     "zip_excludes": [".env", ".pico", "results", "artifacts", "benchmarks", "tests", "docs", "scripts", "logs"]
@@ -30,7 +30,8 @@
     "style": "graphite-on-paper tokens: #f9f9f9 chrome, #ffffff canvas, #0d0d0d ink, hairline borders, 10px radii, system font, no shadows",
     "external_browser_opened": false,
     "default_workspace": "%USERPROFILE%\\Documents\\GoalTree",
-    "workspace_switching": "sidebar 工作区 → ＋ 打开文件夹…"
+    "workspace_switching": "sidebar 工作区 → ＋ 打开文件夹…",
+    "model_settings": "sidebar bottom-left 模型设置 → 通用对话 / Teacher / Student"
   },
   "checks": {
     "direct_open": {
@@ -49,6 +50,16 @@
       "exit_code": 0,
       "port_released": true,
       "runtime_cleared": true
+    },
+    "model_settings": {
+      "packaged_dialog_opened": true,
+      "saved_without_restart": true,
+      "main_model_after_save": "pkg-main",
+      "roles_after_save": "pkg-t/pkg-s",
+      "persisted_file": "%LOCALAPPDATA%\\GoalTree\\models.json",
+      "invalid_http_endpoint_rejected": 400,
+      "restart_kept_settings": true,
+      "packaged_save_used_isolated_localappdata": true
     }
   },
   "previous_evidence": {

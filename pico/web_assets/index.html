@@ -26,7 +26,7 @@
     <button id="new-session" class="new-session" disabled>＋ 新对话</button>
     <button id="open-extensions" class="extensions-entry" aria-expanded="false" aria-controls="extensions-dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h5a2 2 0 1 1 4 0h5v5a2 2 0 1 0 0 4v5h-5a2 2 0 1 0-4 0H3v-5a2 2 0 1 1 0-4Z"/></svg>插件</button>
     <nav id="goals" aria-label="目标对话"><p class="muted small">正在读取…</p></nav>
-    <div class="sidebar-bottom"><span id="model-name"></span><small id="connection">连接中</small></div>
+    <div class="sidebar-bottom"><div class="model-line"><span id="model-name"></span><button id="open-model-settings" class="model-settings-button" type="button">模型设置</button></div><small id="connection">连接中</small></div>
   </aside>
   <main class="conversation-panel">
     <header class="conversation-header"><strong id="conversation-title">新对话</strong><div class="header-actions"><span id="session-badge"></span><button id="return-active" class="text-button hidden">返回当前对话</button><button id="cancel-task" class="text-button hidden">停止</button></div></header>
@@ -99,6 +99,34 @@
     <label for="workspace-path">或粘贴文件夹的绝对路径</label>
     <input id="workspace-path" type="text" placeholder="例如 D:\\Projects\\meeting-report" autocomplete="off">
     <div class="workspace-dialog-actions"><button id="close-workspace-dialog" class="secondary-button">取消</button><button id="open-workspace-path" class="primary-button">打开文件夹</button></div>
+  </dialog>
+  <dialog id="model-settings-dialog" class="model-settings-dialog" aria-labelledby="model-settings-title">
+    <strong id="model-settings-title">模型设置</strong>
+    <p class="model-settings-note">配置通用对话、Teacher 与 Student 模型。密钥只保存在本机，接口地址必须是 https 或本机 127.0.0.1。</p>
+    <div class="model-settings-body">
+    <section class="model-block">
+      <h3>通用对话</h3>
+      <label for="main-provider">服务类型<select id="main-provider"><option value="openai">OpenAI 兼容</option><option value="deepseek">DeepSeek</option><option value="anthropic">Anthropic</option></select></label>
+      <label for="main-model">模型名称<input id="main-model" type="text" autocomplete="off" placeholder="例如 deepseek-v4-pro"></label>
+      <label for="main-base">接口地址<input id="main-base" type="text" autocomplete="off" placeholder="例如 https://api.example.com/v1"></label>
+      <label for="main-format" id="main-format-row">接口格式<select id="main-format"><option value="chat_completions">Chat Completions</option><option value="responses">Responses</option></select></label>
+      <label for="main-key">API Key<input id="main-key" type="password" autocomplete="off" placeholder="留空保持不变"></label>
+    </section>
+    <section class="model-block">
+      <h3>Teacher 模型</h3>
+      <label for="teacher-model">模型名称<input id="teacher-model" type="text" autocomplete="off"></label>
+      <label for="teacher-base">接口地址<input id="teacher-base" type="text" autocomplete="off"></label>
+      <label for="teacher-key">API Key<input id="teacher-key" type="password" autocomplete="off" placeholder="留空保持不变"></label>
+    </section>
+    <section class="model-block">
+      <h3>Student 模型</h3>
+      <label for="student-model">模型名称<input id="student-model" type="text" autocomplete="off"></label>
+      <label for="student-base">接口地址<input id="student-base" type="text" autocomplete="off"></label>
+      <label for="student-key">API Key<input id="student-key" type="password" autocomplete="off" placeholder="留空保持不变"></label>
+    </section>
+    <p id="model-settings-status" class="model-settings-status" aria-live="polite"></p>
+    </div>
+    <div class="model-settings-actions"><button id="close-model-settings" class="secondary-button" type="button">取消</button><button id="save-model-settings" class="primary-button" type="button">保存</button></div>
   </dialog>
 </body>
 </html>

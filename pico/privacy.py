@@ -167,6 +167,23 @@ class PrivacyStore:
             pass
         return body
 
+    def add_model_destination(self, model_url):
+        """Record a user-selected model endpoint in the existing policy."""
+        self.safe()
+        if not self.enabled or not model_url:
+            return None
+        body = self.policy()
+        target = origin(model_url)
+        if any(d.get('origin') == target for d in body['destinations']):
+            return body
+        body['destinations'].append({
+            'origin': target, 'purposes': ['model'],
+            'max_level': 'core' if loopback(target) else 'general',
+            'local': loopback(target),
+        })
+        write_json_atomic(self.policy_path, body)
+        return body
+
     def policy(self):
         self.safe()
         try:

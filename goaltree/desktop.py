@@ -105,7 +105,13 @@ def build_app(workspace):
     if not path.is_dir():
         raise ValueError('工作区不存在或不可访问：%s' % path)
     remember_workspace(path)
-    return Workbench(path, harness_profile='workbench', load_env=True)
+    app = Workbench(path, harness_profile='workbench', load_env=True)
+    try:
+        from pico.model_settings import apply_saved
+        apply_saved(app)
+    except Exception:
+        logging.exception('saved model settings could not be applied')
+    return app
 
 
 def bind_server(app, preferred):

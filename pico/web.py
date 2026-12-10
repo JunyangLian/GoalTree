@@ -307,6 +307,30 @@ class Workbench:
             "demo": self.root == (Path(__file__).resolve().parent.parent / "examples/interview-demo"),
         }
 
+    def reload_model(self):
+        """Rebuild the chat client after the user edits model settings."""
+        from .cli import _build_model_client
+        from .context_tokens import policy_for_client
+        budget = self.native_context_policy.input_budget
+        window = self.native_context_policy.context_window
+        model = _build_model_client(self.args)
+        self.model = model
+        self.make_model = lambda: _build_model_client(self.args)
+        self.native_context_policy = policy_for_client(model, budget, window)
+        model.privacy_root = self.root
+        return model
+
+    def models_config(self):
+        from .model_settings import snapshot
+        return snapshot(self)
+
+    def set_models(self, data):
+        from .model_settings import save_and_apply
+        try:
+            return save_and_apply(self, data)
+        except ValueError as exc:
+            raise RequestError(str(exc)) from exc
+
     def repeatable_runs(self):
         """Frozen workflow, per-stage model and cost for the detail panel."""
         from .repeatable import recent_runs
@@ -2584,6 +2608,8 @@ def make_server(workbench, port=8765, workspace_manager=None):
                     return self.reply(200, (ASSETS / name).read_bytes(), kind + "; charset=utf-8")
                 if path == "/api/config":
                     return self.reply(200, {**workbench.config(),**(workspace_manager.config(workbench) if workspace_manager else {})})
+                if path == "/api/models":
+                    return self.reply(200, workbench.models_config())
                 if path == '/api/tree':
                     return self.reply(200, workbench.tree())
                 if path in {'/api/extensions', '/api/extensions/detail'}:
@@ -2656,6 +2682,8 @@ def make_server(workbench, port=8765, workspace_manager=None):
                 path = urlsplit(self.path).path
                 if path == "/api/tasks":
                     return self.reply(202, workspace_manager.submit(workbench,data) if workspace_manager else workbench.submit(data))
+                if path == "/api/models":
+                    return self.reply(200, workbench.set_models(data))
                 if path in {'/api/workflows/demo', '/api/workflows/teach'}:
                     return self.reply(200, workbench.teach_workflow(data))
                 workflow_parts = path.strip('/').split('/')

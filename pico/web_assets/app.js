@@ -315,7 +315,7 @@ async function send() {
   if(state.busy||state.switching||state.switchingWorkspace||state.initializing||state.uploading||state.savingCooperation||state.savingSharing)return;
   const attachments=state.drafts.get(draftKey())||[];
   const prompt=$('prompt').value.trim()||(attachments.length?'请查看这些附件，先概括内容，不自动创建目标或执行任务。':''); if(!prompt)return;
-  if(!state.config.configured)return toast('请在本地配置模型接口后重启服务。');
+  if(!state.config.configured){openModelSettings();return toast('请先完成模型设置。');}
   state.base=[...state.messages,{role:'user',content:prompt,attachments}]; setBusy(true);
   showMessages([...state.messages,{role:'user',content:state.config.privacy?.enabled?'消息已提交，正在执行隐私检查…':prompt,attachments},{role:'assistant',content:'请求正在提交…',pending:true}]); $('run-error').classList.add('hidden');
   try {
@@ -744,13 +744,64 @@ function installControls() {
   $('return-active').addEventListener('click',async()=>{const b=state.latestJob?.binding;if(b)await selectNode(b.goal_id,b.task_id,b.mode).catch(e=>toast(e.message));});
   $('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send();}});
 }
+function modelStatus(text,error){const el=$('model-settings-status');if(!el)return;el.textContent=text||'';el.classList.toggle('error',!!error);}
+function toggleMainFormat(){const row=$('main-format-row');if(row)row.classList.toggle('hidden',$('main-provider').value!=='openai');}
+function fillModels(models){
+  const main=models.main||{},teacher=models.teacher||{},student=models.student||{};
+  $('main-provider').value=main.provider||'openai';
+  $('main-model').value=main.model||'';
+  $('main-base').value=main.base_url||'';
+  $('main-format').value=main.api_format||'chat_completions';
+  $('main-key').value='';$('main-key').placeholder=main.has_key?'已配置，留空保持不变':'未配置';
+  for(const [prefix,block] of [['teacher',teacher],['student',student]]){
+    $(prefix+'-model').value=block.model||'';
+    $(prefix+'-base').value=block.base_url||'';
+    $(prefix+'-key').value='';$(prefix+'-key').placeholder=block.has_key?'已配置，留空保持不变':'未配置';
+  }
+  toggleMainFormat();
+}
+async function openModelSettings(){
+  const dialog=$('model-settings-dialog');if(!dialog)return;
+  modelStatus('读取当前配置…');
+  if(!dialog.open)dialog.showModal();
+  try{fillModels(await api('/api/models'));modelStatus('密钥留空保持不变。');}
+  catch(error){modelStatus(error.message,true);}
+}
+async function saveModelSettings(){
+  const button=$('save-model-settings');button.disabled=true;modelStatus('保存中…');
+  try{
+    const payload={
+      main:{provider:$('main-provider').value,model:$('main-model').value.trim(),
+            base_url:$('main-base').value.trim(),api_format:$('main-format').value,
+            api_key:$('main-key').value},
+      teacher:{model:$('teacher-model').value.trim(),base_url:$('teacher-base').value.trim(),
+               api_key:$('teacher-key').value},
+      student:{model:$('student-model').value.trim(),base_url:$('student-base').value.trim(),
+               api_key:$('student-key').value},
+    };
+    await api('/api/models',payload);
+    state.config=await api('/api/config');
+    renderConnection();renderRepeatable();
+    modelStatus('已保存。');
+    $('model-settings-dialog').close();
+    toast('模型设置已保存');
+  }catch(error){modelStatus(error.message,true);}
+  finally{button.disabled=false;}
+}
+function bindModelSettings(){
+  const open=$('open-model-settings');if(!open)return;
+  open.addEventListener('click',openModelSettings);
+  $('close-model-settings').addEventListener('click',()=>$('model-settings-dialog').close());
+  $('save-model-settings').addEventListener('click',saveModelSettings);
+  $('main-provider').addEventListener('change',toggleMainFormat);
+}
 async function init() {
   state.initializing=true; $('workspace-select').disabled=true; $('goals').inert=true; $('prompt').disabled=true; $('send').disabled=true; $('new-session').disabled=true;
   try {
     state.workspaceId=new URL(location.href).searchParams.get('workspace')||'';
     try {state.config=await api('/api/config');}
     catch(error){if(!state.workspaceId)throw error;state.workspaceId='';state.config=await api('/api/config');toast('原工作区不可访问，已恢复初始工作区。');}
-    state.workspaceId=state.config.workspace_id||'';installControls(); renderConnection();renderWorkspaces();
+    state.workspaceId=state.config.workspace_id||'';installControls();bindModelSettings(); renderConnection();renderWorkspaces();
     await refreshTree(); await selectNode(state.tree.selection.goal_id||''); await renderRecovery(); await renderPending(); renderRepeatable();
     if(state.config.active_id) { const job=await api(`/api/tasks/${state.config.active_id}`);state.taskId=job.id;state.latestJob=job;setBusy(true);if(isViewedJob(job)){state.base=[{role:'user',content:job.prompt}];renderJob(job);}poll(job.id); }
     state.initializing=false; $('prompt').disabled=state.switching; setBusy(state.busy);
