@@ -4,7 +4,7 @@
 
 典型任务包括批量整理材料、核对台账、处理设备借用、排班和更新工单。
 
-[一键演示](#一键演示无需-api-key) · [架构](#架构从示范到复用) · [量化结果](#售后审核量化结果) · [面试案例](docs/case-study-retail-after-sales.md) · [工作台文档](docs/local-web-workbench.md) · [GoalTree Benchmark](https://github.com/JunyangLian/GoalTree-Benchmark)
+[一键演示](#一键演示无需-api-key) · [架构](#架构从示范到复用) · [售后结果](#售后审核量化结果) · [教师规则准入](#教师规则准入) · [面试案例](docs/case-study-retail-after-sales.md) · [工作台文档](docs/local-web-workbench.md) · [GoalTree Benchmark](https://github.com/JunyangLian/GoalTree-Benchmark)
 
 ![GoalTree 工作台中的目标、任务树与验收记录](assets/screenshots/goaltree-task-tree-20261108.png)
 
@@ -146,9 +146,34 @@ flowchart LR
 
 比较对象是同一 12 题、同一流程哈希、同一模型 ID 的原 D 批次；Token 为两组已上报 usage 的总和。修复只做输出归一化与逐条校验，没有放宽评分器。本轮 Qwen 使用 SiliconFlow 免费额度并受限流影响，修复后 D 的 P50 为 50.5 秒，计时反映该免费额度下的端到端体验；质量与升级次数不受限流影响。完整报告、逐题记录和复跑命令见 [售后审核修复报告](https://github.com/JunyangLian/GoalTree-Benchmark/blob/main/docs/evidence/retail-after-sales-repair.md)。
 
+### 教师规则准入
+
+真实 DeepSeek 生成的规则使用 `unique_sku_only`。当同一 SKU 有两条不同价格的订单行、源记录明确指定第 2 行时，候选仍暂缓该商品，而基础流程能选中第 2 行并生成 1,095 便士退款草案。宿主配对回放把这种情况判为 `candidate_regression`，候选保持隔离，基础流程仍是默认可运行入口。
+
+支持源行号的合规候选通过两道回放题后由用户发布；未发布候选不能直接运行，错误哈希或验收记录不一致会被拒绝。证据入口：
+
+- [修复记录与复跑命令](docs/retail-workflow-fixes.md)
+- [HTTP 准入与隐私证据](docs/workbench-fix-evidence.json)
+- [真实 6 题配对与误暂缓诊断](https://github.com/JunyangLian/GoalTree-Benchmark/blob/main/docs/evidence/retail-teacher-admission.md)
+
 ### 面试案例
 
-[售后审核：从全量升级到按协议升级](docs/case-study-retail-after-sales.md) 记录问题如何定位到输出协议、修复如何验证交付质量不变，以及关键代码与回归测试入口。
+1. [售后审核：从全量升级到按协议升级](docs/case-study-retail-after-sales.md)：原混合流程 12/12、18/18，Token 8,718→3,561（−59.2%），DeepSeek 升级 12→0。
+2. [教师规则准入](docs/retail-workflow-fixes.md)：真实教师规则误暂缓明确行号商品，宿主回放拦截候选；正向候选发布后可运行。
+
+## 发布提交
+
+本轮两个仓库的配套发行提交：
+
+- GoalTree `822bc24`：售后教师规则准入、隐私、续跑、上下文预算、Demo 和定向测试。
+- GoalTree Benchmark `7fd3bcb`：真实 6 题配对摘要、误暂缓诊断、配对脚本和准入证据。
+
+~~~sh
+git clone https://github.com/JunyangLian/GoalTree.git
+git -C GoalTree checkout 822bc24
+git clone https://github.com/JunyangLian/GoalTree-Benchmark.git
+git -C GoalTree-Benchmark checkout 7fd3bcb
+~~~
 
 ## 复跑工作台场景
 
