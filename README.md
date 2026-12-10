@@ -88,17 +88,15 @@ python -X utf8 scripts/verify_workbench_retail_fixes.py
 
 ## Windows 便携版
 
-下载 `GoalTree-windows-x64.zip` 后解压到任意目录（支持中文和空格路径），双击 `GoalTree.exe`。应用只有一个桌面窗口，工作台通过系统 WebView2 控件直接显示在窗口内，不启动外部浏览器。窗口首页提供两个入口：
+下载 `GoalTree-windows-x64.zip` 后解压到任意目录（支持中文和空格路径），双击 `GoalTree.exe`。应用直接打开 GoalTree 工作台，界面通过系统 WebView2 控件显示在窗口内，不启动外部浏览器，也不显示测试入口。
 
-- **打开工作区**：选择本地文件夹，启动普通 Workbench。
-- **启动售后 Demo（离线）**：使用脚本化夹具，不读取真实模型环境变量，不发送 API 请求。
+默认工作区是上次使用的本地文件夹；没有记录时使用 `文档\GoalTree`（自动创建）。在左侧「工作区」下拉框选择「＋ 打开文件夹…」即可切换到其他目录。
 
-服务只监听 `127.0.0.1`。关闭窗口即停止本次服务并释放端口。首选端口被占用时会自动尝试后续端口；全部失败时窗口和日志会给出可操作提示。需要切换工作区时重新启动应用即可。
+服务只监听 `127.0.0.1`。关闭窗口即停止本次服务并释放端口。首选端口被占用时会自动尝试后续端口；全部失败时窗口和日志会给出可操作提示。
 
 - 日志：`%LOCALAPPDATA%\GoalTree\logs\launcher.log`
 - 运行时信息：`%LOCALAPPDATA%\GoalTree\runtime.json`
 - 上次工作区：`%LOCALAPPDATA%\GoalTree\config.json`
-- Demo 工作区：`%LOCALAPPDATA%\GoalTree\demo-workspace\`
 
 构建（需要 Python 3.10+、PyInstaller 与 pywebview）：
 
@@ -109,7 +107,7 @@ powershell -ExecutionPolicy Bypass -File build_windows.ps1
 
 输出：`dist\GoalTree\GoalTree.exe` 与 `dist\GoalTree-windows-x64.zip`。ZIP 只包含运行文件，不包含 `.env`、API Key、开发工作区 `.pico`、评测结果或私有轨迹。
 
-**外部工具依赖与限制**：便携包不携带独立 Python 解释器。界面依赖 Windows 自带的 Microsoft Edge WebView2 Runtime（Windows 10/11 通常已预装，缺失时窗口会提示）。PDF 附件与本地 MCP 文档子进程由包内解释器执行，已在打包后验证。普通工作区的 Shell/验证命令使用系统 `powershell`/`cmd`；自定义验收命令如需 `python`，仍依赖系统 PATH。AppContainer 验证和 Docker/Git 评测在便携包中未验证，需要相应的系统能力。售后 Demo 只需要窗口本身，不依赖浏览器或外部工具。验收记录见 `docs/portable-acceptance.json`。
+**外部工具依赖与限制**：便携包不携带独立 Python 解释器。界面依赖 Windows 自带的 Microsoft Edge WebView2 Runtime（Windows 10/11 通常已预装，缺失时窗口会提示）。PDF 附件与本地 MCP 文档子进程由包内解释器执行，已在打包后验证。普通工作区的 Shell/验证命令使用系统 `powershell`/`cmd`；自定义验收命令如需 `python`，仍依赖系统 PATH。AppContainer 验证和 Docker/Git 评测在便携包中未验证，需要相应的系统能力。验收记录见 `docs/portable-acceptance.json`。
 
 ## 安装与真实模型
 

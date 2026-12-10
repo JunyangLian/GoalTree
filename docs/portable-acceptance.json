@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-10T12:35:00+08:00",
+  "generated_at": "2026-12-10T14:06:00+08:00",
   "artifact": {
     "exe": "dist/GoalTree/GoalTree.exe",
-    "exe_bytes": 10490394,
-    "exe_sha256": "F2ED149DAB9291F725C6CDDE705DE0F9ED6AAEE82DC4A38C3FABE7991CEEC663",
+    "exe_bytes": 10475529,
+    "exe_sha256": "B89427742D0DC136BBD76A0F65F2518FA68E8F2EF46A2B3E106B68E72B159F1D",
     "zip": "dist/GoalTree-windows-x64.zip",
-    "zip_bytes": 57549769,
-    "zip_sha256": "90E99F107BB478774D1BCF94470CA21A3C31FB78761D6ECEBD66EDFCB582027E",
+    "zip_bytes": 57533425,
+    "zip_sha256": "74050E29600F9E2652B4F8DDF37E79BDD221B0DA1FD70BB4D55052A36306DF0F",
     "zip_entries": 1280,
     "zip_top_level": ["GoalTree.exe", "_internal"],
     "zip_excludes": [".env", ".pico", "results", "artifacts", "benchmarks", "tests", "docs", "scripts", "logs"]
@@ -18,78 +18,47 @@
     "pywebview": "6.2.1",
     "pythonnet": "3.1.0",
     "webview2_runtime": "158.0.4370.61 (preinstalled system component)",
-    "test_path": "<LOCALAPPDATA>/Temp/GoalTree 集成版 20261210",
+    "test_path": "<LOCALAPPDATA>/Temp/GoalTree 正式版 20261210",
     "test_path_has_chinese_and_spaces": true,
     "machine_has_python_installed": true,
-    "note": "The packaged app does not require Python and never opens an external browser. System Python was used only by the build and the external HTTP acceptance driver."
+    "note": "The packaged app does not require Python and never opens an external browser. System Python was used only by the build."
   },
   "ui": {
-    "mode": "single desktop window: native chooser followed by an embedded WebView2 Workbench",
-    "external_browser_opened": false,
+    "entry": "double-click opens the Workbench directly; no chooser and no demo/test entry",
     "window_title": "GoalTree",
-    "workbench_rendered": true
+    "renderer": "embedded Microsoft Edge WebView2",
+    "external_browser_opened": false,
+    "default_workspace": "%USERPROFILE%\\Documents\\GoalTree",
+    "workspace_switching": "sidebar 工作区 → ＋ 打开文件夹…"
   },
   "checks": {
-    "chooser_to_demo": {
-      "clicked": "启动售后 Demo（离线）",
-      "mode": "demo",
-      "port": 8765,
-      "http_200": true,
-      "close_exit_code": 0,
-      "port_released": true,
-      "runtime_cleared": true
-    },
-    "direct_demo_window": {
-      "http_200": true,
-      "exit_code": 0,
-      "runtime_cleared": true
-    },
-    "normal_workspace_window": {
-      "workspace_path_chinese_and_spaces": true,
+    "direct_open": {
       "runtime_mode": "workspace",
-      "runtime_workspace_matches": true,
+      "workspace": "%USERPROFILE%\\Documents\\GoalTree",
       "http_200": true,
+      "window_title": "GoalTree"
+    },
+    "workspace_switching": {
+      "enabled": true,
+      "opened_workspace": "<LOCALAPPDATA>/Temp/交付 验收工作区 20261210",
+      "switched_config_matches": true,
+      "listed_workspaces": 3
+    },
+    "shutdown": {
       "exit_code": 0,
       "port_released": true,
       "runtime_cleared": true
-    },
-    "headless_demo_acceptance": {
-      "checks": {
-        "static_assets_load": true,
-        "negative_candidate_blocked": true,
-        "baseline_default_before_publish": true,
-        "positive_candidate_published": true,
-        "write_approval_creates_output": true
-      },
-      "negative": {
-        "classification": "candidate_regression",
-        "case": "duplicate_sku_explicit_line_2",
-        "line_no": 0,
-        "expected_line_no": 2,
-        "candidate_in_catalog": false,
-        "baseline_default": true
-      },
-      "positive": {
-        "published_name": "verified-retail-after-sales-review",
-        "published_version": 1,
-        "workflow_sha256": "6c6d9a588dc144aef22d5bdbb79aab4221cbe3d4a115ba96ba79a462f22fad3f",
-        "rules_sha256": "4f990d5fa74f9615bfbec0a2522cec48747c83607058ccfdc886633bc2d9b4a4",
-        "task_status": "completed",
-        "after_sales_review_json_bytes": 526
-      },
-      "exit_code": 0,
-      "port_released": true,
-      "runtime_cleared": true
-    },
-    "packaged_helpers": {
-      "mcp_docs_server_initialize": true,
-      "pdf_worker_sample_pdf": {"ok": true, "page_count": 1, "parser": "pypdf/6.21.1"}
     }
+  },
+  "previous_evidence": {
+    "note": "The after-sales admission and offline demo were used only to prove the product; they are not part of the app entry.",
+    "source_http_checks": "docs/workbench-fix-evidence.json",
+    "retail_workflow": "docs/retail-workflow-evidence.json"
   },
   "not_verified": [
     "All candidate ports, including the OS-assigned fallback, being unavailable; the error branch is implemented but was not triggered.",
-    "The interactive folder dialog behind 打开工作区… (the direct --workspace path was verified with a Chinese-and-spaces folder).",
-    "Custom verification commands from the workspace UI that require python on PATH, AppContainer verification, Docker and Git-based evaluation.",
+    "The native folder dialog behind ＋ 打开文件夹…; switching was verified through the workspace-open endpoint with a Chinese-and-spaces folder.",
+    "Custom verification commands that require python on PATH, AppContainer verification, Docker and Git-based evaluation.",
     "A clean Windows machine without Python; this machine has Python installed, but the packaged app itself does not use it."
   ]
 }
