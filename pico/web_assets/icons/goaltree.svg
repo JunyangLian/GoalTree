@@ -1,22 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <title>GoalTree</title>
-  <defs>
-    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0B5D43"/><stop offset="1" stop-color="#23B884"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="131.50 130.50 760 760"><rect x="131.50" y="130.50" width="760" height="760" rx="167.2" fill="#FFFFFF"/><defs>
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="512" y1="195" x2="512" y2="827">
+      <stop offset="0.0000" stop-color="#0B95D6"/><stop offset="0.1519" stop-color="#1689CA"/><stop offset="0.1804" stop-color="#247CC3"/><stop offset="0.3038" stop-color="#3372B5"/><stop offset="0.3386" stop-color="#435EA3"/><stop offset="0.5000" stop-color="#4E529B"/><stop offset="0.5380" stop-color="#4B4E95"/><stop offset="0.7358" stop-color="#554890"/><stop offset="0.7769" stop-color="#3C3884"/><stop offset="1.0000" stop-color="#3C3884"/>
     </linearGradient>
-    <radialGradient id="sheen" cx=".22" cy=".12" r=".9">
-      <stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="pine" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#EAFBF3"/>
-    </linearGradient>
-    <radialGradient id="gold" cx=".35" cy=".3" r=".85">
-      <stop offset="0" stop-color="#FFF0BE"/><stop offset="1" stop-color="#EDA42B"/>
-    </radialGradient>
   </defs>
-  <rect width="64" height="64" rx="14" fill="url(#tile)"/>
-  <rect width="64" height="64" rx="14" fill="url(#sheen)"/>
-  <path d="M32 7.5 52 37.5H12Z" fill="url(#pine)" stroke="url(#pine)" stroke-width="6" stroke-linejoin="round"/>
-  <rect x="29.2" y="35.5" width="5.6" height="19" rx="2.8" fill="#FFFFFF"/>
-  <path d="M27.17 26.23 30.85 30.14 37.29 22.55" fill="none" stroke="url(#gold)" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
+  <path d="M 519.21 204.46 L 539.54 232.04 Q 554.96 242.50 539.54 252.96 L 519.21 280.54 Q 511.50 301.46 503.79 280.54 L 483.46 252.96 Q 468.04 242.50 483.46 232.04 L 503.79 204.46 Q 511.50 183.54 519.21 204.46 Z" fill="url(#g)"/>
+  <path d="M 466.00 310.50 Q 512.00 305.50 558.00 310.50 Q 578.00 310.50 571.87 329.54 L 558.29 371.67 Q 554.00 385.00 540.00 385.00 Q 512.00 391.00 484.00 385.00 Q 470.00 385.00 465.71 371.67 L 452.13 329.54 Q 446.00 310.50 466.00 310.50 Z" fill="url(#g)"/>
+  <path d="M 442.50 411.00 Q 512.00 405.00 581.50 411.00 Q 605.50 411.00 597.46 433.61 L 576.70 491.98 Q 571.00 508.00 554.00 508.00 Q 512.00 516.00 470.00 508.00 Q 453.00 508.00 447.30 491.98 L 426.54 433.61 Q 418.50 411.00 442.50 411.00 Z" fill="url(#g)"/>
+  <path d="M 419.50 538.50 Q 512.00 531.50 604.50 538.50 Q 632.50 538.50 622.68 564.72 L 595.51 637.27 Q 588.50 656.00 568.50 656.00 Q 512.00 666.00 455.50 656.00 Q 435.50 656.00 428.49 637.27 L 401.32 564.72 Q 391.50 538.50 419.50 538.50 Z" fill="url(#g)"/>
+  <path d="M 394.50 690.00 Q 512.00 682.00 629.50 690.00 Q 661.50 690.00 649.48 719.66 L 616.26 801.61 Q 608.00 822.00 586.00 822.00 Q 512.00 834.00 438.00 822.00 Q 416.00 822.00 407.74 801.61 L 374.52 719.66 Q 362.50 690.00 394.50 690.00 Z" fill="url(#g)"/></svg>

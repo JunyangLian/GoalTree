@@ -159,15 +159,15 @@ def test_http_serves_hub_and_requires_csrf_on_workspace_settings(tmp_path):
         for path in ('/hub.js','/hub.css','/brand.css','/api/extensions','/icons/goaltree.svg','/icons/github.svg','/icons/glm.png','/icons/context7.ico'):
             with urllib.request.urlopen(base+path) as response: assert response.status == 200
         for path,kind,signature in (('/favicon.ico','image/x-icon',b'\x00\x00\x01\x00'),
-                                    ('/icons/goaltree.ico?v=tree-20261210','image/x-icon',b'\x00\x00\x01\x00'),
-                                    ('/icons/goaltree.png?v=tree-20261210','image/png',b'\x89PNG\r\n\x1a\n')):
+                                    ('/icons/goaltree.ico?v=tree-20261211','image/x-icon',b'\x00\x00\x01\x00'),
+                                    ('/icons/goaltree.png?v=tree-20261211','image/png',b'\x89PNG\r\n\x1a\n')):
             with urllib.request.urlopen(base+path) as response:
                 assert response.headers['Content-Type']==kind
                 assert response.read().startswith(signature)
                 assert response.headers['Cache-Control']=='no-store'
         with urllib.request.urlopen(base+'/') as response:
             html=response.read().decode('utf-8')
-            assert 'rel="shortcut icon" href="/icons/goaltree.ico?v=tree-20261210"' in html
+            assert 'rel="shortcut icon" href="/icons/goaltree.ico?v=tree-20261211"' in html
             assert 'rel="icon" type="image/png"' in html
         for path in ('/icons/NOTICE.md','/icons/../index.html','/icons/%2e%2e/index.html','/icons/missing.svg'):
             with pytest.raises(urllib.error.HTTPError) as error:urllib.request.urlopen(base+path)

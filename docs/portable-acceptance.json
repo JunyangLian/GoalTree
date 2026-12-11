@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-11T10:34:20+08:00",
+  "generated_at": "2026-12-11T11:54:05+08:00",
   "artifact": {
     "exe": "dist/GoalTree/GoalTree.exe",
-    "exe_bytes": 10517944,
-    "exe_sha256": "9955AA5EFCA4C5F17AF406BFAE83EF7648BC3BB1598FDB0D02FD36116434141A",
+    "exe_bytes": 10484481,
+    "exe_sha256": "B2A5B26E06D7F17849A013F2BFF870AEDBC038FD851B73FCCD6E2894F46DC1D9",
     "zip": "dist/GoalTree-windows-x64.zip",
-    "zip_bytes": 57609570,
-    "zip_sha256": "073C97700F508E5CD769DC9AA6F097A6DA5ED6DF33A71D9F7B17121CAB84E202",
+    "zip_bytes": 57525368,
+    "zip_sha256": "7DCC820601E80E4E7CCD3C14040D3539C139CDD5E128E9E241E533F3485BF8E1",
     "zip_entries": 1280,
     "zip_top_level": ["GoalTree.exe", "_internal"],
     "zip_excludes": [".env", ".pico", "results", "artifacts", "benchmarks", "tests", "docs", "scripts", "logs"]
@@ -28,7 +28,7 @@
     "window_title": "GoalTree",
     "renderer": "embedded Microsoft Edge WebView2",
     "style": "graphite-on-paper tokens: #f9f9f9 chrome, #ffffff canvas, #0d0d0d ink, hairline borders, 10px radii, system font, no shadows",
-    "icon": "original pine tree + gold verification check on an emerald tile; used by the EXE, window, favicon and sidebar brand mark",
+    "icon": "original stacked-goal mark: a diamond goal above four widening tiers with a blue-to-indigo vertical gradient on a white rounded tile; used by the EXE, window, favicon and sidebar brand mark",
     "external_browser_opened": false,
     "default_workspace": "%USERPROFILE%\\Documents\\GoalTree",
     "workspace_switching": "sidebar 工作区 → ＋ 打开文件夹…",
