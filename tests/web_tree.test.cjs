@@ -71,6 +71,18 @@ test('canvas controls and node inspection are read-only, scoped, and labels are 
   assert.equal(JSON.stringify(tasks),before);
 });
 
+test('the map button answers clicks in an empty workspace and keeps the open dialog on re-render',()=>{
+  const h=harness(),empty=options(h,[]);empty.goal=undefined;
+  h.view.render(empty);
+  const button=h.elements.get('expand-task-map');assert.notEqual(button.disabled,true);
+  button.events.click();assert.ok(h.elements.get('task-map-dialog').open);
+  assert.match(h.elements.get('map-stage').querySelectorAll('.map-empty')[0].textContent,/选择一个目标/);
+  h.view.render(empty);assert.ok(h.elements.get('task-map-dialog').open);
+  h.view.render(options(h,[],'folder-b|goal-a'));assert.equal(h.elements.get('task-map-dialog').open,false);
+  const planned=options(h,[]);h.view.render(planned);button.events.click();
+  assert.match(h.elements.get('map-stage').querySelectorAll('.map-empty')[0].textContent,/规划任务/);
+});
+
 test('a 500-task wide plan has one position per node and no duplicate hierarchy edges',()=>{
   const h=harness(),tasks=Array.from({length:500},(_,i)=>node('task-'+i,''));
   const graph=h.view.computeLayout({title:'Goal'},tasks);

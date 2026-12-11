@@ -64,8 +64,11 @@ globalThis.GoalTreeView=(()=>{
   function render(options){
     current=options;install();const {goal,tasks,scope,focusId,onFocus,container}=options;
     const view=scopeState(scope,tasks),tree=index(tasks);container.replaceChildren();
-    $('expand-task-map').disabled=!goal||tasks.length===0;
-    if(!goal||!tasks.length){container.append(el('div','tree-empty',goal?'在对话中规划任务后，会在这里展开。':'选择一个目标，查看它的任务。'));if($('task-map-dialog').open)$('task-map-dialog').close();return;}
+    if(!goal||!tasks.length){
+      container.append(el('div','tree-empty',goal?'在对话中规划任务后，会在这里展开。':'选择一个目标，查看它的任务。'));
+      if($('task-map-dialog').open){if(graphScope!==scope){$('task-map-dialog').close();graphKey='';}else renderGraph(false);}
+      return;
+    }
     const allLeaves=tree.roots.flatMap(t=>leaves(t,tree)),done=allLeaves.filter(accepted).length;
     const overview=el('div','tree-overview');overview.append(el('h2','',goal.title));
     const meta=el('div','tree-overview-meta');meta.append(el('span','',done+' / '+allLeaves.length+' 项任务已验收'),el('span','',tree.roots.filter(live).length+' 个阶段'));
@@ -143,11 +146,16 @@ globalThis.GoalTreeView=(()=>{
   }
   function fitGraph(){if(layout){const viewport=$('map-viewport');setScale(Math.min(1,(viewport.clientWidth-32)/layout.width,(viewport.clientHeight-32)/layout.height),true);}}
   function renderGraph(force){
-    if(!current?.goal)return;
-    const key=JSON.stringify([current.scope,current.goal.title,current.tasks.map(t=>[t.id,signature(t)])]);
+    const key=current?.goal&&current.tasks?.length?JSON.stringify([current.scope,current.goal.title,current.tasks.map(t=>[t.id,signature(t)])]):'';
     if(force||key!==graphKey){
       const viewport=$('map-viewport'),left=viewport.scrollLeft,top=viewport.scrollTop;graphKey=key;
-      layout=computeLayout(current.goal,current.tasks);const stage=$('map-stage');stage.replaceChildren();stage.style.width=layout.width+'px';stage.style.height=layout.height+'px';
+      const stage=$('map-stage');stage.replaceChildren();stage.classList.toggle('empty',!key);
+      if(!key){
+        layout=null;for(const prop of ['width','height','left','top','transform'])stage.style[prop]='';
+        $('map-space').style.width='';$('map-space').style.height='';
+        stage.append(el('p','map-empty',current?.goal?'在对话中规划任务后，会在这里展开。':'选择一个目标，查看它的任务。'));
+      } else {
+      layout=computeLayout(current.goal,current.tasks);stage.style.width=layout.width+'px';stage.style.height=layout.height+'px';
       const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('width',layout.width);svg.setAttribute('height',layout.height);svg.setAttribute('aria-hidden','true');svg.classList.add('map-lines');
       const defs=document.createElementNS('http://www.w3.org/2000/svg','defs'),marker=document.createElementNS('http://www.w3.org/2000/svg','marker'),arrow=document.createElementNS('http://www.w3.org/2000/svg','path');
       for(const [name,value] of Object.entries({id:'map-dependency-arrow',viewBox:'0 0 7 7',refX:'6',refY:'3.5',markerWidth:'6',markerHeight:'6',orient:'auto'}))marker.setAttribute(name,value);
@@ -163,12 +171,13 @@ globalThis.GoalTreeView=(()=>{
         card.addEventListener('click',()=>{selected=isGoal?'':task.id;if(!isGoal)current.onFocus(task.id);graphDetails();});stage.append(card);
       }
       stage.classList.toggle('show-dependencies',showDependencies);setScale(scale);viewport.scrollLeft=left;viewport.scrollTop=top;
+      }
     }
     graphDetails();
   }
   function install(){
     if(installed)return;installed=true;
-    $('expand-task-map').addEventListener('click',()=>{if(!current?.goal)return;graphScope=current.scope;selected=current.focusId;graphKey='';$('task-map-dialog').showModal();renderGraph(true);fitGraph();});
+    $('expand-task-map').addEventListener('click',()=>{graphScope=current?.scope||'';selected=current?.focusId||'';graphKey='';$('task-map-dialog').showModal();renderGraph(true);fitGraph();});
     $('close-task-map').addEventListener('click',()=>$('task-map-dialog').close());
     $('task-map-dialog').addEventListener('close',()=>{graphKey='';layout=null;$('map-stage').replaceChildren();});
     $('map-zoom-in').addEventListener('click',()=>setScale(scale*1.2));$('map-zoom-out').addEventListener('click',()=>setScale(scale/1.2));$('map-fit').addEventListener('click',fitGraph);
