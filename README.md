@@ -1,4 +1,4 @@
-# GoalTree
+<img src="assets/brand/goaltree-banner.png" alt="GoalTree" width="720">
 
 **面向重复性工作的通用 Agent。** 在本地工作台里规划目标、执行任务和验收交付。遇到一类需要反复处理的工作时，GoalTree 的研发方向是把一次经验证的示范固化成可执行流程，让后续任务从已有流程开始。
 
