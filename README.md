@@ -88,7 +88,7 @@ python -X utf8 scripts/verify_workbench_retail_fixes.py
 
 ## Windows 便携版
 
-下载 `GoalTree-windows-x64.zip` 后解压到任意目录（支持中文和空格路径），双击 `GoalTree.exe`。应用直接打开 GoalTree 工作台，界面通过系统 WebView2 控件显示在窗口内，不启动外部浏览器，也不显示测试入口。
+从 [Releases](https://github.com/JunyangLian/GoalTree/releases/latest) 下载 `GoalTree-windows-x64.zip`（[直接下载](https://github.com/JunyangLian/GoalTree/releases/latest/download/GoalTree-windows-x64.zip)，约 55 MB）后解压到任意目录（支持中文和空格路径），双击 `GoalTree.exe`。应用直接打开 GoalTree 工作台，界面通过系统 WebView2 控件显示在窗口内，不启动外部浏览器，也不显示测试入口。
 
 默认工作区是上次使用的本地文件夹；没有记录时使用 `文档\GoalTree`（自动创建）。在左侧「工作区」下拉框选择「＋ 打开文件夹…」即可切换到其他目录。左下角「模型设置」可配置通用对话模型（同时作为 Teacher 使用）和 Student 模型，保存后立即生效并保留到下次启动；密钥保存在 `%LOCALAPPDATA%\GoalTree\models.json`。
 
