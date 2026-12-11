@@ -1,209 +1,513 @@
 <img src="assets/brand/goaltree-banner.png" alt="GoalTree">
 
-**面向重复性工作的通用 Agent。** 在本地工作台里规划目标、执行任务和验收交付。遇到一类需要反复处理的工作时，GoalTree 的研发方向是把一次经验证的示范固化成可执行流程，让后续任务从已有流程开始。
+[![Release](https://img.shields.io/github/v/release/JunyangLian/GoalTree?style=flat-square&label=release)](https://github.com/JunyangLian/GoalTree/releases/latest)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue?style=flat-square)](pyproject.toml)
+[![Portable](https://img.shields.io/badge/portable-Windows%2010%2F11-lightgrey?style=flat-square)](https://github.com/JunyangLian/GoalTree/releases/latest)
 
-典型任务包括批量整理材料、核对台账、处理设备借用、排班和更新工单。
+**简体中文** · [English](#english)
 
-[一键演示](#一键演示无需-api-key) · [架构](#架构从示范到复用) · [售后结果](#售后审核量化结果) · [教师规则准入](#教师规则准入) · [面试案例](docs/case-study-retail-after-sales.md) · [工作台文档](docs/local-web-workbench.md) · [GoalTree Benchmark](https://github.com/JunyangLian/GoalTree-Benchmark)
+## 简体中文
 
-![GoalTree 工作台中的目标、任务树与验收记录](assets/screenshots/goaltree-task-tree-20261108.png)
+**GoalTree 是一个本地优先的 Agent 工作台：把目标拆成可验收的任务，并把一次验证过的示范固化成可复用的流程。**
 
-## 当前公开版本
+它在本地文件夹里规划目标、执行任务、审批高风险操作并验收交付。遇到一类需要反复处理的工作时，GoalTree 不要求每次都从零对话：强模型完成一次示范并通过独立验收后，流程被冻结为版本化规格；后续同类任务由程序执行确定性步骤，只把局部判断交给小模型，证据冲突时才升级回强模型。
 
-- **把目标拆成可验收的任务。** 按文件夹组织工作区，在任务树中记录依赖、验收条件和交付物。每个任务独立执行，保留自己的上下文和运行记录。
-- **在执行前审批，在交付时验收。** 工作台展示风险操作审批、文件差异和命令结果。可以通过 `--verify-command` 要求 Agent 在最后一次修改后实际运行验收命令。
-- **中断后带着证据继续。** 重启后可查看中断任务、失效审批和操作记录。结果未确认的操作须核对，继续任务时会提示重读已变更的文件。运行中提交的新会话要求也可保留，待当前任务结束后应用。
+适合在本地处理代码仓库任务、材料归档、台账核对、设备借用、排班和工单更新等重复性工作。
 
-工作台只监听本机地址，工作区状态保存在本地 `.pico/`。使用外部模型时，任务上下文按配置发送至模型提供商。 [工作区与数据边界](docs/privacy-boundary.md)
+![GoalTree 工作台：目标、任务树、验收条件与对话](assets/screenshots/goaltree-workbench-20261211.png)
 
-## 一键演示（无需 API Key）
+<details>
+<summary>展开完整任务树关系图</summary>
 
-需要 Python 3.10 或更高版本。两条入口都使用脚本化模型、真实工具和真实审批，不发送任何 API 请求。
+![GoalTree 完整任务树：目标到阶段与任务的关系](assets/screenshots/goaltree-task-map-20261211.png)
 
-### 1. 通用工作台：任务树、执行与审批
+</details>
 
-~~~sh
-python -X utf8 scripts/run_goaltree_demo.py --port 8774 --open
-~~~
+### 为什么需要 GoalTree
 
-打开后选择「整理本地交付物」，发送「帮我规划资料整理与交付」。预期现象：生成任务树；点开任务节点可看到依赖和验收条件；执行任务时对写文件和运行验证命令逐项审批；完成后再复核产物。演示使用临时工作区，刷新或重启不会污染本地文件。脚本是固定离线夹具，不代表模型规划或修复能力。
+通用聊天式 Agent 能完成一次任务，但重复性工作每次都要重新解释背景、重新建立上下文，结果也无法稳定复用。把全部工作交给强模型，成本和延迟都高；全部交给小模型，质量又不可控。更关键的是，模型说“完成了”并不等于交付通过了验收。
 
-### 2. 材料归档：部分批准、暂缓与续跑
+GoalTree 的取舍是：
 
-这一条是独立入口，使用冻结的 `material-archive-executable` 流程和真实 Workbench HTTP 服务。
+- **目标与任务有明确结构。** 每个任务带依赖、验收条件、要求版本和独立运行记录，父子关系不等于依赖关系。
+- **执行过程可审批、可验证。** 写文件和运行命令逐项审批；`--verify-command` 要求最后一次修改后真实命令退出码为 0，而不是采信模型自评。
+- **一次示范可以复用。** 示范、验收和冻结都在运行时内完成，流程是版本化规格，不是一段提示词。
+- **数据边界由宿主掌握。** 四档数据分级在请求发出前检查目的地和用途，审计记录不含正文。
 
-~~~sh
+### 核心能力
+
+| 能力 | 说明 |
+| --- | --- |
+| 目标与任务树 | 按文件夹组织工作区；任务记录依赖、验收条件、边界与产出。单个工作区最多 32 个目标、500 个任务、50 层关系。 |
+| 独立任务上下文 | 目标协调会话与任务执行会话分离；每个任务保留自己的提示上下文、工具预算和运行记录。 |
+| 审批与验收 | 高风险工具逐项审批，审批绑定具体任务与审批 ID；支持配置验证命令作为完成门槛。 |
+| 中断恢复 | 服务重启后恢复任务状态与审计事件；已完成副作用不自动重放，失效审批需要重新确认。 |
+| 隐私分级 | `public` / `general` / `sensitive` / `core` 四档；来源等级沿目标、任务、会话、记忆和文件改动继承。 |
+| 从示范到流程 | 强模型示范 → 独立验收 → 冻结流程 → 程序执行 + 小模型局部判断 + 按需升级。仓库内含 10 个可执行流程。 |
+| 上下文与记忆 | 分层上下文预算、分段裁剪、中文词法召回；跨目标记忆共享默认关闭，需双侧显式开启。 |
+| 扩展能力 | 插件包、内置技能和只读 MCP 按工作区启停；不自动联网安装，凭据留在宿主环境。 |
+
+### 快速开始
+
+#### 方式一：Windows 便携版
+
+从 [Releases](https://github.com/JunyangLian/GoalTree/releases/latest) 下载 `GoalTree-windows-x64.zip`（[直接下载](https://github.com/JunyangLian/GoalTree/releases/latest/download/GoalTree-windows-x64.zip)，约 55 MB），解压到任意目录（支持中文和空格路径），双击 `GoalTree.exe`。应用内嵌 WebView2，不启动外部浏览器，也不需要安装 Python。
+
+首次启动后点击左下角「模型设置」，填写通用对话模型（同时作为 Teacher）和 Student 模型；密钥保存在 `%LOCALAPPDATA%\GoalTree\models.json`，不会写进仓库。
+
+#### 方式二：从源码运行
+
+需要 Python 3.10 或更高版本。核心运行时只依赖标准库，不需要安装第三方包。
+
+```sh
+git clone https://github.com/JunyangLian/GoalTree.git
 cd GoalTree
-python benchmarks/material_archive_v03/workbench_verify/replay_delivery.py --label post
-python benchmarks/material_archive_v03/workbench_verify/browser_acceptance.py
-~~~
+python -X utf8 -m goaltree.web --cwd path/to/workspace --port 8765 --open
+```
 
-- `replay_delivery.py`：5/5 通过，覆盖全部批准、部分批准、仅拒绝清单、继续任务、续跑前用户改动。
-- `browser_acceptance.py`：启动真实 Workbench 和本机 Edge（Playwright），先批准 `archive/memos/d2.txt`、拒绝 `archive/receipts/d1.txt`，页面显示“已落盘 1 份，清单未提交”；点击“继续任务”后批准剩余写入和 `manifest.json`，显示“已落盘 3 份，清单已提交”。16/16 断言通过。
-- 截图：[部分交付](benchmarks/material_archive_v03/workbench_verify/browser_partial.png) · [续跑完成](benchmarks/material_archive_v03/workbench_verify/browser_completed.png)；逐项证据在 [browser_acceptance.json](benchmarks/material_archive_v03/workbench_verify/browser_acceptance.json)。
-- 已确认写入不会重复：续跑时相同归档标记为 `existing_verified`，不产生第二次写入；用户改动过的归档报冲突并保留用户内容。
+打开 `http://127.0.0.1:8765`。服务只监听本机地址；工作区状态保存在该目录的 `.pico/` 下，默认不提交 Git。
 
-### 3. 教师示范 → 冻结规则 → 小模型复用（售后审核）
+#### 配置模型
 
-~~~sh
+把 [`.env.example`](.env.example) 复制为仓库根目录的 `.env`，只填写实际使用的服务商。使用 OpenAI 兼容服务时：
+
+```dotenv
+PICO_OPENAI_API_BASE=https://api.example.com/v1
+PICO_OPENAI_MODEL=your-model
+PICO_OPENAI_API_KEY=your-key
+PICO_OPENAI_API_FORMAT=chat_completions
+```
+
+也支持 Anthropic 兼容端点和本地 Ollama（`--host`）。密钥只从本地环境或被 Git 忽略的配置读取。完整说明见 [工作台文档](docs/local-web-workbench.md)。
+
+#### 离线演示（无需 API Key）
+
+两条入口都使用脚本化模型、真实工具和真实审批，不发送任何模型请求，适合先看交互与边界，再决定是否配置模型。
+
+```sh
+# 任务树、执行与逐项审批
+python -X utf8 scripts/run_goaltree_demo.py --port 8774 --open
+
+# 教师示范 → 规则准入 → 小模型复用
 python -X utf8 scripts/run_retail_workflow_demo.py --port 8775 --open
-~~~
+```
 
-工作台右侧「重复流程运行」的流程：
+第一条演示会生成资料整理任务树：规划请求先产生一次审批，允许后任务树才会写入；执行任务时还会对写文件和验证命令逐项审批。第二条演示教师规则被回放题拦截、合规候选发布后处理新批次。两者都是固定夹具，**不代表模型规划或修复能力**。
 
-1. **生成候选规则**：选择售后案例，教师完成草案并生成结构化提取规则。宿主校验规则字段，再把候选与基础流程分别用同一组固定 Worker 提取结果回放两道同 SKU 订单行题。验收区显示失败题目、受影响订单行、预期/实际决定和原因。
-2. **发布通过的候选**：只有两道题的关键断言全部通过才允许发布；发布时核对候选哈希与验收记录。未通过候选保持隔离，不会进入可运行列表。
-3. **使用流程处理新任务**：发布前执行入口默认选中基础流程；发布后可以选择新版本。Worker 按规则抽取诉求、商品、数量和证据，程序核对订单归属、政策、金额和证据。结果页显示规则版本/哈希、各步骤模型、升级原因、逐项状态和 Token。
-
-规则只接受执行器支持的有限字段：`request_detection`、`evidence_types`、`line_selection`、`normalization`、`quantity_policy`。金额、身份、政策、审批和写入范围仍由宿主校验。负向示例使用上一轮真实冻结的 `unique_sku_only` 规则：源记录明确指定第 2 行时仍误暂缓，准入会拦截；正向示例改用 `source_order_line_for_duplicate_sku`，两道题通过后可以发布并运行。
-
-离线证据链（无需 API Key）：
-
-~~~sh
-python -X utf8 scripts/verify_retail_workflow.py --out docs/retail-workflow-evidence.json
-~~~
-
-输出记录冻结版本与规则哈希、实际发给 Worker 的请求摘要、规则原文是否进入请求、执行轨迹中的 `rules_sha256`、逐项退款/暂缓结果。当前夹具结果：教师规则 `4f990d5f…`，示例流程 `6c6d9a58…`，M1 退款、M2 重复 SKU 暂缓。
-
-真实模型通过环境变量启用，默认权重为 Teacher `deepseek-v4-1-flash-261017`、Worker `Qwen/Qwen3.5-4B`：
-
-~~~sh
-GOALTREE_TEACHER_MODEL=... GOALTREE_TEACHER_BASE_URL=... GOALTREE_TEACHER_KEY=...
-GOALTREE_WORKER_MODEL=...  GOALTREE_WORKER_BASE_URL=...  GOALTREE_WORKER_KEY=...
-~~~
-
-真实售后使用 Teacher 和 Worker 各自的端点与 Key。通用聊天读取下面的 `.env` 配置。显式离线演示和注入的测试客户端优先于角色环境变量。默认的 Ark DeepSeek 与 SiliconFlow Qwen 在售后链路使用非思考模式生成结构化回复。
-
-### 4. 隐私、续跑与上下文预算
-
-- 售后示范、规则生成、回放、Worker 提取和升级调用都激活现有隐私作用域，按实际输入文件与模型目的地做发送前校验。`messages.json` 标为 core 时，外部目的地会在请求发出前被阻止，审计记录保留规则与字节数。
-- 首次写入审批前持久化流程版本、输入目录与摘要、草案内容和哈希。拒绝写入、等待审批时宿主重启都可续跑；续跑核对原计划，输入变化和文件冲突直接拒绝，已存在的一致产物标记 `existing_verified`，模型调用为 0。
-- 上下文预算沿用现有分段裁剪顺序；压缩可选上下文后仍超限时，在模型调用前返回“上下文预算不足”并记录预算、实际大小和裁剪项。
-
-~~~sh
-python -X utf8 scripts/verify_workbench_retail_fixes.py
-~~~
-
-该脚本通过真实 Workbench HTTP 入口验证六项：core 文件外发在发送前被阻止、获准数据可执行、负向候选被准入拦截、错误发布哈希被拒绝、拒绝后按原计划续跑且零模型调用、超预算请求在调用前停止。结果写入 [workbench-fix-evidence.json](docs/workbench-fix-evidence.json)。
-
-## Windows 便携版
-
-从 [Releases](https://github.com/JunyangLian/GoalTree/releases/latest) 下载 `GoalTree-windows-x64.zip`（[直接下载](https://github.com/JunyangLian/GoalTree/releases/latest/download/GoalTree-windows-x64.zip)，约 55 MB）后解压到任意目录（支持中文和空格路径），双击 `GoalTree.exe`。应用直接打开 GoalTree 工作台，界面通过系统 WebView2 控件显示在窗口内，不启动外部浏览器，也不显示测试入口。
-
-默认工作区是上次使用的本地文件夹；没有记录时使用 `文档\GoalTree`（自动创建）。在左侧「工作区」下拉框选择「＋ 打开文件夹…」即可切换到其他目录。左下角「模型设置」可配置通用对话模型（同时作为 Teacher 使用）和 Student 模型，保存后立即生效并保留到下次启动；密钥保存在 `%LOCALAPPDATA%\GoalTree\models.json`。
-
-服务只监听 `127.0.0.1`。关闭窗口即停止本次服务并释放端口。首选端口被占用时会自动尝试后续端口；全部失败时窗口和日志会给出可操作提示。
-
-- 日志：`%LOCALAPPDATA%\GoalTree\logs\launcher.log`
-- 运行时信息：`%LOCALAPPDATA%\GoalTree\runtime.json`
-- 上次工作区：`%LOCALAPPDATA%\GoalTree\config.json`
-
-构建（需要 Python 3.10+、PyInstaller 与 pywebview）：
-
-~~~powershell
-powershell -ExecutionPolicy Bypass -File build_windows.ps1
-# 首次安装依赖：加 -Install
-~~~
-
-输出：`dist\GoalTree\GoalTree.exe` 与 `dist\GoalTree-windows-x64.zip`。ZIP 只包含运行文件，不包含 `.env`、API Key、开发工作区 `.pico`、评测结果或私有轨迹。
-
-**外部工具依赖与限制**：便携包不携带独立 Python 解释器。界面依赖 Windows 自带的 Microsoft Edge WebView2 Runtime（Windows 10/11 通常已预装，缺失时窗口会提示）。PDF 附件与本地 MCP 文档子进程由包内解释器执行，已在打包后验证。普通工作区的 Shell/验证命令使用系统 `powershell`/`cmd`；自定义验收命令如需 `python`，仍依赖系统 PATH。AppContainer 验证和 Docker/Git 评测在便携包中未验证，需要相应的系统能力。验收记录见 `docs/portable-acceptance.json`。
-
-## 安装与真实模型
-
-需要 Python 3.10 或更高版本。上面的脚本化演示不需要任何 Key；需要真实模型时：
-
-将 [`.env.example`](.env.example) 复制为仓库根目录的 `.env`，填写模型端点、模型名称与 API Key。使用 OpenAI 兼容服务时，填写 `PICO_OPENAI_API_BASE`、`PICO_OPENAI_MODEL` 和 `PICO_OPENAI_API_KEY`。把密钥留在本地。
-
-~~~sh
-python -X utf8 -m goaltree.web --cwd examples/interview-demo --port 8765 --open
-~~~
-
-也可以通过 `python -m goaltree --cwd examples/interview-demo --approval ask` 从终端运行。将 `--cwd` 换成自己的工作目录时，可在该目录或其上级目录放置模型配置。 [工作台配置](docs/local-web-workbench.md)
-
-## 架构：从示范到复用
+### 工作原理
 
 ```mermaid
 flowchart LR
-  A["强模型示范<br/>已接通"] --> B["独立验收 + 流程冻结<br/>已接通"]
-  B --> C["程序执行确定性步骤<br/>已接通"]
-  C --> D{"需要局部判断?"}
-  D -- "否" --> G["程序判定与写入<br/>已接通"]
-  D -- "是" --> E["小模型抽取<br/>已接通"]
-  E --> F["宿主逐条校验<br/>已接通"]
-  F -- "通过" --> G
-  F -- "无效 / 冲突 / 失败" --> H["强模型按需升级<br/>已接通，按条件触发"]
-  H --> G
-  G --> I["独立评分与证据<br/>已接通"]
-  I --> J["Workbench 审批 / 续跑<br/>已接通"]
+  subgraph Local["本地界面"]
+    UI["网页 / 桌面窗口"]
+  end
+  subgraph Service["本地服务 · 仅 127.0.0.1"]
+    API["HTTP · CSRF 与 Origin 校验"]
+    RUN["单任务执行器"]
+  end
+  subgraph Runtime["Agent 运行时"]
+    COORD["目标协调会话"]
+    TASK["任务独立上下文"]
+    CTX["上下文预算与检索"]
+    TOOLS["工具注册 · 参数校验 · 审批"]
+  end
+  subgraph State["本地状态 .pico/"]
+    GOALS[("GoalStore · SQLite")]
+    RUNS[("运行记录与证据")]
+  end
+  MODEL["模型服务"]
+  PRIV["隐私策略与审计"]
+  UI --> API --> RUN --> COORD
+  COORD -->|"run_task"| TASK
+  TASK --> CTX
+  CTX --> PRIV
+  PRIV -->|"放行"| MODEL
+  TASK --> TOOLS
+  TOOLS --> GOALS
+  TOOLS --> RUNS
+  COORD --> GOALS
 ```
 
-1. **示范并验收。** 强模型完成一次任务，记录输入、产物和验收依据。
-2. **生成并冻结流程。** 将适用条件、确定性步骤、校验规则和异常分支保存为版本化规格。
-3. **处理同类新任务。** 固定步骤交给程序执行，有变化的局部判断可交给小模型；证据冲突或无效输出才升级到强模型。
+几个关键设计：
 
-图中的“已接通”均对应仓库内的运行时与测试：示范与冻结在[重复任务运行时](pico/repeatable.py)，程序执行在各[可执行流程](pico/material_flow.py)，逐条校验与升级在[售后流程](pico/retail_flow.py)，独立评分在 Benchmark 的 `repeat_scoring.py` / `retail_scoring.py`，审批与续跑在[工作台服务](pico/web.py)。
+- **协调器不直接改文件。** 目标协调会话只维护任务树和分派 `run_task`；写文件、执行命令和验证都发生在任务的独立上下文里，沿用同一套路径校验、内容版本检查和审批。
+- **状态与审计同一事务。** GoalStore 把任务树变更和审计事件写入同一个 SQLite 事务，`revision` 用于并发检查，`spec_version` 表示要求版本；修改要求不会让旧产出冒充新规格的验收。
+- **验证依据来自工具事件。** 只有命令匹配、真实退出码为 0 且工具正常结束，才显示“验证命令通过”；验证后文件又被修改会显示“需要重新验证”。
+- **上下文按层管理。** 上层用版本化 Handoff 限制交接范围，下层按固定阈值和留存清单管理窗口；必保内容超出硬预算时停止，不用摘要悄悄替换。
+- **隐私检查在发送前。** 模型、远程 Embedding、搜索和固定 MCP 的实际请求都会经过统一决策层；`core` 禁止外发，无法检查的图片直接阻断。
 
-### 阶段性实验结果
+### 从示范到复用
 
-下表取自本地 v0.4 对照，每个任务族在 6 个固定场景上运行 3 轮。耗时为单次执行的中位数，首次示范与流程生成的固定成本单独统计。
+```mermaid
+flowchart LR
+  A["强模型完成一次示范"] --> B["独立验收"]
+  B --> C["冻结为版本化流程"]
+  C --> D{"处理同类新任务"}
+  D -->|"确定性步骤"| E["程序执行"]
+  D -->|"需要局部判断"| F["小模型抽取"]
+  F --> G["宿主逐条校验"]
+  G -->|"通过"| E
+  G -->|"无效或冲突"| H["强模型按需升级"]
+  H --> E
+  E --> I["证据记录与独立评分"]
+```
 
-| 任务族 | 流程执行方式 | DeepSeek 直做 → 流程的严格通过 | 单次执行 P50 |
-| --- | --- | ---: | ---: |
-| 排班 | 程序执行 | 18/18 → 18/18 | 3.77 s → 0.80 s |
-| 设备借用 | 程序执行 | 18/18 → 18/18 | 11.73 s → 0.84 s |
-| 工单更新 | 程序执行 + DeepSeek 局部判断 | 15/18 → 18/18 | 9.80 s → 5.50 s |
+流程冻结后，确定性步骤不再调用模型；只有需要局部判断的字段才交给小模型，并由宿主逐条校验。候选规则必须先通过固定回放题才能发布，未通过的候选保持隔离。
 
-排班和设备借用在流程冻结后的执行阶段调用模型 0 次。工单更新中，Qwen3.5-4B 做局部判断通过 10/18，剩余失败主要来自应执行的事件被暂缓。
-
-在另一组独立意图复核实验中，8 个固定场景各运行 3 轮。与历史同题批次相比，加入 DeepSeek 复核的路径里，DeepSeek 初判组的严格通过从 12/24 升至 24/24，Qwen 初判组从 6/24 升至 15/24。复核仅针对拟采用流程的请求，初判已经暂缓的请求仍有错判。
-
-### 售后审核量化结果
-
-基于 UCI Online Retail II 的 12 个固定售后场景，同一冻结流程哈希 `9936569b…`，同一组模型（Ark DeepSeek + SiliconFlow Qwen）：
+以售后审核为例：同一冻结流程哈希、同一组模型（Ark DeepSeek + SiliconFlow Qwen）、12 个固定场景：
 
 | 组 | 严格通过 | 逐项正确 | Qwen 独立正确条目 | DeepSeek 升级 | 执行 Token |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 原 D：Qwen 抽取 + 升级 | 12/12 | 18/18 | 0/18 | 12 | 8,718 |
-| 修复后 D：Qwen 抽取 + 程序判定 | **12/12** | **18/18** | **18/18** | **0** | **3,561（−59.2%）** |
+| 原 D：Qwen 抽取 + 失败升级 | 12/12 | 18/18 | 0/18 | 12 | 8,718 |
+| 修复后 D：Qwen 抽取 + 程序判定 | 12/12 | 18/18 | 18/18 | 0 | 3,561 |
 
-比较对象是同一 12 题、同一流程哈希、同一模型 ID 的原 D 批次；Token 为两组已上报 usage 的总和。修复只做输出归一化与逐条校验，没有放宽评分器。本轮 Qwen 使用 SiliconFlow 免费额度并受限流影响，修复后 D 的 P50 为 50.5 秒，计时反映该免费额度下的端到端体验；质量与升级次数不受限流影响。完整报告、逐题记录和复跑命令见 [售后审核修复报告](https://github.com/JunyangLian/GoalTree-Benchmark/blob/main/docs/evidence/retail-after-sales-repair.md)。
+修复只做输出归一化和逐条校验，没有放宽评分器；Token 为两组已上报 usage 的总和。Qwen 使用免费额度并受限流影响，修复后 D 的 P50 为 50.5 秒，该计时反映免费额度下的端到端体验。完整报告与逐题记录见 [售后审核案例](docs/case-study-retail-after-sales.md)，复跑命令见 [修复记录](docs/retail-workflow-fixes.md)。
 
-### 教师规则准入
+教师规则同样需要准入：真实 DeepSeek 生成的 `unique_sku_only` 规则在源记录明确指定第 2 行时仍误暂缓，宿主配对回放将其判为 `candidate_regression`，候选保持隔离；支持源行号的候选通过两道回放题后才允许发布。证据见 [教师规则准入](docs/retail-workflow-fixes.md) 与 [HTTP 准入记录](docs/workbench-fix-evidence.json)。
 
-真实 DeepSeek 生成的规则使用 `unique_sku_only`。当同一 SKU 有两条不同价格的订单行、源记录明确指定第 2 行时，候选仍暂缓该商品，而基础流程能选中第 2 行并生成 1,095 便士退款草案。宿主配对回放把这种情况判为 `candidate_regression`，候选保持隔离，基础流程仍是默认可运行入口。
+### 项目结构
 
-支持源行号的合规候选通过两道回放题后由用户发布；未发布候选不能直接运行，错误哈希或验收记录不一致会被拒绝。证据入口：
+```text
+GoalTree/
+├── pico/                  # Agent 运行时与本地工作台
+│   ├── agent_loop.py      # 模型-工具循环、预算与停止条件
+│   ├── workbench.py       # 目标/任务工具与审批接口
+│   ├── goals.py           # GoalStore：目标树、版本与审计事件
+│   ├── runtime.py         # 单次运行的状态机与持久化
+│   ├── context_manager.py # 上下文分层与预算
+│   ├── privacy.py         # 数据分级与发送前检查
+│   ├── windows_sandbox.py # 可选 AppContainer 验证
+│   ├── repeatable.py      # 流程冻结、候选准入与复用
+│   ├── *_flow.py          # 10 个可执行流程
+│   └── web.py             # 本地 HTTP 服务与前端资源
+├── goaltree/              # 对外入口：CLI、Web、桌面窗口、隐私工具
+├── assets/                # 品牌图与界面截图
+├── benchmarks/            # 任务族、冻结流程与复跑脚本
+├── docs/                  # 设计、验收与证据文档
+├── examples/              # 可运行的示例工作区
+├── scripts/               # 演示、评测与发布脚本
+├── tests/                 # pytest 与前端行为测试
+├── build_windows.ps1      # PyInstaller 便携版构建
+└── pyproject.toml         # 零运行时依赖的包定义
+```
 
-- [修复记录与复跑命令](docs/retail-workflow-fixes.md)
-- [HTTP 准入与隐私证据](docs/workbench-fix-evidence.json)
-- [真实 6 题配对与误暂缓诊断](https://github.com/JunyangLian/GoalTree-Benchmark/blob/main/docs/evidence/retail-teacher-admission.md)
+设计说明见 [多目标规划与执行架构](docs/goaltree.md)、[上下文分层](docs/context-layers.md) 和 [隐私边界](docs/privacy-boundary.md)。
 
-### 面试案例
+### 测试与验证
 
-1. [售后审核：从全量升级到按协议升级](docs/case-study-retail-after-sales.md)：原混合流程 12/12、18/18，Token 8,718→3,561（−59.2%），DeepSeek 升级 12→0。
-2. [教师规则准入](docs/retail-workflow-fixes.md)：真实教师规则误暂缓明确行号商品，宿主回放拦截候选；正向候选发布后可运行。
+```sh
+# Python 测试（含前端行为的 pytest 包装）
+python -X utf8 -m pytest -q
 
-## 发布提交
+# 前端行为测试
+node --test "tests/*.test.cjs"
+```
 
-本轮两个仓库的配套发行提交：
+仓库包含 124 个 pytest 测试文件和 8 个前端测试文件；前端 71 项测试覆盖轮询、工作区切换、任务树、插件面板和 Markdown 渲染。便携版构建与验收记录见 [portable-acceptance.json](docs/portable-acceptance.json)。
 
-- GoalTree `822bc24`：售后教师规则准入、隐私、续跑、上下文预算、Demo 和定向测试。
-- GoalTree Benchmark `7fd3bcb`：真实 6 题配对摘要、误暂缓诊断、配对脚本和准入证据。
+需要说明：测试覆盖的是宿主行为、协议回归和固定场景，不等于模型在任意任务上的正确率。测试结果依赖本机可用的系统命令与运行时，固定基准的逐项结果以实际运行输出为准。真实模型结果按任务族单独记录，不与离线夹具混算。
 
-~~~sh
+### 扩展能力
+
+左侧「插件」面板提供插件、技能和 MCP 三个页签，按工作区启停：
+
+- **默认启用 3 个插件包、7 项技能**：目标与报告、资料研究、Superpowers 开发排障；目录共 12 个插件、13 项技能和 9 个搜索/MCP 条目。
+- **技能按需加载。** 目录元数据进入上下文，正文通过 `load_skill` 加载并校验冻结哈希；关闭插件包后后续加载会被拒绝。
+- **MCP 只读。** Context7、GitHub 等远程客户端默认关闭，端点固定，凭据留在宿主环境；本地文档 MCP 只读当前工作区。
+- **不自动安装。** 打开面板只读取本地目录，不联网、不安装软件，也不调用模型。
+
+详见 [扩展说明](docs/extensions.md)。
+
+### 已知边界
+
+- **本地单用户工具。** 没有多用户权限、任务并发队列或远程访问；同一服务串行执行一个 Agent。
+- **文件夹隔离不是操作系统沙箱。** AppContainer 只覆盖固定的验证命令，失败即拒绝；通用 host 路径没有 OS 级隔离。
+- **隐私模块是策略层。** 它不是任意秘密的语义识别器，也不是合规认证；无法检查的内联图片会被阻断，v1 标签只升不降。
+- **验证通过不等于需求正确。** `--verify-command` 只证明该命令覆盖的条件，测试范围和修复是否符合需求仍需人工核对。
+- **规模上限。** 单工作区 32 个目标、500 个任务、50 层关系；关系图没有虚拟化布局，大树需要缩放和滚动。
+- **便携版不携带 Python。** 自定义验证命令如需 `python`，仍依赖系统 PATH；AppContainer 与 Docker/Git 评测未在便携包中验证。
+
+### 后续方向
+
+以下内容在仓库中只有设计稿或阶段性验证，尚未作为已完成能力发布：
+
+- **公开基准与容器执行后端。** 计划在 SWE-bench Lite 固定子集上做可复现评测，需要独立的容器执行环境；当前机器未确认可用的 Linux 容器运行时。见 [公开基准设计稿](docs/benchmark-program-v0.1.md)。
+- **过程基准。** 为长流程、跨会话和仓库变化建立带过程金标的任务与独立判定，不与历史评测混算。
+- **更多真实任务族。** 现有 10 个可执行流程覆盖材料、台账、采购、排班、工单、质量和售后等场景，新增任务族需要先完成示范、验收和回放题。
+
+### 参与贡献
+
+目前没有独立的 `CONTRIBUTING.md`。提交前请至少运行：
+
+```sh
+python -X utf8 -m pytest -q
+node --test "tests/*.test.cjs"
+```
+
+不要提交 `.env`、API Key、`.pico/` 运行状态、评测临时目录或私有轨迹。行为变更请同时补充测试或验收记录；涉及隐私、审批和执行边界的改动，请在 PR 中说明验证方式。问题请通过 [Issues](https://github.com/JunyangLian/GoalTree/issues) 报告。
+
+### 许可与来源
+
+仓库当前**没有根目录 LICENSE 文件**。Agent Harness 核心来自 [Pico](https://gitee.com/htxoffical/pico)，收到的源码归档未包含独立许可证，因此本项目没有为继承代码擅自添加 MIT 等许可证；上游代码的使用和再分发应以原作者授权为准。详细说明见 [UPSTREAM_NOTICE.md](UPSTREAM_NOTICE.md)。
+
+品牌图标为本项目原创；内置技能中包含对 [Superpowers](https://github.com/obra/superpowers)（MIT）的精简中文适配，保留作者、许可、原文与适配后哈希。第三方图标仅用于标识对应服务，不表示合作或背书。
+
+### 相关项目
+
+- [GoalTree-Benchmark](https://github.com/JunyangLian/GoalTree-Benchmark)：任务族、适配器协议、评分工具与独立证据。
+- [Pico](https://gitee.com/htxoffical/pico)：GoalTree Agent Harness 的上游来源。
+
+---
+
+## English
+
+[简体中文](#简体中文) · **English**
+
+**GoalTree is a local-first agent workbench: it turns goals into verifiable tasks, and turns one validated demonstration into a reusable workflow.**
+
+It plans goals, executes tasks, approves risky actions and accepts deliverables inside a local folder. When a class of work repeats, GoalTree does not require a fresh conversation every time: after a strong model completes one demonstration and it passes independent acceptance, the procedure is frozen as a versioned specification. Later runs execute deterministic steps in code, delegate only local judgement to a small model, and escalate back to the strong model only when evidence conflicts.
+
+It is suited to local repository work, material archiving, ledger checks, equipment loans, scheduling and ticket updates.
+
+![GoalTree workbench: goals, task tree, acceptance criteria and conversation](assets/screenshots/goaltree-workbench-20261211.png)
+
+<details>
+<summary>Expand the full task map</summary>
+
+![GoalTree full task map: goal, stages and tasks](assets/screenshots/goaltree-task-map-20261211.png)
+
+</details>
+
+### Why GoalTree
+
+A chat-based agent can complete a task once. Repetitive work, however, pays the cost of re-explaining context on every run, and the result is hard to reuse. Handing everything to a strong model is expensive and slow; handing everything to a small model is unpredictable. And a model saying "done" is not the same as a deliverable passing acceptance.
+
+GoalTree makes four trade-offs:
+
+- **Goals and tasks have explicit structure.** Every task carries dependencies, acceptance criteria, a requirement version and its own run record. Parent-child relations are not dependencies.
+- **Execution is approvable and verifiable.** File writes and shell commands are approved individually. `--verify-command` requires a real exit code of 0 after the last edit instead of trusting the model's self-report.
+- **One demonstration can be reused.** Demonstration, acceptance and freezing happen inside the runtime; a workflow is a versioned specification, not a prompt.
+- **The host owns the data boundary.** Four data levels are checked against destination and purpose before a request leaves the machine, and the audit log contains no prompt bodies.
+
+### Capabilities
+
+| Capability | What it does |
+| --- | --- |
+| Goal and task tree | Workspaces are folders. Tasks record dependencies, acceptance criteria, constraints and outputs. Limits per workspace: 32 goals, 500 tasks, 50 relation levels. |
+| Independent task contexts | The goal-coordination session is separate from task execution. Each task keeps its own prompt context, tool budget and run record. |
+| Approval and acceptance | Risky tools are approved one by one; approvals bind to a task and approval ID. A configured verification command can act as the completion gate. |
+| Interruption recovery | Task state and audit events survive a service restart. Completed side effects are not replayed; stale approvals must be confirmed again. |
+| Privacy levels | `public` / `general` / `sensitive` / `core`. Levels are inherited through goals, tasks, sessions, memory and file changes. |
+| Demonstration to workflow | Strong-model demonstration → independent acceptance → frozen workflow → code execution + small-model extraction + conditional escalation. Ten executable workflows ship in the repository. |
+| Context and memory | Layered context budgets, staged trimming and Chinese lexical recall. Cross-goal memory sharing is off by default and requires both sides to opt in. |
+| Extensions | Plugin packs, bundled skills and read-only MCP servers are enabled per workspace. Nothing is installed automatically; credentials stay in the host environment. |
+
+### Quick start
+
+#### Option 1: Windows portable build
+
+Download `GoalTree-windows-x64.zip` from [Releases](https://github.com/JunyangLian/GoalTree/releases/latest) ([direct link](https://github.com/JunyangLian/GoalTree/releases/latest/download/GoalTree-windows-x64.zip), about 55 MB), extract it anywhere (Chinese and spaced paths are supported) and double-click `GoalTree.exe`. The app embeds WebView2, never opens an external browser and does not require Python.
+
+On first launch, open **Model settings** in the bottom-left corner and fill in the general chat model (also used as Teacher) and the Student model. Keys are stored in `%LOCALAPPDATA%\GoalTree\models.json` and never written to the repository.
+
+#### Option 2: from source
+
+Python 3.10 or newer is required. The core runtime depends only on the standard library; no third-party install is needed.
+
+```sh
 git clone https://github.com/JunyangLian/GoalTree.git
-git -C GoalTree checkout 822bc24
-git clone https://github.com/JunyangLian/GoalTree-Benchmark.git
-git -C GoalTree-Benchmark checkout 7fd3bcb
-~~~
+cd GoalTree
+python -X utf8 -m goaltree.web --cwd path/to/workspace --port 8765 --open
+```
 
-## 复跑工作台场景
+Open `http://127.0.0.1:8765`. The service binds to loopback only; workspace state lives in `.pico/` inside that folder and is not committed by default.
 
-以下内置场景使用脚本化模型，验证宿主重启、审批恢复和续跑时重读文件等工作台行为。
+#### Model configuration
 
-~~~sh
-python benchmarks/agent_scenarios/run_scenarios.py --only restart_with_pending_approval,stale_continue_budget_dev
-~~~
+Copy [`.env.example`](.env.example) to `.env` in the repository root and fill in only the providers you use. For an OpenAI-compatible service:
 
-更多场景与验收条件见 [工作台场景说明](benchmarks/agent_scenarios/README.md)。重复任务的题库、适配器协议和评分工具见 [GoalTree Benchmark](https://github.com/JunyangLian/GoalTree-Benchmark)。
+```dotenv
+PICO_OPENAI_API_BASE=https://api.example.com/v1
+PICO_OPENAI_MODEL=your-model
+PICO_OPENAI_API_KEY=your-key
+PICO_OPENAI_API_FORMAT=chat_completions
+```
+
+Anthropic-compatible endpoints and a local Ollama server (`--host`) are also supported. Keys are read only from the local environment or Git-ignored configuration. See the [workbench guide](docs/local-web-workbench.md) for details.
+
+#### Offline demos (no API key)
+
+Both entry points use a scripted model, real tools and real approvals. They send no model requests and are meant to show the interaction and boundaries before you configure a provider.
+
+```sh
+# Task tree, execution and per-action approval
+python -X utf8 scripts/run_goaltree_demo.py --port 8774 --open
+
+# Teacher demonstration -> rule admission -> small-model reuse
+python -X utf8 scripts/run_retail_workflow_demo.py --port 8775 --open
+```
+
+The first demo builds a material-organizing task tree: the planning request raises an approval first, and the tree is written only after you allow it. Running a task then approves file writes and the verification command step by step. The second shows a teacher rule blocked by replay challenges, then a compliant candidate published and applied to a new batch. Both are fixed fixtures and **do not represent model planning or repair capability**.
+
+### How it works
+
+```mermaid
+flowchart LR
+  subgraph Local["Local interface"]
+    UI["Web / desktop window"]
+  end
+  subgraph Service["Local service · 127.0.0.1 only"]
+    API["HTTP · CSRF and Origin checks"]
+    RUN["Single task runner"]
+  end
+  subgraph Runtime["Agent runtime"]
+    COORD["Goal coordination session"]
+    TASK["Independent task context"]
+    CTX["Context budget and retrieval"]
+    TOOLS["Tool registry · validation · approval"]
+  end
+  subgraph State["Local state .pico/"]
+    GOALS[("GoalStore · SQLite")]
+    RUNS[("Run records and evidence")]
+  end
+  MODEL["Model service"]
+  PRIV["Privacy policy and audit"]
+  UI --> API --> RUN --> COORD
+  COORD -->|"run_task"| TASK
+  TASK --> CTX
+  CTX --> PRIV
+  PRIV -->|"allow"| MODEL
+  TASK --> TOOLS
+  TOOLS --> GOALS
+  TOOLS --> RUNS
+  COORD --> GOALS
+```
+
+Key design decisions:
+
+- **The coordinator never edits files.** The goal-coordination session maintains the task tree and dispatches `run_task`. Writes, commands and verification happen in the task's independent context, with the same path checks, content-version checks and approvals.
+- **State and audit share one transaction.** GoalStore writes task-tree changes and audit events in a single SQLite transaction. `revision` guards concurrency and `spec_version` marks requirement versions, so an old output cannot pass as acceptance of a new specification.
+- **Verification comes from tool events.** "Verification passed" appears only when the exact command ran, returned 0 and the tool finished normally. If files change afterwards, the UI reports that re-verification is required.
+- **Context is layered.** An upper layer bounds handoffs with versioned records; a lower layer manages the window with fixed thresholds and retention rules. If protected content exceeds the hard budget, the run stops instead of silently replacing it with a summary.
+- **Privacy checks run before dispatch.** Model calls, remote embeddings, search and fixed MCP requests all pass through one decision layer. `core` data never leaves the machine, and images that cannot be inspected are blocked.
+
+### From demonstration to reuse
+
+```mermaid
+flowchart LR
+  A["Strong model completes one demonstration"] --> B["Independent acceptance"]
+  B --> C["Freeze as a versioned workflow"]
+  C --> D{"Process a new task of the same kind"}
+  D -->|"Deterministic steps"| E["Code execution"]
+  D -->|"Local judgement needed"| F["Small-model extraction"]
+  F --> G["Host validates each item"]
+  G -->|"Pass"| E
+  G -->|"Invalid or conflicting"| H["Conditional strong-model escalation"]
+  H --> E
+  E --> I["Evidence and independent scoring"]
+```
+
+Once a workflow is frozen, deterministic steps make no model calls. Only fields that need local judgement go to a small model, and the host validates every item. Candidate rules must pass fixed replay challenges before publication; failing candidates stay isolated.
+
+For after-sales review, with the same frozen workflow hash, the same models (Ark DeepSeek + SiliconFlow Qwen) and 12 fixed scenarios:
+
+| Group | Strict pass | Item-level correct | Correct by Qwen alone | DeepSeek escalations | Execution tokens |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Original D: Qwen extraction + escalation | 12/12 | 18/18 | 0/18 | 12 | 8,718 |
+| Fixed D: Qwen extraction + code decision | 12/12 | 18/18 | 18/18 | 0 | 3,561 |
+
+The fix only normalizes output and validates each item; the scorer was not relaxed. Tokens are the sum of reported usage in both groups. Qwen ran on a free tier and was rate-limited; the fixed group's P50 was 50.5 seconds, reflecting that tier rather than quality. See the [after-sales case study](docs/case-study-retail-after-sales.md) and [repair notes with reproduction commands](docs/retail-workflow-fixes.md).
+
+Teacher rules are admitted the same way. A real DeepSeek-generated `unique_sku_only` rule still held back an item whose source record explicitly named line 2; paired host replay marked it `candidate_regression` and kept it isolated. A candidate that supports source line numbers passed both challenges and was published. Evidence: [admission notes](docs/retail-workflow-fixes.md) and [HTTP admission record](docs/workbench-fix-evidence.json).
+
+### Project layout
+
+```text
+GoalTree/
+├── pico/                  # Agent runtime and local workbench
+│   ├── agent_loop.py      # Model-tool loop, budgets and stop conditions
+│   ├── workbench.py       # Goal/task tools and approval surface
+│   ├── goals.py           # GoalStore: tree, versions and audit events
+│   ├── runtime.py         # Per-run state machine and persistence
+│   ├── context_manager.py # Context layers and budgets
+│   ├── privacy.py         # Data levels and pre-dispatch checks
+│   ├── windows_sandbox.py # Optional AppContainer verification
+│   ├── repeatable.py      # Freezing, candidate admission and reuse
+│   ├── *_flow.py          # Ten executable workflows
+│   └── web.py             # Local HTTP service and web assets
+├── goaltree/              # Public entry points: CLI, web, desktop, privacy
+├── assets/                # Brand artwork and UI screenshots
+├── benchmarks/            # Task families, frozen workflows and replays
+├── docs/                  # Design, acceptance and evidence documents
+├── examples/              # Runnable example workspaces
+├── scripts/               # Demos, evaluations and release scripts
+├── tests/                 # pytest and frontend behavior tests
+├── build_windows.ps1      # PyInstaller portable build
+└── pyproject.toml         # Package definition with no runtime dependencies
+```
+
+Design notes: [multi-goal architecture](docs/goaltree.md), [context layers](docs/context-layers.md) and [privacy boundary](docs/privacy-boundary.md).
+
+### Tests and verification
+
+```sh
+# Python tests (including pytest wrappers around frontend behavior)
+python -X utf8 -m pytest -q
+
+# Frontend behavior tests
+node --test "tests/*.test.cjs"
+```
+
+The repository contains 124 pytest test files and 8 frontend test files; the frontend suite runs 71 tests covering polling, workspace switching, the task tree, the extension panel and Markdown rendering. Portable build and acceptance records are in [portable-acceptance.json](docs/portable-acceptance.json).
+
+One caveat: these tests cover host behavior, protocol regressions and fixed scenarios. They are not a correctness rate for arbitrary model tasks. Results depend on the system commands and runtimes available on the machine; per-task results of the fixed benchmark are whatever the run reports. Real-model results are recorded per task family and never mixed with offline fixtures.
+
+### Extensions
+
+The **Plugins** panel on the left has three tabs — plugins, skills and MCP — and enables them per workspace:
+
+- **Three plugin packs and seven skills are enabled by default**: Goals & reports, Research, and Superpowers development troubleshooting. The catalog contains 12 plugins, 13 skills and 9 search/MCP entries in total.
+- **Skills load on demand.** Catalog metadata enters the context; bodies are loaded through `load_skill` and checked against a frozen hash. Disabling a pack rejects later loads.
+- **MCP is read-only.** Remote clients such as Context7 and GitHub are off by default, use fixed endpoints and keep credentials in the host environment. The local documentation MCP only reads the current workspace.
+- **Nothing installs automatically.** Opening the panel only reads local directories; it does not go online, install software or call a model.
+
+See the [extension guide](docs/extensions.md).
+
+### Known limits
+
+- **Local single-user tool.** There is no multi-user permission model, concurrent task queue or remote access; one service runs one agent at a time.
+- **Folder isolation is not an OS sandbox.** AppContainer covers only the fixed verification command and fails closed. The general host path has no OS-level isolation.
+- **Privacy is a policy layer.** It is not a semantic detector for arbitrary secrets and not a compliance certification. Inline images that cannot be inspected are blocked, and v1 labels only escalate.
+- **A passing verification command is not proof of correctness.** It only proves what that command covers; test scope and whether a fix matches the request still need human review.
+- **Scale limits.** 32 goals, 500 tasks and 50 relation levels per workspace. The relationship map has no virtualized layout, so large trees require zooming and scrolling.
+- **The portable build does not bundle Python.** Custom verification commands that need `python` still rely on the system PATH. AppContainer and Docker/Git-based evaluation are not verified in the portable package.
+
+### Roadmap
+
+The following items exist only as design notes or staged validation and are not shipped capabilities:
+
+- **Public benchmark and container backend.** A reproducible evaluation on a fixed SWE-bench Lite subset is planned and needs an isolated container runtime, which is not yet confirmed on the development machine. See the [benchmark design draft](docs/benchmark-program-v0.1.md).
+- **Process benchmark.** Tasks with process gold standards for long workflows, cross-session work and repository changes, scored independently and never mixed with historical runs.
+- **More real task families.** The ten workflows cover materials, ledgers, procurement, scheduling, tickets, quality and after-sales scenarios. New families require demonstration, acceptance and replay challenges first.
+
+### Contributing
+
+There is no separate `CONTRIBUTING.md` yet. Before submitting, run at least:
+
+```sh
+python -X utf8 -m pytest -q
+node --test "tests/*.test.cjs"
+```
+
+Do not commit `.env` files, API keys, `.pico/` run state, evaluation scratch directories or private traces. For behavior changes, add a test or an acceptance record; for changes to privacy, approval or execution boundaries, describe how you verified them in the pull request. Report problems through [Issues](https://github.com/JunyangLian/GoalTree/issues).
+
+### License and provenance
+
+The repository currently has **no LICENSE file at the root**. The agent harness core comes from [Pico](https://gitee.com/htxoffical/pico); the source archive received did not include a standalone license, so this project did not add an MIT or other license to inherited code. Use and redistribution of upstream code remain subject to the original author's authorization. See [UPSTREAM_NOTICE.md](UPSTREAM_NOTICE.md).
+
+The brand mark is original to this project. Bundled skills include a trimmed Chinese adaptation of [Superpowers](https://github.com/obra/superpowers) (MIT), preserving authorship, license, original text and the adapted hash. Third-party icons identify their services and imply no endorsement.
+
+### Related projects
+
+- [GoalTree-Benchmark](https://github.com/JunyangLian/GoalTree-Benchmark): task families, adapter protocol, scoring tools and independent evidence.
+- [Pico](https://gitee.com/htxoffical/pico): upstream source of the GoalTree agent harness.
