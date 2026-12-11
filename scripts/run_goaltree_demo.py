@@ -50,8 +50,8 @@ class DemoClient(FakeModelClient):
                 if not tasks:
                     steps = [{'id': 'all', 'title': '完成资料整理', 'description': '组织资料、生成结果并复核。', 'verification_mode': 'manual'},
                         {'id': 'source', 'parent_id': 'all', 'title': '读取工作区说明', 'description': '读取 README.md，确认当前资料和约束。', 'acceptance': '核对真实读取结果', 'verification_mode': 'manual'},
-                        {'id': 'draft', 'parent_id': 'all', 'depends_on': ['source'], 'title': '生成整理结果', 'description': '生成 delivery.txt，并验证产物。', 'acceptance': '现有验证命令通过'},
-                        {'id': 'review', 'parent_id': 'all', 'depends_on': ['draft'], 'title': '复核交付结果', 'description': '重新读取并验证产物。', 'acceptance': '当前文件和验证结果一致'}]
+                        {'id': 'draft', 'parent_id': 'all', 'depends_on': ['source'], 'title': '生成整理结果', 'description': '生成 delivery.txt，并验证产物。', 'acceptance': '现有验证命令通过', 'verification_mode': 'configured'},
+                        {'id': 'review', 'parent_id': 'all', 'depends_on': ['draft'], 'title': '复核交付结果', 'description': '重新读取并验证产物。', 'acceptance': '当前文件和验证结果一致', 'verification_mode': 'configured'}]
                     return self.tool('plan_tasks', {'steps': json.dumps(steps, ensure_ascii=False)})
                 return ('<final>已保存固定的资料整理演示树：\n'
                         '1. 完成资料整理\n  1.1 读取工作区说明：核对 README.md。\n'
@@ -67,10 +67,10 @@ class DemoClient(FakeModelClient):
         if context.get('mode') == 'plan':
             if self.step == 1:
                 steps = [
-                    {'id': 'delivery', 'title': '准备目标交付物', 'description': '组织说明、产物与验收；此父节点表示任务分组。', 'acceptance': '人工检查三个子任务的产物'},
+                    {'id': 'delivery', 'title': '准备目标交付物', 'description': '组织说明、产物与验收；此父节点表示任务分组。', 'acceptance': '人工检查三个子任务的产物', 'verification_mode': 'manual'},
                     {'id': 'inspect', 'parent_id': 'delivery', 'title': '读取工作区说明', 'description': '读取 README.md，确认本地工作区和约束。', 'acceptance': '依据真实读取结果说明工作区用途', 'verification_mode': 'manual'},
-                    {'id': 'deliver', 'parent_id': 'delivery', 'depends_on': ['inspect'], 'title': '生成并验证交付物', 'description': '写入 delivery.txt，然后执行现有验证命令。', 'acceptance': 'delivery.txt 包含 GoalTree，当前测试通过'},
-                    {'id': 'review', 'parent_id': 'delivery', 'depends_on': ['deliver'], 'title': '复核交付结果', 'description': '读取 delivery.txt，并重新验证。', 'acceptance': '依据当前产物和测试结果报告'},
+                    {'id': 'deliver', 'parent_id': 'delivery', 'depends_on': ['inspect'], 'title': '生成并验证交付物', 'description': '写入 delivery.txt，然后执行现有验证命令。', 'acceptance': 'delivery.txt 包含 GoalTree，当前测试通过', 'verification_mode': 'configured'},
+                    {'id': 'review', 'parent_id': 'delivery', 'depends_on': ['deliver'], 'title': '复核交付结果', 'description': '读取 delivery.txt，并重新验证。', 'acceptance': '依据当前产物和测试结果报告', 'verification_mode': 'configured'},
                 ]
                 return self.tool('plan_tasks', {'steps': json.dumps(steps, ensure_ascii=False)})
             return '<final>离线脚本已通过真实规划工具保存任务树。可点击节点查看独立上下文、依赖与验收条件。这不代表模型规划效果。</final>'
