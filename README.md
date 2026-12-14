@@ -82,24 +82,25 @@ flowchart LR
 
 以下所有核心实验均由 **Teacher = Volcengine Ark `deepseek-v4-1-flash-261017`** 与 **Student = SiliconFlow `Qwen/Qwen2.5-7B-Instruct`** 在**零人类编写业务逻辑**的严格盲测条件下实弹跑出：
 
-#### 1. `retail_after_sales_v2` 全量 N = 50 盲测四臂主对照 + S1 静默错注入
+#### 1. `retail_after_sales_v2` 全量 N = 50 盲测五臂消融对照（vs 常规多 Agent & Skill 复用）
 
-数据集严格隔离 **2 题 `teach` + 8 题 `dev` + 50 题全新盲测 `holdout`**（与历史 v1 订单号零重叠，覆盖 8 类难度分层，含负样本无请求留言）。Phase A 中，Teacher 仅读取 `policy.txt` 与 2 个 `teach` 示范自动编译沙箱 `pipeline.py`；第 1 轮在 `dev` 真小模型回放中被拦（1/8），Teacher 内部自愈至 v2 后 **8/8 通过 `Qwen/Qwen2.5-7B-Instruct` 准入**（编译+准入总开销 `37,831` Token，冻结哈希 `d5c9141b…`）。
+数据集严格隔离 **2 题 `teach` + 8 题 `dev` + 50 题全新盲测 `holdout`**（与历史 v1 订单号零重叠，覆盖 8 类难度分层，含负样本无请求留言）。Phase A 中，Teacher 仅读取 `policy.txt` 与 2 个 `teach` 示范自动编译沙箱 `pipeline.py`；第 1 轮在 `dev` 真小模型回放中被拦（1/8），Teacher 内部自愈至 v2 后 **8/8 通过 `Qwen/Qwen2.5-7B-Instruct` 准入**（编译+准入总开销 `37,831` Token，冻结哈希 `d5c9141b…`）；Arm E 的 `SKILL.md`（6,251 字符）同样严格基于相同 `teach` + `dev` 合成（`13,366` Token，0 接触盲测）。
 
-在严禁调参接触的 **50 题盲测 `holdout`** 上，Arm 1 与 Arm 2 均放开至 `max_steps=15` + 隔离 Python 工具 + 5× 重试（全程 0 API 报错、Arm 1 为 0 次撞步数上限）：
+在严禁调参接触的 **50 题盲测 `holdout`** 上，所有基线均配置**隔离 Python REPL、5× 退避重试、无预算截断上限（`max_steps=15`）**，全程 **0 API 报错**：
 
-| 实验组（N = 50 盲测，0 行人写售后逻辑） | 严格通过 | 95% Wilson CI | 平均分 | 误批数 | 总 Token | P50 延迟 | 配对检验（McNemar） |
-| --- | :---: | :---: | ---: | ---: | ---: | ---: | :---: |
-| **Arm 1（G1）：Teacher 独立跑**（ReAct + Python，`max_steps=15`） | **47 / 50 (94.0%)** | `[83.8%, 97.9%]` | **98.75** | **0** | 677,244 | 17.5 s | 强上限基准（vs Arm 2 `p < 1e-13`） |
-| **Arm 2：Student 独立跑**（Qwen2.5-7B ReAct + Python，`max_steps=15`） | 0 / 50 (0.0%) | `[0.0%, 7.1%]` | 0.00 | 0 | 3,151,113 | 363.9 s | 小模型独立下界（37 题耗尽步数） |
-| **Arm 3（G2）：Teacher 自动编译流 + Qwen2.5-7B** | **48 / 50 (96.0%)** | `[86.5%, 98.9%]` | **99.25** | **0** | **35,845 (−94.7%)** | **1.7 s (−90.1%)** | vs Arm 2：`48:0` (**`p < 1e-14`**)<br>vs Arm 1：`3:2` (`p = 1.00`，统计持平) |
-| **Arm 4（G3）：Teacher 自动编译流 + Qwen2.5-7B + L2/L3 审计** | **45 / 50 (90.0%)** | `[78.6%, 95.7%]` | **94.75** | 3 | **53,053 (−92.2%)** | **4.0 s (−77.2%)** | vs Arm 2：`45:0` (**`p < 1e-13`**)<br>vs Arm 1：`1:3` (`p = 0.625`) |
-| **S1-G2：注入 25% 合法格式静默错（无审计）** | 37 / 50 (74.0%) | `[60.5%, 84.1%]` | 85.00 | 5 | 35,866 | 1.8 s | — |
-| **S1-G3：注入 25% 静默错 + L2/L3 审计** | 36 / 50 (72.0%) | `[58.3%, 82.5%]` | 84.20 | 7 | 56,425 | 4.6 s | — |
+| 实验组（N = 50 盲测，0 行人写售后逻辑） | 架构与验证目的 | 严格通过 | 95% Wilson CI | 平均分 | 误批 | 总 Token | P50 延迟 | 配对检验（McNemar） |
+| --- | --- | :---: | :---: | ---: | ---: | ---: | ---: | --- |
+| **Arm A：小模型 ReAct** | `Qwen2.5-7B` + Python 裸基线 | 0 / 50 (0.0%) | `[0.0%, 7.1%]` | 0.00 | 0 | 3,151,113 | 363.9 s | 37 题耗尽 15 步 |
+| **Arm E：Teacher `SKILL.md` + 小模型** | 剥离自然语言 SOP 复用价值 | 0 / 50 (0.0%) | `[0.0%, 7.1%]` | 0.00 | 0 | 3,939,025 | 582.1 s | 40 题耗尽 15 步（[Skill](https://github.com/JunyangLian/GoalTree-Benchmark/blob/main/docs/evidence/teacher-synthesized-retail-v2-skill.md)） |
+| **Arm B：强模型 ReAct** | `deepseek-v4-1-flash` 单兵上限 | **47 / 50 (94.0%)** | `[83.8%, 97.9%]` | **98.75** | **0** | 677,244 | 17.5 s | 0 撞上限（vs A `p < 1e-13`） |
+| **Arm C：Supervisor + Worker 多 Agent** | 强模型监督 + 7B Worker（无编译） | **48 / 50 (96.0%)** | `[86.5%, 98.9%]` | 96.00 | **0** | 1,665,029 | 196.1 s | 463 次调用（255 监督 + 208 工人） |
+| **Arm F（G2）：GoalTree 编译流** | 一次编译 + 7B 窄抽取（**核心对比**） | **48 / 50 (96.0%)** | `[86.5%, 98.9%]` | **99.25** | **0** | **35,845** | **1.7 s** | vs E/A：`48:0` (**`p < 1e-14`**)<br>vs B：`3:2` (`p=1.00`) · vs C：`2:2` (`p=1.00`) |
+| **Arm F（G3）：GoalTree + L2/L3 审计** | 叠加确定性不变量 + 语义复核 | **45 / 50 (90.0%)** | `[78.6%, 95.7%]` | **94.75** | 3 | **53,053** | **4.0 s** | vs E/A：`45:0` (**`p < 1e-13`**)<br>vs C：`2:5` (`p=0.453`) |
+| **S1-G2 / S1-G3：注入 25% 静默错** | 验证合法格式语义错抗性 | 37 / 36 | `[60.5%, 84.1%]` | 85.0 / 84.2 | 5 / 7 | 35.9k / 56.4k | 1.8 s / 4.6 s | — |
 
-- **核心结论**：
-  - **小模型跃迁（Arm 2 → Arm 3）**：完全相同的 `Qwen/Qwen2.5-7B-Instruct` 独立多步 ReAct 为 `0/50 (0.0%)`；接入 Teacher 自动编译的沙箱流程后跃升至 **`48/50 (96.0%)`**（`48:0`, `p < 1e-14`），Token 压缩 **87.9×**、延迟加速 **210×**。
-  - **对齐无上限强模型 + 快速回本（Arm 1 vs Arm 3）**：Arm 3 以 `48/50` 统计持平无上限 Teacher 独立上限 `47/50`（`p = 1.00`），运行时 **Token 降低 94.7%（18.9×）**、**P50 延迟降低 90.1%（10.1×）**；即使摊入 Phase A 全部 `37,831` 编译+准入开销，仅需 **2.95 题**（Arm 4 为 **3.03 题**）即净回本。
+- **核心科学发现**：
+  - **剥离代码编译的独立价值（Arm E `0%` → Arm F `96%`, `p < 1e-14`）**：哪怕给 `Qwen2.5-7B` 注入 Teacher 提炼的 6,251 字符详尽 `SKILL.md` 与 Python 辅助片段（Arm E），小模型在多步开放式 ReAct 中仍因上下文膨胀与工具参数控制失稳而 `0/50` 失败（P50 飙升至 `582.1 s`）。只有把确定性逻辑**编译成 AST 沙箱代码**、把小模型压缩到**单步结构化抽取（Arm F）**，才能彻底解锁小模型 `96.0%` 的可用性。
+  - **对比常规 Supervisor-Worker 多 Agent（Arm C vs Arm F）**：强模型 Supervisor + 小模型 Worker 每题现场协调（Arm C）确实能拿到相同的 `48/50 (96.0%)`，但**每道题都要支付 33,301 Token 与 196.1 秒的运行时多 Agent 协调税（总计 463 次模型调用，且边际成本永不下降）**；GoalTree（Arm F-G2）在同等 **96.0%** 准确率下 **运行时 Token 降低 97.8%（46.5× 压缩）**、**P50 延迟加快 99.1%（113× 加速）**，即使摊入 Phase A 全部 `37,831` 编译+准入开销，**第 2 道题（1.16 题）即已回本**（对比 Arm B 单强模型为 **2.95 题**回本）。
 - **诚实短板剖析与框架反哺**：Arm 4 在 `v2_hold_noisy_01` 与 S1 中纠回了真实及注入错误，但在 4 道客户未明写数量（按政策取整行数量）的 `highval` 题上发生了 **False Override**（轻量审计器只见 `source_text` 未见订单行 `line.quantity`）。我们原样保留盲测首轮报告不做针对性刷分，同时在框架层为 `compiled_runner.py` / `workflow_compiler.py` 补充了通用结构化参考上下文透传 `audit_context` 与 `audit_policy.context_files`。
 
 #### 2. 跨领域零代码编译（`corporate_expense_audit`）与 4 阶段中途换 Goal 实弹
@@ -217,18 +218,21 @@ node --test "tests/*.test.cjs"
 
 Evaluated with **Teacher = Volcengine Ark `deepseek-v4-1-flash-261017`** and **Student = SiliconFlow `Qwen/Qwen2.5-7B-Instruct`**:
 
-1. **`retail_after_sales_v2` Full N = 50 Blind Holdout 4-Arm Matrix** (2 `teach` + 8 `dev` + 50 isolated blind `holdout`, zero order-ID overlap with v1; Phase A Teacher compiled & auto-repaired to **8/8 real `Qwen2.5-7B` dev admission** in `37,831` total tokens):
+1. **`retail_after_sales_v2` Full N = 50 Blind Holdout 5-Arm Ablation (vs. Multi-Agent & Skill Reuse)** (2 `teach` + 8 `dev` + 50 isolated blind `holdout`, zero order-ID overlap with v1; Phase A compiled & auto-repaired to **8/8 real `Qwen2.5-7B` dev admission** in `37,831` total tokens; Arm E's 6,251-char [`SKILL.md`](https://github.com/JunyangLian/GoalTree-Benchmark/blob/main/docs/evidence/teacher-synthesized-retail-v2-skill.md) was distilled from the exact same `teach + dev` examples in `13,366` tokens with zero holdout visibility; all arms used isolated Python REPL, 5× retry, uncapped `max_steps=15`, zero API errors):
 
-| Arm (N = 50 blind holdout, 0 human business code) | Strict Pass | 95% Wilson CI | Mean Grade | False Approvals | Total Tokens | P50 Latency | Paired McNemar |
-| --- | :---: | :---: | ---: | ---: | ---: | ---: | --- |
-| **Arm 1 (`G1`): Teacher Standalone** (`ReAct + Python`, `max_steps=15`, 0 cap hits) | **47 / 50 (94.0%)** | `[83.8%, 97.9%]` | **98.75** | **0** | 677,244 | 17.5 s | Strong ceiling (vs Arm 2 `p < 1e-13`) |
-| **Arm 2: Student Standalone** (`Qwen2.5-7B ReAct + Python`, `max_steps=15`) | 0 / 50 (0.0%) | `[0.0%, 7.1%]` | 0.00 | 0 | 3,151,113 | 363.9 s | Student floor (37 exhausted 15 steps) |
-| **Arm 3 (`G2`): Teacher-Compiled Workflow + Qwen2.5-7B** | **48 / 50 (96.0%)** | `[86.5%, 98.9%]` | **99.25** | **0** | **35,845 (−94.7%)** | **1.7 s (−90.1%)** | vs Arm 2: `48:0` (**`p < 1e-14`**)<br>vs Arm 1: `3:2` (`p = 1.00`) |
-| **Arm 4 (`G3`): Teacher-Compiled + Qwen2.5-7B + L2/L3 Audit** | **45 / 50 (90.0%)** | `[78.6%, 95.7%]` | **94.75** | 3 | **53,053 (−92.2%)** | **4.0 s (−77.2%)** | vs Arm 2: `45:0` (**`p < 1e-13`**)<br>vs Arm 1: `1:3` (`p = 0.625`) |
-| **S1-G2: 25% Injected Schema-Valid Silent Errors (no audit)** | 37 / 50 (74.0%) | `[60.5%, 84.1%]` | 85.00 | 5 | 35,866 | 1.8 s | — |
-| **S1-G3: 25% Injected Silent Errors + L2/L3 Audit** | 36 / 50 (72.0%) | `[58.3%, 82.5%]` | 84.20 | 7 | 56,425 | 4.6 s | — |
+| Arm (N = 50 blind holdout, 0 human business code) | Architecture & Purpose | Strict Pass | 95% Wilson CI | Mean Grade | False Approvals | Total Tokens | P50 Latency | Paired McNemar |
+| --- | --- | :---: | :---: | ---: | ---: | ---: | ---: | --- |
+| **Arm A: Student ReAct** | `Qwen2.5-7B` + Python floor | 0 / 50 (0.0%) | `[0.0%, 7.1%]` | 0.00 | 0 | 3,151,113 | 363.9 s | 37 hit 15-step cap |
+| **Arm E: Teacher `SKILL.md` + Student** | Natural-language SOP baseline | 0 / 50 (0.0%) | `[0.0%, 7.1%]` | 0.00 | 0 | 3,939,025 | 582.1 s | 40 hit 15-step cap |
+| **Arm B: Teacher ReAct** | `deepseek-v4-1-flash` ceiling | **47 / 50 (94.0%)** | `[83.8%, 97.9%]` | **98.75** | **0** | 677,244 | 17.5 s | 0 cap hits (vs A `p < 1e-13`) |
+| **Arm C: Supervisor + Worker Multi-Agent** | Strong Supervisor + 7B Worker (no compile) | **48 / 50 (96.0%)** | `[86.5%, 98.9%]` | 96.00 | **0** | 1,665,029 | 196.1 s | 463 calls (255 sup + 208 wrk) |
+| **Arm F (`G2`): GoalTree Compiled** | Compile-once + narrow 7B extraction | **48 / 50 (96.0%)** | `[86.5%, 98.9%]` | **99.25** | **0** | **35,845** | **1.7 s** | vs E/A: `48:0` (**`p < 1e-14`**)<br>vs B: `3:2` (`p=1.00`) · vs C: `2:2` (`p=1.00`) |
+| **Arm F (`G3`): GoalTree + L2/L3 Audit** | Compiled + invariant & semantic audit | **45 / 50 (90.0%)** | `[78.6%, 95.7%]` | **94.75** | 3 | **53,053** | **4.0 s** | vs E/A: `45:0` (**`p < 1e-13`**)<br>vs C: `2:5` (`p=0.453`) |
+| **S1-G2 / S1-G3: 25% Injected Silent Errors** | Schema-valid corruption stress test | 37 / 36 | `[60.5%, 84.1%]` | 85.0 / 84.2 | 5 / 7 | 35.9k / 56.4k | 1.8 s / 4.6 s | — |
 
-- **Takeaways**: Compiled orchestration lifts the exact same `Qwen/Qwen2.5-7B-Instruct` from **0% → 96%** (`p < 1e-14`), matches uncapped Teacher accuracy (`96%` vs `94%`, `p = 1.00`), cuts runtime tokens by **94.7% (18.9×)** and P50 latency by **90.1% (10.1×)**, and breaks even in **2.95 cases** including full Phase A compilation + dev admission.
+- **Takeaways**:
+  - **Why compiling to code beats `SKILL.md` alone (`E → F: 0% → 96%`, `p < 1e-14`)**: Even with a 6,251-char Teacher-written `SKILL.md` containing exact rules and Python snippets (Arm E), `Qwen2.5-7B` remained bottlenecked at open-ended multi-turn ReAct execution (`0/50`, P50 `582.1 s`). Compiling deterministic logic into an AST-sandboxed script and restricting the Student to single-turn slot extraction (`Arm F`) solves the reliability bottleneck completely.
+  - **Compiled Reuse vs. Conventional Multi-Agent (`Arm C vs. Arm F`)**: Supervisor+Worker orchestration (Arm C) matches GoalTree's **96.0%** (`48/50`) accuracy, but pays **33,301 tokens and 196.1 s of unamortized multi-agent coordination per case forever**. GoalTree (`Arm F-G2`) achieves the exact same accuracy with **97.8% fewer runtime tokens (46.5×)**, **99.1% lower P50 latency (113× faster)**, and breaks even at **1.16 cases vs. Arm C** (and **2.95 cases vs. Arm B**), even including all `37,831` Phase A compilation + dev admission tokens.
 - **Honest Failure Analysis & Framework Fix**: Arm 4 caught live and injected silent corruptions, while producing 4 false overrides on `highval` cases with implicit full-line quantities because the lightweight auditor saw only `source_text` without matched `line.quantity`. We preserved the untouched 50-case blind report and upgraded `compiled_runner.py` / `workflow_compiler.py` with generic `audit_context` and `context_files` pass-through.
 
 2. **Cross-Domain Zero-Code Compilation (`corporate_expense_audit`) & 4-Phase Live Goal Evolution (`v1 → v2 → v3`)**:
