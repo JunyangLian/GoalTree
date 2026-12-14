@@ -283,6 +283,11 @@ def admit_compiled_workflow(
         case_passed = status_ok and writes_ok
         if case_passed:
             passed += 1
+        fail_detail = ""
+        if not case_passed:
+            fail_detail = str(result.get("detail") or result.get("reason") or result.get("error") or "")
+            if not fail_detail and result.get("changed_files"):
+                fail_detail = f"changed_files={result['changed_files']}"
         per_case.append({
             "case_id": case_id,
             "kind": kind,
@@ -290,6 +295,7 @@ def admit_compiled_workflow(
             "expected_status": expected_status,
             "actual_status": result.get("status"),
             "diffs": diffs,
+            **({"detail": fail_detail[:400]} if fail_detail else {}),
             "audit_summary": result.get("audit_summary"),
             "trace_stages": [t.get("stage") for t in trace],
         })

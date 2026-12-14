@@ -178,7 +178,8 @@ flowchart LR
 - **诚实误差与负面发现分析（不回避短板）**：
   1. **为什么 G3 在干净盲测上略低于 G2（45/50 vs 48/50）？** 逐题追踪显示，G3 既实时纠回了 `v2_hold_noisy_01` 的自然错误（`G2=0 → G3=1`）并在 S1 中纠回了 4 道注入静默错（含负样本幻觉退款），但也在 4 道 `highval` 题上发生了**审计器过度覆盖（False Override）**：客户留言未显式写数量（按政策取整行数量 4/5/6），而轻量审计器仅拿到了 `source_text` 却未拿到对应订单行的 `line.quantity`，误以为小模型幻觉编造了数量而把 `4` 改成了 `1`。这直接揭示了语义审计的关键工程约束——**审计上下文必须包含隐式默认值所依赖的结构化引用字段**。
   2. **零硬编码跨领域复现（`corporate_expense_audit` 企业报销审核）**：仓库源码中无任何报销业务逻辑，Ark `deepseek-v4-1-flash-261017` 从 1 个示范独立编译出 `4,169` 字符 AST 安全沙箱脚本，经 SiliconFlow `Qwen/Qwen2.5-7B-Instruct` 真实准入 **3/3 `admitted`**；注入 950→600 元静默错后，G2 静默误批准 `approve 600`，**G3 实时 L3 审计当场纠偏回 `950` 并重算为 `reject / exceeds_cap`**。
-  3. 完整逐题证据见 [live-v2-teacher-compiled-50cases.json](https://github.com/JunyangLian/GoalTree-Benchmark/blob/main/docs/evidence/live-v2-teacher-compiled-50cases.json)、[teacher-compiled-retail-v2-spec.json](https://github.com/JunyangLian/GoalTree-Benchmark/blob/main/docs/evidence/teacher-compiled-retail-v2-spec.json) 与 [live-unseen-family-compilation.json](https://github.com/JunyangLian/GoalTree-Benchmark/blob/main/docs/evidence/live-unseen-family-compilation.json)。
+  3. **中途换目标 + 三层权责升级实弹（`GoalOrchestrator`，真实双模型 4 阶段连续流）**：通过严格限制 `User ↔ Teacher` 单入口与 `Student → Teacher → User` 分级上报边界，在无人工改代码下跑通 `v1 → v2 → v3` 跨 Schema 热演化与 5 批增量执行（总计 Teacher 13 次 `24,701` Token + Student 15 次 `4,846` Token）：① `v1` 编译修通 `2/2` 准入后 Batch 1/2 由 7B 自主完成（`student_autonomous`，0 打扰）；② 中途追加 `risk_tier` 与 `cost_center` 缺省拦截新需求，Teacher 自动演进 `v2` 并 **3/3 通过旧规则回归+新规则双准入**，Batch 3 继续自主完成；③ Batch 4 注入 `950→600` 静默低报，由 `Student → Teacher` L3 审计内部纠偏为 `reject / 950`（`user_interrupts = 0`）；④ 故意发送未定阈值与识别信号的模糊需求（“VIP 放宽酒店限额”），Teacher 拒绝瞎猜、保持 `v2` 在线并发起 `teacher_to_user` 澄清（仅 `1` 次打扰用户），用户明确 `VIP=1200` 后 `v3` **3/3 准入并切流成功**（`student_direct_user_contacts = 0`）。
+  4. 完整逐题证据见 [live-v2-teacher-compiled-50cases.json](https://github.com/JunyangLian/GoalTree-Benchmark/blob/main/docs/evidence/live-v2-teacher-compiled-50cases.json)、[teacher-compiled-retail-v2-spec.json](https://github.com/JunyangLian/GoalTree-Benchmark/blob/main/docs/evidence/teacher-compiled-retail-v2-spec.json)、[live-unseen-family-compilation.json](https://github.com/JunyangLian/GoalTree-Benchmark/blob/main/docs/evidence/live-unseen-family-compilation.json) 与 [live-goal-change-3tier.json](https://github.com/JunyangLian/GoalTree-Benchmark/blob/main/docs/evidence/live-goal-change-3tier.json)。
 
 #### 工程排障案例（v1 回归集 12 题：协议归一化修复）
 
@@ -201,6 +202,7 @@ GoalTree/
 │   ├── workflow_sandbox.py  # AST 白名单校验 + 隔离 Python 子进程沙箱
 │   ├── workflow_compiler.py # 领域无关 Teacher 编译器、真实小模型准入与漂移修复
 │   ├── compiled_runner.py   # 通用执行器与 L1–L4 关键过程语义审计门禁
+│   ├── goal_orchestrator.py # User↔Teacher↔Student 三层编排与动态目标热演化（v1→v2→v3）
 │   ├── repeatable.py        # 流程冻结、候选准入与复用
 │   ├── *_flow.py            # 10 个既有确定性对照引擎（Legacy Reference）
 │   └── web.py             # 本地 HTTP 服务与前端资源
@@ -430,6 +432,7 @@ On the uncontaminated **`retail_after_sales_v2`** full blind holdout (**N = 50 u
   - **Arm 3 (`G2`, Teacher-Compiled Workflow + SiliconFlow `Qwen/Qwen2.5-7B-Instruct`)**: **48/50 (96.0%)**, 95% CI `[86.5%, 98.9%]`, **0 false approvals**, **35,845 tokens (−94.7% / 18.9× fewer vs Arm 1)**, P50 **1.7s (−90.1% / 10.1× faster vs Arm 1)** — lifts the exact same 7B student from `0% → 96%` (McNemar `48:0`, `p < 1e-14`) while matching the uncapped Teacher ceiling (`3:2`, `p = 1.00`) with a **2.95-case amortized break-even** including compilation + dev admission.
   - **Arm 4 (`G3`, Teacher-Compiled + `Qwen/Qwen2.5-7B-Instruct` + L2/L3 Audit)**: **45/50 (90.0%)**, 95% CI `[78.6%, 95.7%]`, **53,053 tokens (−92.2% vs Arm 1)**, P50 **4.0s (−77.2% vs Arm 1)** (`3.03-case` break-even). Honest failure analysis: `G3` caught live errors on `noisy_01` and injected silent corruptions, while revealing 4 false overrides on implicit full-line-quantity `highval` cases when the lightweight auditor saw only `source_text` without matched order-line quantity metadata.
 - **Second unseen zero-code family (`corporate_expense_audit`)**: Ark `deepseek-v4-1-flash-261017` compiled a 4,169-char AST-safe pipeline from 1 demo; `Qwen/Qwen2.5-7B-Instruct` passed **3/3 real admission**, and live L3 audit caught an injected 950→600 CNY silent under-report (`G2: approve 600` → `G3: reject 950 / exceeds_cap`).
+- **Mid-flight goal evolution & strict 3-tier escalation (`GoalOrchestrator`)**: Using live Ark Teacher (`13` calls / `24,701` tokens) + SiliconFlow `Qwen/Qwen2.5-7B-Instruct` (`15` calls / `4,846` tokens) across 4 phases (`v1 → v2 → v3` + 5 incremental batches, `student_direct_user_contacts = 0`): Batch 1–2 ran autonomously (`student_autonomous`), a mid-flight schema/rule evolution (`v2`: `risk_tier` + `cost_center`) passed **3/3 dual regression+new admission** with zero user interrupts, Batch 4's injected `950→600` error was corrected internally via `student_to_teacher` (`0` user interrupts), and an underspecified VIP rule triggered `teacher_to_user` clarification (the sole user interrupt) before `v3` passed **3/3 admission** and Batch 5 (`1100` VIP approve vs `920` non-VIP reject). See [live-goal-change-3tier.json](https://github.com/JunyangLian/GoalTree-Benchmark/blob/main/docs/evidence/live-goal-change-3tier.json).
 - **Legacy v1 12-case protocol debugging case study** (separated as regression evidence, never mixed with blind holdout): see [case-study-retail-after-sales.md](docs/case-study-retail-after-sales.md).
 
 ### Project layout
@@ -447,6 +450,7 @@ GoalTree/
 │   ├── workflow_sandbox.py  # AST allowlist validator + isolated Python subprocess sandbox
 │   ├── workflow_compiler.py # Domain-agnostic Teacher compiler, real student admission & drift repair
 │   ├── compiled_runner.py   # Universal runner with L1–L4 semantic audit gates
+│   ├── goal_orchestrator.py # Strict 3-tier User<->Teacher<->Student goal evolution orchestrator
 │   ├── repeatable.py      # Freezing, candidate admission and reuse
 │   ├── *_flow.py          # Ten legacy deterministic reference workflows
 │   └── web.py             # Local HTTP service and web assets
