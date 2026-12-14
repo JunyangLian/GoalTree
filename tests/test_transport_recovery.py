@@ -78,7 +78,7 @@ def test_runtime_records_each_transport_attempt_and_restores_existing_observer(t
     c=client();external=[];observer=external.append;c.on_transport_event=observer
     a=Pico(c,WorkspaceContext.build(tmp_path,repo_root_override=tmp_path),SessionStore(tmp_path/'.pico/sessions'))
     with patch('urllib.request.urlopen',side_effect=[TimeoutError('timeout'),Response()]),patch('time.sleep'):
-        assert a.ask('Reply')=='ok'
+        assert a.ask('Reply')=='<final>ok</final>'
     trace=[json.loads(l) for l in a.run_store.trace_path(a.current_task_state).read_text(encoding='utf-8').splitlines()]
     transport=[e for e in trace if e['event']=='model_transport']
     assert len(transport)==2 and transport[0]['ok'] is False and transport[1]['ok'] is True

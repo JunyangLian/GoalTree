@@ -48,11 +48,14 @@ def test_real_wire_is_compacted_as_atomic_pairs_and_matches_audit_hash():
     assert client.last_completion_metadata['input_tokens'] == 123
     assert 'conservative_estimate' in audit['counting']
     assert 'Never modify tests' in wire['messages'][1]['content']
-    assert wire['messages'][-2]['reasoning_content'] == 'private-reasoning-11'
-    assert wire['messages'][-1]['tool_call_id'] == 'call-11'
+    tail_count = audit['delivered_tail_pinned_count']
+    assert tail_count == 2
+    exchange_messages = wire['messages'][:-tail_count]
+    assert exchange_messages[-2]['reasoning_content'] == 'private-reasoning-11'
+    assert exchange_messages[-1]['tool_call_id'] == 'call-11'
     assert 'private-reasoning-0' not in sent[0].decode()
     assert '"status": "failed"' in json.dumps(wire['messages']).replace('\\"', '"')
-    protocol_groups(wire['messages'][3:])
+    protocol_groups(exchange_messages[2:])
 
 
 def test_oversized_mandatory_request_fails_before_http_without_clipping_constraints():
@@ -136,7 +139,7 @@ def test_runtime_retrieval_reaches_native_wire_and_stale_raw_transcript_does_not
     first = Pico(client, workspace, store, max_steps=3)
     with patch('urllib.request.urlopen', side_effect=send):
         first.ask('Inspect parser.py and its parse functions. Do not modify files.')
-        assert any('Current retrieved memory' in m.get('content', '') and 'parse_old' in m['content'] for m in sent[-1]['messages'])
+        assert any('Current retrieved memory' in (m.get('content') or '') and 'parse_old' in (m.get('content') or '') for m in sent[-1]['messages'])
         source.write_text('def parse_new(value, default=0):\n    return value\n')
         second = Pico.from_session(client, workspace, store, first.session['id'])
         second.ask('What remains for parser.py?')

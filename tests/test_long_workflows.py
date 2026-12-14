@@ -142,7 +142,8 @@ def test_current_request_follows_history_on_wire_without_duplicate_or_tool_reord
     assert text.index('OLD_ANSWER')<text.index('ONLY_LATEST_CORRECTION')<text.index('private live reasoning')
     protocol_groups(wire)
     assert c.messages[:len(original)]==original
-    assert [wire[i] for i in c.last_context_audit['protected_frame_wire_indices']]==c.payload()['messages'][:4]
+    expected_protected = c.payload()['messages'][:2] + c.payload()['messages'][-2:]
+    assert [wire[i] for i in c.last_context_audit['protected_frame_wire_indices']] == expected_protected
 
 
 def test_ordered_compaction_commits_private_tail_without_dropping_current_request():
@@ -167,7 +168,7 @@ def test_fresh_shared_background_and_host_state_follow_stale_chat():
     c.context_state={'constraint':'CURRENT_HOST_CONTRACT'}
     c.context_memory=[{'kind':'shared_advisory','text':'SHARED_ITEM_IDENTIFIER','source_goal_id':'source','conditions':'Public background only'}]
     wire=c.prepare_payload({**c.payload(),'max_tokens':100})['messages'];text=json.dumps(wire)
-    assert text.index('OLD_OWN_GOAL_IDENTIFIER')<text.index('CURRENT_HOST_CONTRACT')<text.index('SHARED_ITEM_IDENTIFIER')<text.index('QUERY_SHARED_ITEM')
+    assert text.index('OLD_OWN_GOAL_IDENTIFIER')<text.index('QUERY_SHARED_ITEM')<text.index('CURRENT_HOST_CONTRACT')<text.index('SHARED_ITEM_IDENTIFIER')
     assert text.count('SHARED_ITEM_IDENTIFIER')==1
 
 

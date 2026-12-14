@@ -66,12 +66,25 @@ class GLMTokenCounter:
         self.identity['tokenizers_version'] = tokenizers.__version__
 
     def count(self, payload):
+        media_tokens = 0
+        sanitized_messages = []
         for message in payload.get('messages', []):
-            if isinstance(message.get('content'), list) and any(p.get('type') not in {'text'} for p in message['content']):
-                raise ValueError('Local text tokenizer cannot account for image/audio/video tokens')
-        text = json.dumps({k: v for k, v in payload.items() if k in {'messages', 'tools', 'tool_choice'}},
-                          ensure_ascii=False, separators=(',', ':'))
+            if isinstance(message.get('content'), list):
+                text_parts = []
+                for part in message['content']:
+                    if isinstance(part, dict) and part.get('type') == 'text':
+                        text_parts.append(part)
+                    else:
+                        # Conservative per-attachment budget so multimodal prompts never crash local counting.
+                        media_tokens += 1024
+                sanitized_messages.append({**message, 'content': text_parts})
+            else:
+                sanitized_messages.append(message)
+        body = {k: v for k, v in payload.items() if k in {'messages', 'tools', 'tool_choice'}}
+        if 'messages' in body:
+            body['messages'] = sanitized_messages
+        text = json.dumps(body, ensure_ascii=False, separators=(',', ':'))
         # Chunk boundaries can slightly overcount; never truncate long input.
         raw = sum(len(self.tokenizer.encode(text[i:i + 65536], add_special_tokens=False).ids)
                   for i in range(0, len(text), 65536))
-        return raw + 4096 + math.ceil(raw * .01)
+        return raw + media_tokens + 4096 + math.ceil((raw + media_tokens) * .01)

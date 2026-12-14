@@ -7,6 +7,7 @@ runtime 只关心一件事：给我一个 prompt，我拿回一段文本。
 
 import json
 import hashlib
+import threading
 import time
 from http.client import RemoteDisconnected, IncompleteRead
 import urllib.error
@@ -273,7 +274,7 @@ def _extract_usage_cache_details(data):
 
 class OpenAICompatibleModelClient:
     def __init__(self, model, base_url, api_key, temperature, timeout, api_format="responses",
-                 chat_options=None):
+                 chat_options=None, native_tools=None):
         if api_format not in {"responses", "chat_completions"}:
             raise ValueError("api_format must be responses or chat_completions")
         self.model = model
@@ -295,14 +296,27 @@ class OpenAICompatibleModelClient:
         self.on_transport_event = None
         self.on_wire_event = None
         host = urlparse(self.base_url).hostname
+        self.deepseek_official = host == 'api.deepseek.com'
         self.siliconflow_deepseek = host == 'api.siliconflow.cn' and model == 'deepseek-ai/DeepSeek-V4.1-Flash'
         self.bigmodel_glm = host == 'open.bigmodel.cn' and model == 'glm-5.3-flash'
-        self.supports_native_tools = api_format == 'chat_completions' and (host == 'api.deepseek.com' or self.siliconflow_deepseek or self.bigmodel_glm)
+        # Enable standard OpenAI-compatible native function calling across all
+        # chat_completions providers by default (opt-out via native_tools=False),
+        # while keeping vendor-specific thinking wire options strictly scoped.
+        if native_tools is None:
+            self.supports_native_tools = api_format == 'chat_completions'
+        else:
+            self.supports_native_tools = bool(native_tools) and api_format == 'chat_completions'
         self.supports_reference_grounding = self.supports_native_tools
-        self.native_wire_options = {'enable_thinking': True, 'thinking_budget': 4096} if self.siliconflow_deepseek else None
-        if self.bigmodel_glm:
+        if self.deepseek_official:
+            self.native_wire_options = None
+        elif self.siliconflow_deepseek:
+            self.native_wire_options = {'enable_thinking': True, 'thinking_budget': 4096}
+        elif self.bigmodel_glm:
             self.native_wire_options = {'thinking': {'type': 'enabled', 'clear_thinking': False},
                                         'reasoning_effort': 'max'}
+        else:
+            self.native_wire_options = {}
+        self.require_native_reasoning = self.deepseek_official
         self.top_p = None
         self.request_options = None
         self.native_conversation = None
@@ -311,6 +325,7 @@ class OpenAICompatibleModelClient:
         self.on_delta = None
         self.on_progress = None
         self.active_response = None
+        self._response_lock = threading.Lock()
         self.network_route = 'environment'
 
     def cancel_request(self):
@@ -319,15 +334,20 @@ class OpenAICompatibleModelClient:
         # Best effort shutdown of an established socket. DNS/connect/header
         # waits remain bounded by the configured timeout, never claimed instant.
         import socket
+        with self._response_lock:
+            response = self.active_response
         try:
-            self.active_response.fp.raw._sock.shutdown(socket.SHUT_RDWR)
+            response.fp.raw._sock.shutdown(socket.SHUT_RDWR)
         except (AttributeError, OSError):
             pass
 
     def begin_native_run(self, tools, context, request, verification_command, environment=None):
-        self.native_conversation = NativeToolConversation(tools, context, request, verification_command,
-                                                        self.native_wire_options, require_reasoning=not (self.siliconflow_deepseek or self.bigmodel_glm),
-                                                        environment=environment)
+        self.native_conversation = NativeToolConversation(
+            tools, context, request, verification_command,
+            self.native_wire_options,
+            require_reasoning=self.require_native_reasoning,
+            environment=environment,
+        )
 
     def observe_native_tool(self, content):
         self.native_conversation.observe(content)
@@ -425,7 +445,7 @@ class OpenAICompatibleModelClient:
 
         request = urllib.request.Request(
             self.base_url + endpoint,
-            data=json.dumps(payload).encode("utf-8"),
+            data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
             headers=headers,
             method="POST",
         )
@@ -447,9 +467,9 @@ class OpenAICompatibleModelClient:
                 phase = 'connect_or_response_headers'
                 if self.network_route not in {'environment', 'direct'}:
                     raise ValueError('Unknown explicit network route')
-                opener = urllib.request.urlopen if self.network_route == 'environment' else urllib.request.build_opener(urllib.request.ProxyHandler({})).open
                 with open_checked(request, timeout=min(self.timeout, remaining),route=self.network_route) as response:
-                    self.active_response = response
+                    with self._response_lock:
+                        self.active_response = response
                     if self.on_progress:
                         self.on_progress({'phase': 'connected'})
                     phase = 'response_body'
@@ -464,7 +484,8 @@ class OpenAICompatibleModelClient:
                         self.last_completion_metadata['streamed'] = True
                     else:
                         body_text = response.read().decode('utf-8')
-                    self.active_response = None
+                    with self._response_lock:
+                        self.active_response = None
                     if self.cancellation:
                         self.cancellation.check()
                 body_text = incoming(body_text)
@@ -533,7 +554,8 @@ class OpenAICompatibleModelClient:
                     f"Model: {self.model}"
                 ) from exc
             finally:
-                self.active_response = None
+                with self._response_lock:
+                    self.active_response = None
 
         # 有些兼容后端返回普通 JSON，有些返回 SSE。
         # 这里两种都接住，并尽量统一抽取文本和 usage/cache 元数据。
@@ -675,8 +697,13 @@ class AnthropicCompatibleModelClient:
                 break
             except urllib.error.HTTPError as exc:
                 body = incoming(exc.read().decode("utf-8", errors="replace"))
-                if exc.code >= 500 and attempt < attempts - 1:
-                    time.sleep(0.5 * (attempt + 1))
+                delay = 0.5 * (attempt + 1)
+                if exc.code == 429 and exc.headers:
+                    retry_after = exc.headers.get("Retry-After", "")
+                    if str(retry_after).isdigit():
+                        delay = min(10, int(retry_after))
+                if (exc.code in {408, 429} or exc.code >= 500) and attempt < attempts - 1:
+                    time.sleep(delay)
                     continue
                 raise RuntimeError(f"Anthropic-compatible request failed with HTTP {exc.code}: {body}") from exc
             except (urllib.error.URLError, RemoteDisconnected) as exc:

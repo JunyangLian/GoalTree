@@ -555,12 +555,16 @@ class Pico:
         _, metadata = self._build_prompt_and_metadata(user_message)
         return metadata
 
-    def _build_prompt_and_metadata(self, user_message):
-        refresh = self.refresh_prefix()
+    def _build_prompt_and_metadata(self, user_message, *, native=False):
+        refresh = ({"workspace_changed": False, "prefix_changed": False}
+                   if native and getattr(self, "_native_prefix_initialized", False)
+                   else self.refresh_prefix())
+        if native:
+            self._native_prefix_initialized = True
         self.resume_state = self.evaluate_resume_state()
         prompt, metadata = self.context_manager.build(user_message)
         budget = int(self.context_manager.total_budget)
-        if len(prompt) > budget:
+        if not native and len(prompt) > budget:
             from .native_context import ContextBudgetExceeded
             audit = dict(metadata)
             audit.update({
@@ -629,7 +633,7 @@ class Pico:
                                     'overflow_chars': overflow})
                 prompt = base_prompt + ''.join(item for _n, item, _o in appended)
                 break
-        if len(prompt) > budget:
+        if not native and len(prompt) > budget:
             from .native_context import ContextBudgetExceeded
             audit = dict(metadata)
             audit.update({
@@ -668,23 +672,10 @@ class Pico:
                 "unresolved_operations": self.operations.unresolved(),
                 "harness_profile": self.harness_profile,
                 "rule_sources": self.session.get('rule_sources', []),
+                "native_wire_budget_active": bool(native),
             }
         )
         metadata.update(self.detected_secret_env_summary())
-        budget = int(self.context_manager.total_budget)
-        if len(prompt) > budget:
-            from .native_context import ContextBudgetExceeded
-            audit = dict(metadata)
-            audit.update({
-                'final_prompt_chars': len(prompt),
-                'prompt_budget_chars': budget,
-                'over_budget_chars': len(prompt) - budget,
-                'appended_chars': len(prompt) - int(metadata.get('prompt_chars', 0)),
-                'budget_reductions': list(metadata.get('budget_reductions') or []),
-                'guidance': '压缩可选上下文后仍放不下完整请求与必要证据；请缩小输入或提高上下文预算。',
-            })
-            raise ContextBudgetExceeded(
-                'prompt exceeds the configured character budget after optional reduction', audit)
         return prompt, metadata
 
     def emit_trace(self, task_state, event, payload=None):
@@ -700,19 +691,36 @@ class Pico:
 
     def capture_workspace_snapshot(self):
         snapshot = {}
-        for path in self.root.rglob("*"):
-            try:
-                relative_parts = path.relative_to(self.root).parts
-            except ValueError:
-                continue
-            if any(part in IGNORED_PATH_NAMES for part in relative_parts):
-                continue
-            if path.is_symlink() or not path.is_file() or not path.resolve().is_relative_to(self.root.resolve()):
-                continue
-            try:
-                snapshot[path.relative_to(self.root).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
-            except Exception:
-                continue
+        root_resolved = self.root.resolve()
+        cache = getattr(self, "_snapshot_hash_cache", None)
+        if cache is None:
+            cache = {}
+            self._snapshot_hash_cache = cache
+        for dirpath, dirnames, filenames in os.walk(self.root):
+            dirnames[:] = [d for d in dirnames if d not in IGNORED_PATH_NAMES]
+            base = Path(dirpath)
+            for filename in filenames:
+                if filename in IGNORED_PATH_NAMES:
+                    continue
+                path = base / filename
+                try:
+                    if path.is_symlink():
+                        continue
+                    resolved = path.resolve()
+                    if not resolved.is_relative_to(root_resolved):
+                        continue
+                    rel = path.relative_to(self.root).as_posix()
+                    st = path.stat()
+                    sig = (st.st_mtime_ns, st.st_size)
+                    cached = cache.get(rel)
+                    if cached is not None and cached[0] == sig:
+                        snapshot[rel] = cached[1]
+                    else:
+                        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                        cache[rel] = (sig, digest)
+                        snapshot[rel] = digest
+                except Exception:
+                    continue
         return snapshot
 
     @staticmethod
@@ -1034,8 +1042,7 @@ class Pico:
         return self.execute_tool(name, args).content
 
     def repeated_tool_call(self, name, args):
-        # agent 很常见的一种坏循环，是在没有新信息的情况下反复发起同一调用。
-        # 这里提前挡掉最简单的这种循环。
+        # 拦截相邻重复调用 (A, A) 以及交替死循环 (A, B, A, B -> A)。
         history = self.session['history']
         if getattr(self, 'goal_binding', None):
             history = history[getattr(self, '_run_history_start', 0):]
@@ -1043,7 +1050,14 @@ class Pico:
         if len(tool_events) < 2:
             return False
         recent = tool_events[-2:]
-        return all(item["name"] == name and item["args"] == args for item in recent)
+        if all(item["name"] == name and item["args"] == args for item in recent):
+            return True
+        if len(tool_events) >= 4:
+            a1, b1, a2, b2 = tool_events[-4:]
+            if (a1["name"] == a2["name"] == name and a1["args"] == a2["args"] == args
+                    and b1["name"] == b2["name"] and b1["args"] == b2["args"]):
+                return True
+        return False
 
     @staticmethod
     def new_task_id():

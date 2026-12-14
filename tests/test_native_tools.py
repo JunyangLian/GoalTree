@@ -163,11 +163,15 @@ def test_recorded_native_run_rejects_premature_final_and_does_not_persist_reason
     assert requests[-1]['native_request']['messages'][-2]['reasoning_audit']['chars'] > 0
 
 
-def test_native_text_protocol_is_rejected_and_other_hosts_keep_legacy_protocol():
+def test_native_text_protocol_is_rejected_and_generic_hosts_use_standard_native_tools():
     state = conversation()
     assert state.accept(reply(content='<tool>{"name":"list_files"}</tool>'), {}).action_kind == 'retry'
     client = OpenAICompatibleModelClient('model', 'https://example.com/v1', 'fake', .2, 30, 'chat_completions')
-    assert not client.supports_native_tools
+    assert client.supports_native_tools
+    assert client.native_wire_options == {}
+    assert client.require_native_reasoning is False
+    disabled = OpenAICompatibleModelClient('model', 'https://example.com/v1', 'fake', .2, 30, 'chat_completions', native_tools=False)
+    assert not disabled.supports_native_tools
 
 
 def test_read_only_delegate_does_not_overwrite_parent_tool_ids_or_reasoning(tmp_path):

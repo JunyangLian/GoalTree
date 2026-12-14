@@ -224,7 +224,8 @@ def test_bigmodel_codetrail_uses_existing_native_conversation_without_siliconflo
     reply = client.native_conversation.accept({'choices': [{'finish_reason': 'stop', 'message':
         {'role': 'assistant', 'content': 'done', 'reasoning_content': 'thinking'}}]}, metadata)
     assert reply.action_kind == 'final'
-    assert not OpenAICompatibleModelClient('glm-unknown', CONFIG['base_url'], '', 1, 30, 'chat_completions').supports_native_tools
+    other = OpenAICompatibleModelClient('glm-unknown', CONFIG['base_url'], '', 1, 30, 'chat_completions')
+    assert other.supports_native_tools and not other.bigmodel_glm and other.native_wire_options == {}
 
 
 def test_bigmodel_codetrail_actual_complete_pins_model_and_replays_reasoning():

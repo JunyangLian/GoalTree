@@ -17,7 +17,8 @@ from pico.tools import BASE_TOOL_SPECS
 def test_native_budget_is_single_runtime_frame_and_reserves_last_step():
     s=NativeToolConversation(BASE_TOOL_SPECS,'workspace','repair',VERIFY)
     s.set_budget(3);s.set_budget(2);s.set_budget(1)
-    assert len([m for m in s.messages if m.get('content','').startswith('Runtime budget:')])==1
+    assert len([m for m in s.payload()['messages'] if (m.get('content') or '').startswith('Runtime budget:')])==1
+    assert not any((m.get('content') or '').startswith('Runtime budget:') for m in s.messages)
     names={t['function']['name'] for t in s.payload()['tools']}
     assert 'run_shell' in names and not names & {'write_file','patch_file'}
     assert s.audit_request()['tools']==s.payload()['tools']

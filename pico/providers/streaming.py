@@ -98,7 +98,7 @@ def read_chat_stream(response, cancellation=None, on_delta=None, on_progress=Non
         for call in delta.get('tool_calls') or []:
             signal('tool_arguments')
             index = call.get('index')
-            if type(index) is not int or not 0 <= index < 8:
+            if type(index) is not int or not 0 <= index < 32:
                 raise ValueError('Invalid streamed tool call index')
             item = calls.setdefault(index, {'id': '', 'type': 'function', 'function': {'name': '', 'arguments': ''}})
             if call.get('type') and call['type'] != 'function':

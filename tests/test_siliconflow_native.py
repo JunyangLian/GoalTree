@@ -30,4 +30,7 @@ def test_siliconflow_nullable_reasoning_keeps_native_ids_and_does_not_fabricate_
 
 def test_other_siliconflow_models_are_not_silently_given_deepseek_protocol():
     client=OpenAICompatibleModelClient('zai-org/GLM-5.3-Flash','https://api.siliconflow.cn/v1','fake',.2,30,'chat_completions')
-    assert not client.supports_native_tools
+    assert client.supports_native_tools
+    assert not client.siliconflow_deepseek
+    assert client.native_wire_options == {}
+    assert client.require_native_reasoning is False

@@ -168,10 +168,16 @@ class Capabilities:
         if name == 'write_file':
             after = args['content']
         else:
-            text = before.decode('utf-8').replace('\r\n', '\n')
-            if text.count(args['old_text']) != 1:
+            raw_text = before.decode('utf-8')
+            has_crlf = '\r\n' in raw_text
+            text = raw_text.replace('\r\n', '\n')
+            old_text = args['old_text'].replace('\r\n', '\n')
+            new_text = args['new_text'].replace('\r\n', '\n')
+            if text.count(old_text) != 1:
                 raise ValueError('Patch base changed after approval; no edit applied')
-            after = text.replace(args['old_text'], args['new_text'], 1)
+            after = text.replace(old_text, new_text, 1)
+            if has_crlf:
+                after = after.replace('\n', '\r\n')
         result = self.changes.apply([{'path': args['path'], 'expected_sha256': hashlib.sha256(before).hexdigest() if before is not None else None,
                                      'content': after}])
         return json.dumps(result, ensure_ascii=False)
