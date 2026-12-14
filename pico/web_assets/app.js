@@ -172,7 +172,8 @@ function renderRepeatable() {
     for(const workflow of workflows) {
       const option=document.createElement('option');
       option.value=`${workflow.name}|${workflow.version}|${workflow.sha256}`;
-      option.textContent=`${workflow.name} v${workflow.version}${workflow.default?'（基础流程）':''}`;
+      const tag=workflow.executable_kind==='compiled_workflow_v1'?'（编译流）':(workflow.default?'（基础流程）':'');
+      option.textContent=`${workflow.name} v${workflow.version}${tag}`;
       if(workflow.default){defaulted=true;}
       select.append(option);
     }
@@ -412,6 +413,17 @@ function activityCard(job) {
       for(const item of (w.reviews||[]).slice(0,12))
         card.append(node('p','progress-detail',`${item.key} · ${item.decision} · ${item.reason||''} · 数量 ${item.quantity} · ${item.refund_pence||0} 便士 · 行 ${item.line_no||0} · ${(item.evidence||[]).join(' , ')}`));
       if(w.input_tokens!=null)card.append(node('p','progress-detail',`Token ${w.input_tokens} 输入 / ${w.output_tokens} 输出`));
+    } else if(w.executable_kind==='compiled_workflow_v1') {
+      const audit=w.audit_summary||{}, roles=w.roles||{};
+      card.append(node('p','progress-detail',`编译流程 v${w.version} · ${w.family||''} · 规格 ${String(w.spec_sha256||w.sha256||'').slice(0,12)} · ${w.status||''}`));
+      if(roles.mode)card.append(node('p','progress-detail',`角色 ${roles.mode} · Teacher ${roles.teacher||'—'} · Worker ${roles.worker||'—'}`));
+      card.append(node('p','progress-detail',`L1–L4 审计 · 触发 ${audit.triggers??0} · 复核 ${audit.audits_run??0} · Teacher 覆盖纠偏 ${audit.overrides??0}`));
+      if(w.status==='drift_detected')card.append(node('p','progress-detail',`策略/规格漂移 ${(w.changed_files||[]).join(' , ')||w.reason||''}`));
+      for(const t of (w.trace||[]).filter(t=>t.stage==='semantic_audit').slice(0,8))
+        card.append(node('p','progress-detail',`审计 ${t.item_id||''} · [${(t.layers||[]).join(',')}] · ${t.verdict||''}${t.audit_reason?' · '+t.audit_reason:''}`));
+      if(w.input_tokens!=null)card.append(node('p','progress-detail',`Token ${w.input_tokens} 输入 / ${w.output_tokens} 输出`));
+      for(const item of (w.writes||[]).slice(0,8))
+        card.append(node('p','progress-detail',`写入 ${item.path||''} · ${item.status||''}`));
     } else {
       const sources=Object.entries(w.decision_sources||{}).map(([k,v])=>`${k}:${v}`).join(' · ');
       card.append(node('p','progress-detail',`冻结流程 v${w.version} · ${w.sha256?.slice(0,12)||''} · 归档 ${w.archived} · 重复 ${w.duplicates} · 待核对 ${w.held} · ${Math.round((w.duration_ms||0)/1000)}秒`));

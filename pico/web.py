@@ -353,8 +353,22 @@ class Workbench:
                 continue
             workflow = frozen.get('workflow') or {}
             executable = workflow.get('executable') or {}
-            family = workflow.get('family')
-            if family not in {MATERIAL, RETAIL} or executable.get('kind') != family:
+            family = workflow.get('family') or ''
+            exec_kind = executable.get('kind')
+            if exec_kind == 'compiled_workflow_v1':
+                audit_policy = executable.get('audit_policy') or {}
+                result.append({
+                    'name': item['name'], 'version': item['version'],
+                    'sha256': item['sha256'], 'frozen_at': item.get('frozen_at', ''),
+                    'family': family or executable.get('family', ''),
+                    'default': False,
+                    'executable_kind': 'compiled_workflow_v1',
+                    'spec_sha256': executable.get('spec_sha256', ''),
+                    'audit_enabled': bool(audit_policy.get('high_risk_conditions')
+                                          or audit_policy.get('check_invariants', True)),
+                })
+                continue
+            if family not in {MATERIAL, RETAIL} or exec_kind != family:
                 continue
             rules = executable.get('rules') or {}
             result.append({
@@ -513,6 +527,142 @@ class Workbench:
                              'path': frozen.get('path'),
                              'family': frozen['workflow'].get('family')}}
 
+    def _call_workflow_model(self, client, prompt, *, role, stage, calls, max_new_tokens):
+        started = time.monotonic()
+        text = client.complete(prompt, int(max_new_tokens or self.max_new_tokens))
+        metadata = getattr(client, 'last_completion_metadata', None) or {}
+        calls.append({
+            'stage': stage,
+            'role': role,
+            'status': 'completed',
+            'model': str(getattr(client, 'model', '') or '') or 'offline',
+            'requested_model': str(getattr(client, 'model', '') or ''),
+            'response_model': str(metadata.get('response_model') or ''),
+            'duration_ms': round((time.monotonic() - started) * 1000),
+            'input_tokens': metadata.get('input_tokens'),
+            'output_tokens': metadata.get('output_tokens'),
+        })
+        return text
+
+    def compile_and_freeze_workflow(self, data):
+        """Compile (if needed), admit on real Student replay, and freeze a compiled_workflow_v1."""
+        from .privacy import PrivacyDenied
+        from .repeatable import WorkflowStore
+        from .workflow_compiler import (
+            COMPILED_KIND,
+            CompiledWorkflowError,
+            admit_compiled_workflow,
+            compile_compiled_workflow,
+            teacher_compile_workflow,
+        )
+        from .workflow_schema import validate_workflow
+
+        if not isinstance(data, dict):
+            raise RequestError('编译请求必须是 JSON 对象。')
+        family = str(data.get('family') or '').strip()
+        name = str(data.get('name') or family or 'compiled-workflow').strip()
+        replay_cases = data.get('replay_cases')
+        if not isinstance(replay_cases, list) or not replay_cases:
+            raise RequestError('准入回放至少需要 1 个 replay_cases 样例。')
+        outputs = [str(p).strip() for p in (data.get('outputs') or []) if isinstance(p, str) and p.strip()]
+        teacher, worker, roles = self._workflow_clients(self.make_model())
+        calls = []
+        student_fn = lambda prompt: self._call_workflow_model(
+            worker, prompt, role='worker', stage='admit_extract',
+            calls=calls, max_new_tokens=max(2048, self.max_new_tokens))
+        teacher_audit_fn = (
+            (lambda prompt: self._call_workflow_model(
+                teacher, prompt, role='teacher', stage='admit_audit',
+                calls=calls, max_new_tokens=max(2048, self.max_new_tokens)))
+            if data.get('enable_audit_on_admission', True) else None
+        )
+        try:
+            raw_spec = data.get('spec')
+            if isinstance(raw_spec, dict):
+                compiled_spec = compile_compiled_workflow({**raw_spec, 'kind': COMPILED_KIND, 'family': raw_spec.get('family') or family})
+            else:
+                task_description = str(data.get('task_description') or '').strip()
+                demo_inputs = data.get('demo_inputs')
+                demo_expected_writes = data.get('demo_expected_writes')
+                if not family or not task_description or not isinstance(demo_inputs, dict) or not isinstance(demo_expected_writes, dict):
+                    raise RequestError('编译缺少 family、task_description、demo_inputs 或 demo_expected_writes。')
+                policy_files = tuple(str(x) for x in (data.get('policy_files') or ()) if isinstance(x, str) and x.strip())
+                compiled_spec = teacher_compile_workflow(
+                    lambda prompt: self._call_workflow_model(
+                        teacher, prompt, role='teacher', stage='compile_workflow',
+                        calls=calls, max_new_tokens=max(4096, self.max_new_tokens)),
+                    family=family,
+                    task_description=task_description,
+                    demo_inputs=demo_inputs,
+                    demo_expected_writes=demo_expected_writes,
+                    policy_files=policy_files,
+                    version=int(data.get('version') or 1),
+                )
+                if not outputs:
+                    outputs = sorted(demo_expected_writes.keys())
+            if not outputs:
+                first_expected = (replay_cases[0] or {}).get('expected_writes') or {}
+                outputs = sorted(first_expected.keys()) or ['output.json']
+            admission = admit_compiled_workflow(
+                compiled_spec,
+                replay_cases,
+                student_fn=student_fn,
+                teacher_audit_fn=teacher_audit_fn,
+            )
+        except PrivacyDenied as exc:
+            raise RequestError('隐私策略已在发送前阻止编译或准入：%s' % exc.rule, 403) from exc
+        except (CompiledWorkflowError, ValueError, TypeError) as exc:
+            raise RequestError('编译或准入检验失败：%s' % exc) from exc
+
+        if not admission['admitted']:
+            return {
+                'status': 'rejected',
+                'admission': admission,
+                'calls': redact_artifact(calls),
+                'roles': roles,
+            }
+
+        audit_policy = compiled_spec.get('audit_policy') or {}
+        workflow_body = validate_workflow({
+            'name': name,
+            'family': compiled_spec['family'],
+            'steps': ['L1 small-model structured extraction', 'Sandboxed deterministic pipeline execution', 'L2/L3/L4 semantic audit gate'],
+            'parameters': ['pinned_digests=' + str(len(compiled_spec.get('pinned_digests') or {}))],
+            'outputs': outputs,
+            'checks': [
+                'ast_sandbox_allowlist',
+                'l1_schema_validation',
+                'l2_invariants=' + str(bool(audit_policy.get('check_invariants', True))),
+            ],
+            'escalations': ['l1_teacher_escalation', 'l3_high_risk_semantic_audit', 'drift_detected'],
+            'executable': compiled_spec,
+        })
+        frozen = WorkflowStore(self.root).freeze(
+            workflow_body,
+            source={
+                'origin': 'compiled_workflow_v1',
+                'spec_sha256': compiled_spec['spec_sha256'],
+                'replay_sha256': admission['replay_sha256'],
+                'admission_sha256': admission['admission_sha256'],
+            },
+            make_current=bool(data.get('make_current', False)),
+        )
+        return {
+            'status': 'admitted',
+            'admission': admission,
+            'workflow': {
+                'name': frozen['name'],
+                'version': frozen['version'],
+                'sha256': frozen['sha256'],
+                'path': frozen.get('path'),
+                'family': compiled_spec['family'],
+                'executable_kind': COMPILED_KIND,
+                'spec_sha256': compiled_spec['spec_sha256'],
+            },
+            'calls': redact_artifact(calls),
+            'roles': roles,
+        }
+
     def recoverable_summaries(self):
         """User-facing descriptors for tasks interrupted by a host restart."""
         rows = []
@@ -655,13 +805,18 @@ class Workbench:
             workflow_body = frozen.get('workflow') or {}
             executable = workflow_body.get('executable') or {}
             from .repeatable import MATERIAL, RETAIL
-            if (workflow_body.get('family') not in {MATERIAL, RETAIL}
-                    or executable.get('kind') != workflow_body.get('family')):
+            exec_kind = executable.get('kind')
+            if exec_kind != 'compiled_workflow_v1' and (
+                    workflow_body.get('family') not in {MATERIAL, RETAIL}
+                    or exec_kind != workflow_body.get('family')):
                 raise RequestError('此流程类型不支持从工作台运行。')
             if not data.get('prompt'):
-                data['prompt'] = ('按冻结流程审核当前售后批次'
-                                  if workflow_body.get('family') == RETAIL
-                                  else '按冻结流程整理当前材料归档批次')
+                if exec_kind == 'compiled_workflow_v1':
+                    data['prompt'] = '按冻结编译流程「%s」处理当前工作区批次' % workflow_body.get('name', 'compiled')
+                else:
+                    data['prompt'] = ('按冻结流程审核当前售后批次'
+                                      if workflow_body.get('family') == RETAIL
+                                      else '按冻结流程整理当前材料归档批次')
             input_dir = str(workflow_request.get('input_dir') or '').strip()
             if input_dir:
                 relative = Path(input_dir)
@@ -1695,6 +1850,31 @@ class Workbench:
 
     def _workflow_inputs(self, workflow, input_dir=''):
         executable = workflow.get('executable') or {}
+        if executable.get('kind') == 'compiled_workflow_v1':
+            root = Path(self.root).resolve()
+            base = (root / input_dir).resolve() if input_dir else root
+            if not base.is_relative_to(root):
+                raise RequestError('输入目录越出工作区。')
+            output_paths = {p for p in (workflow.get('outputs') or []) if isinstance(p, str)}
+            inputs = {}
+            for path in sorted(base.rglob('*')):
+                try:
+                    if path.is_symlink() or not path.is_file():
+                        continue
+                    resolved = path.resolve()
+                    if not resolved.is_relative_to(root) or resolved.stat().st_size > 200_000:
+                        continue
+                    rel = resolved.relative_to(base).as_posix()
+                    if any(part.startswith('.') or part == '__pycache__' for part in Path(rel).parts):
+                        continue
+                    if rel in output_paths:
+                        continue
+                    inputs[rel] = resolved.read_text(encoding='utf-8')
+                except (OSError, UnicodeError):
+                    continue
+            if not inputs:
+                raise RequestError('当前工作区没有可供编译流程读取的输入文件。')
+            return inputs
         if executable.get('kind') == 'retail_after_sales':
             from .retail_flow import FILE_KEYS
             root = Path(self.root).resolve()
@@ -2176,6 +2356,168 @@ class Workbench:
             lines.append('草案未写入：%s。' % write_status)
         return '\n'.join(lines), ('completed' if terminal else 'failed')
 
+    def _execute_compiled_workflow(self, task, agent, task_event, frozen, workflow):
+        """Execute a frozen compiled_workflow_v1 inside the AST/subprocess sandbox + L1-L4 audit."""
+        import secrets
+        from .compiled_runner import execute_compiled_workflow
+        from .task_state import TaskState
+
+        executable = workflow.get('executable') or {}
+        input_dir = (task.workflow_run or {}).get('input_dir', '')
+        inputs = self._workflow_inputs(workflow, input_dir)
+        inputs_sha256 = self._inputs_digest(inputs)
+        teacher, worker, roles = self._workflow_clients(agent.model_client)
+        calls = []
+        run_id = 'compiled_' + secrets.token_hex(8)
+
+        task_event('workflow_started', {
+            'name': frozen['name'],
+            'version': frozen['version'],
+            'sha256': frozen['sha256'],
+            'family': workflow.get('family') or executable.get('family', ''),
+            'executable_kind': 'compiled_workflow_v1',
+            'spec_sha256': executable.get('spec_sha256', ''),
+            'inputs': sorted(inputs),
+            'roles': roles,
+        })
+
+        student_fn = lambda prompt: self._call_workflow_model(
+            worker, prompt, role='worker', stage='L1_extract',
+            calls=calls, max_new_tokens=max(2048, self.max_new_tokens))
+        teacher_fn = lambda prompt: self._call_workflow_model(
+            teacher, prompt, role='teacher', stage='teacher_audit',
+            calls=calls, max_new_tokens=max(2048, self.max_new_tokens))
+
+        result, trace = execute_compiled_workflow(
+            executable, inputs, student_fn=student_fn, teacher_fn=teacher_fn)
+
+        model_calls = [
+            stage for stage in calls
+            if stage.get('model') not in {'', 'offline', 'host:guard'}
+            and not str(stage.get('model', '')).startswith(('engine:', 'host:'))
+        ]
+        known = [
+            stage for stage in calls
+            if isinstance(stage.get('input_tokens'), int) and isinstance(stage.get('output_tokens'), int)
+        ]
+        audit_summary = result.get('audit_summary') or {
+            'triggers': 0, 'audits_run': 0, 'overrides': 0, 'silent_disagreement_rate': 0.0,
+        }
+        base = {
+            'name': frozen['name'],
+            'version': frozen['version'],
+            'sha256': frozen['sha256'],
+            'family': workflow.get('family') or executable.get('family', ''),
+            'executable_kind': 'compiled_workflow_v1',
+            'spec_sha256': executable.get('spec_sha256', ''),
+            'roles': roles,
+            'calls': redact_artifact(calls),
+            'model_calls': len(model_calls),
+            'input_tokens': sum(stage['input_tokens'] for stage in known) if known else None,
+            'output_tokens': sum(stage['output_tokens'] for stage in known) if known else None,
+            'usage_reported': bool(known) and len(known) == len(calls),
+            'trace': redact_artifact(trace[:16]),
+            'audit_summary': audit_summary,
+            'run_id': run_id,
+            'inputs_sha256': inputs_sha256,
+            'input_dir': input_dir,
+        }
+        empty_delivery = {'written': 0, 'existing_verified': 0, 'rejected': 0, 'failed': 0, 'conflicts': 0}
+
+        if result.get('status') == 'drift_detected':
+            changed = result.get('changed_files') or []
+            summary = dict(
+                base,
+                status='drift_detected',
+                reason=result.get('reason') or 'pinned_input_changed',
+                changed_files=changed,
+                writes=[],
+                delivery=empty_delivery,
+            )
+            task.run_id = run_id
+            task.workflow_summary = summary
+            task_event('workflow_partial', summary)
+            return ('检测到政策或规格漂移（%s），已暂停写入并等待 Teacher 修复升级。'
+                    % (', '.join(changed) or summary['reason'])), 'failed'
+
+        writes = result.get('writes') or {}
+        if result.get('status') != 'completed' or not writes:
+            summary = dict(
+                base,
+                status='needs_review',
+                reason=result.get('reason') or 'compiled_workflow_failed',
+                writes=[],
+                delivery=empty_delivery,
+            )
+            task.run_id = run_id
+            task.workflow_summary = summary
+            task_event('workflow_partial', summary)
+            return '冻结编译流程未完成：%s。' % summary['reason'], 'failed'
+
+        state = TaskState.create(task.id, task.prompt, run_id=run_id)
+        agent.current_task_state = state
+        agent.run_store.start_run(state)
+
+        write_records = []
+        root = Path(self.root).resolve()
+        for rel_path in sorted(writes):
+            content = writes[rel_path]
+            relative = Path(rel_path)
+            if relative.is_absolute() or '..' in relative.parts or not isinstance(content, str):
+                write_records.append({'path': str(rel_path), 'status': 'conflict'})
+                continue
+            target = (root / relative).resolve()
+            if not target.is_relative_to(root) or (root / relative).is_symlink():
+                write_records.append({'path': rel_path, 'status': 'conflict'})
+                continue
+            if target.exists():
+                try:
+                    write_status = ('existing_verified'
+                                    if target.read_text(encoding='utf-8') == content
+                                    else 'conflict')
+                except (OSError, UnicodeError):
+                    write_status = 'conflict'
+            else:
+                agent.execute_tool('write_file', {'path': rel_path, 'content': content})
+                metadata = dict(getattr(agent, '_last_tool_result_metadata', {}) or {})
+                tool_status = metadata.get('tool_status') or ''
+                write_status = ('committed' if tool_status == 'ok' else
+                                'rejected' if tool_status == 'rejected' else 'failed')
+            write_records.append({'path': rel_path, 'status': write_status})
+
+        delivery = {
+            'written': sum(1 for item in write_records if item['status'] == 'committed'),
+            'existing_verified': sum(1 for item in write_records if item['status'] == 'existing_verified'),
+            'rejected': sum(1 for item in write_records if item['status'] == 'rejected'),
+            'failed': sum(1 for item in write_records if item['status'] == 'failed'),
+            'conflicts': sum(1 for item in write_records if item['status'] == 'conflict'),
+        }
+        terminal = bool(write_records) and all(
+            item['status'] in {'committed', 'existing_verified'} for item in write_records
+        )
+        summary = dict(
+            base,
+            status='completed' if terminal else 'needs_review',
+            writes=write_records,
+            delivery=delivery,
+        )
+        task.run_id = run_id
+        task.workflow_summary = summary
+        task_event('workflow_completed' if terminal else 'workflow_partial', summary)
+
+        lines = [
+            '编译流程 %s v%s（%s · 规格 %s）。' % (
+                frozen['name'], frozen['version'], base['family'] or 'compiled', base['spec_sha256'][:12]),
+            'L1–L4 审计：触发 %d 次 · 复核 %d 次 · Teacher 覆盖纠偏 %d 次。' % (
+                audit_summary.get('triggers', 0),
+                audit_summary.get('audits_run', 0),
+                audit_summary.get('overrides', 0)),
+        ]
+        if summary['input_tokens'] is not None:
+            lines.append('Token：%d 输入 / %d 输出。' % (summary['input_tokens'], summary['output_tokens']))
+        lines.append('写入交付：' + '；'.join('%s（%s）' % (w['path'], w['status']) for w in write_records) + '。')
+        return '\n'.join(lines), ('completed' if terminal else 'failed')
+
     def _execute_workflow(self, task, agent, task_event):
         """Run a frozen material flow, then commit candidate writes via the existing tool gate."""
         import hashlib
@@ -2187,6 +2529,8 @@ class Workbench:
         if task.workflow_run.get('sha256') and frozen.get('sha256') != task.workflow_run['sha256']:
             raise RequestError('流程哈希在运行前发生变化，请刷新后重试。', 409)
         workflow = frozen.get('workflow') or {}
+        if (workflow.get('executable') or {}).get('kind') == 'compiled_workflow_v1':
+            return self._execute_compiled_workflow(task, agent, task_event, frozen, workflow)
         if (workflow.get('executable') or {}).get('kind') == 'retail_after_sales':
             return self._execute_retail_workflow(task, agent, task_event, frozen, workflow)
         if (workflow.get('family') != MATERIAL
@@ -2686,6 +3030,8 @@ def make_server(workbench, port=8765, workspace_manager=None):
                     return self.reply(200, workbench.set_models(data))
                 if path in {'/api/workflows/demo', '/api/workflows/teach'}:
                     return self.reply(200, workbench.teach_workflow(data))
+                if path == '/api/workflows/compiled/freeze':
+                    return self.reply(200, workbench.compile_and_freeze_workflow(data))
                 workflow_parts = path.strip('/').split('/')
                 if (len(workflow_parts) == 5 and workflow_parts[:2] == ['api', 'workflows']
                         and workflow_parts[2] == 'candidates' and workflow_parts[4] == 'publish'):

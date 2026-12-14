@@ -101,14 +101,15 @@ def acceptance_digest(value):
                                      separators=(",", ":")).encode("utf-8")).hexdigest()
 
 
-def _run(spec, challenge):
+def _run(spec, challenge, extractor=None):
     items = challenge["worker_items"]
 
-    def extractor(_prompt):
+    def _default_extractor(_prompt):
         return json.dumps({"items": items}, ensure_ascii=False)
 
+    active_extractor = extractor if extractor is not None else _default_extractor
     try:
-        result, trace = execute_retail_flow(spec, challenge["inputs"], extractor=extractor)
+        result, trace = execute_retail_flow(spec, challenge["inputs"], extractor=active_extractor)
     except (RetailFlowError, ValueError, TypeError) as exc:
         return {"status": "replay_error", "reason": str(exc)[:200], "actual": None}
     if result.get("status") != "completed":
@@ -157,8 +158,13 @@ def _failure_detail(challenge, arm, result):
             "field": mismatch.get("field")}
 
 
-def evaluate(base_executable, candidate_rules):
-    """Paired replay with the same fixed worker extraction and guards."""
+def evaluate(base_executable, candidate_rules, *, extractor=None):
+    """Paired replay with optional real student extractor.
+
+    When `extractor` is supplied, the candidate's compiled extraction prompt
+    (including teacher-authored `request_detection` and `normalization` rules)
+    is actually sent to the small model instead of using a static fixture.
+    """
     base_executable = {key: value for key, value in (base_executable or {}).items()
                        if key != "rules"}
     base_spec = compile_retail_flow(base_executable)
@@ -166,8 +172,8 @@ def evaluate(base_executable, candidate_rules):
     cases = []
     failure = None
     for challenge in CHALLENGES:
-        base = _run(base_spec, challenge)
-        candidate = _run(candidate_spec, challenge)
+        base = _run(base_spec, challenge, extractor=extractor)
+        candidate = _run(candidate_spec, challenge, extractor=extractor)
         if base["status"] == "replay_error":
             classification = "replay_error"
         elif base["status"] != "passed":
@@ -195,6 +201,8 @@ def evaluate(base_executable, candidate_rules):
     acceptance = {
         "passed": classification == "passed",
         "classification": classification,
+        "replay_mode": "real_student_extractor" if extractor is not None else "policy_logic_only",
+        "student_prompt_exercised": extractor is not None,
         "base_rules_sha256": rules_digest(DEFAULT_RULES),
         "candidate_rules_sha256": rules_digest(candidate_rules),
         "cases": cases,

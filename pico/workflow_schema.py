@@ -129,8 +129,12 @@ def validate_workflow(body):
         elif kind == 'retail_after_sales':
             from .retail_flow import compile_retail_flow
             result['executable'] = compile_retail_flow(body['executable'])
+        elif kind == 'compiled_workflow_v1':
+            from .workflow_compiler import compile_compiled_workflow
+            result['executable'] = compile_compiled_workflow(body['executable'])
         else:
             raise ValueError('unknown executable kind: %s' % kind)
-    if len(json.dumps(result, ensure_ascii=False)) > WORKFLOW_LIMIT:
-        raise ValueError('workflow exceeds the 8192 character budget')
+    limit = 32768 if isinstance(result.get('executable'), dict) and result['executable'].get('kind') == 'compiled_workflow_v1' else WORKFLOW_LIMIT
+    if len(json.dumps(result, ensure_ascii=False)) > limit:
+        raise ValueError(f'workflow exceeds the {limit} character budget')
     return result
