@@ -38,4 +38,5 @@ readme_intro_locked/
 /docs/unified-conversation-acceptance.md
 *.tmp
 *.temp
+*.log
 .DS_Store
