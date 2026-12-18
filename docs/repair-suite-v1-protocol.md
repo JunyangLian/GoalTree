@@ -79,7 +79,7 @@ python -X utf8 scripts/audit_repair_suite.py --output artifacts/repair-suite-v1-
 
 ```powershell
 python -X utf8 scripts/prepare_suite_demo.py --task boltons_isoparse --destination examples/new-repair-demo
-python -X utf8 -m pico.web --cwd examples/new-repair-demo --model-timeout 120 --open
+python -X utf8 -m kernel.web --cwd examples/new-repair-demo --model-timeout 120 --open
 ```
 
 已生成的 `examples/repair-suite-demo` 保留故障起点；README包含任务提示。启动网页后提交其中的任务即可演示，初始测试失败是预期行为。Demo 不自动重置或覆盖已有修复。

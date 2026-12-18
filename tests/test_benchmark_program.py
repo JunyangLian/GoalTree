@@ -6,16 +6,16 @@ from unittest.mock import patch
 
 import pytest
 
-from pico.evaluation.process_trace import (efficiency, evidence_metrics, normalize_context,
+from kernel.evaluation.process_trace import (efficiency, evidence_metrics, normalize_context,
                                           normalize_read)
-from pico.evaluation.public_benchmark import agent_input, select, export_predictions, check, docker_preflight, verifier_handoff, HARNESS_COMMIT
-from pico.evaluation.repair_suite import digest, write_json
-from pico.providers.clients import OpenAICompatibleModelClient
+from kernel.evaluation.public_benchmark import agent_input, select, export_predictions, check, docker_preflight, verifier_handoff, HARNESS_COMMIT
+from kernel.evaluation.repair_suite import digest, write_json
+from kernel.providers.clients import OpenAICompatibleModelClient
 from scripts.bigmodel_benchmark_adapter import BigModelChatModel, CONFIG, make_codetrail_client
 from scripts.build_processbench_assets import build, build_cases
 from scripts.export_processbench_dataset import export
-from pico.evaluation.process_observer import ProcessObserver
-from pico.evaluation.process_scenario import start as start_scenario, advance as advance_scenario
+from kernel.evaluation.process_observer import ProcessObserver
+from kernel.evaluation.process_scenario import start as start_scenario, advance as advance_scenario
 
 
 def test_public_selection_is_order_invariant_stratified_and_outcome_blind():
@@ -61,8 +61,8 @@ def test_prediction_export_keeps_empty_failure_and_rejects_replacement(tmp_path)
 
 
 def test_missing_docker_never_executes_host_tests():
-    with patch('pico.evaluation.public_benchmark.shutil.which', return_value=None), \
-         patch('pico.evaluation.public_benchmark.subprocess.run') as run:
+    with patch('kernel.evaluation.public_benchmark.shutil.which', return_value=None), \
+         patch('kernel.evaluation.public_benchmark.subprocess.run') as run:
         assert docker_preflight() == {'ready': False, 'reason': 'docker_cli_missing', 'host_fallback': False}
         run.assert_not_called()
 
@@ -75,8 +75,8 @@ def test_official_handoff_retains_blocked_record_and_does_not_fallback(tmp_path)
     class Result:
         def __init__(self, value): self.stdout = value
     destination = tmp_path/'blocked'
-    with patch('pico.evaluation.public_benchmark.subprocess.run', side_effect=[Result(HARNESS_COMMIT), Result('')]) as run, \
-         patch('pico.evaluation.public_benchmark.docker_preflight', return_value={'ready': False}):
+    with patch('kernel.evaluation.public_benchmark.subprocess.run', side_effect=[Result(HARNESS_COMMIT), Result('')]) as run, \
+         patch('kernel.evaluation.public_benchmark.docker_preflight', return_value={'ready': False}):
         assert verifier_handoff(tmp_path, tmp_path/'p.jsonl', tmp_path, 'python', destination) is False
         assert run.call_count == 2  # git checks only; neither host tests nor grader invoked.
     assert json.loads((destination/'handoff.json').read_text())['official_grading_completed'] is False
@@ -273,7 +273,7 @@ def test_cross_session_transition_keeps_workspace_identity_but_refreshes_source_
     task = next(t for t in tasks if t['id'] == 'dev_retry_policy_change')
     destination = tmp_path/'trial'
     first = start_scenario(task, destination, 'codetrail')
-    memory = destination/'workspace/.pico/memory'
+    memory = destination/'workspace/.kernel/memory'
     memory.mkdir(parents=True)
     (memory/'fixture-native-memory').write_text('old evidence')
     second = advance_scenario(task, destination, first['session_id'])

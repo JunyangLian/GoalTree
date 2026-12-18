@@ -16,8 +16,8 @@ import urllib.request
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT));sys.path.insert(0,str(ROOT/'tests'))
 from privacy_receiver import receiver
-from pico.privacy import PrivacyStore,PrivacyGuard,PrivacyDenied,activate,incoming
-from pico.privacy_transport import open_checked
+from kernel.privacy import PrivacyStore,PrivacyGuard,PrivacyDenied,activate,incoming
+from kernel.privacy_transport import open_checked
 
 
 def run(output):
@@ -26,7 +26,7 @@ def run(output):
     output.mkdir(parents=True)
     files=['benchmarks/privacy_v1/cases.json','scripts/eval_privacy.py','tests/privacy_receiver.py',
            'tests/fixtures/privacy/receiver-cert.pem','tests/fixtures/privacy/receiver-key.pem',
-           'pico/privacy.py','pico/privacy_runtime.py','pico/privacy_transport.py']
+           'kernel/privacy.py','kernel/privacy_runtime.py','kernel/privacy_transport.py']
     freeze={f:hashlib.sha256((ROOT/f).read_bytes()).hexdigest() for f in files}
     (output/'freeze.json').write_text(json.dumps(freeze,indent=2)+'\n','utf-8')
     cases=json.loads((ROOT/files[0]).read_text('utf-8'))['cases']

@@ -3,8 +3,8 @@ import shutil
 
 import pytest
 
-from pico.knowledge import KnowledgeStore
-from pico.features.memory import LayeredMemory
+from kernel.knowledge import KnowledgeStore
+from kernel.features.memory import LayeredMemory
 
 
 def test_prose_candidate_requires_operator_confirmation_then_survives_new_session(tmp_path):
@@ -83,7 +83,7 @@ def test_forged_source_structure_and_injection_prose_do_not_auto_activate(tmp_pa
     assert store.active() == []
 
 
-@pytest.mark.parametrize('path', ['../outside', '.env', '.pico/state.json', '.git/config'])
+@pytest.mark.parametrize('path', ['../outside', '.env', '.kernel/state.json', '.git/config'])
 def test_memory_evidence_cannot_expand_file_permissions(tmp_path, path):
     with pytest.raises((ValueError, OSError)):
         KnowledgeStore(tmp_path).propose('fact', 'key', [path])

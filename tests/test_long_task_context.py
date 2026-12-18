@@ -4,10 +4,10 @@ from unittest.mock import patch
 
 import pytest
 
-from pico.native_context import ContextBudgetExceeded, NativeContextBudget, encoded_size, protocol_groups
-from pico.providers.clients import OpenAICompatibleModelClient
-from pico.providers.native_tools import NativeToolConversation
-from pico.tools import BASE_TOOL_SPECS
+from kernel.native_context import ContextBudgetExceeded, NativeContextBudget, encoded_size, protocol_groups
+from kernel.providers.clients import OpenAICompatibleModelClient
+from kernel.providers.native_tools import NativeToolConversation
+from kernel.tools import BASE_TOOL_SPECS
 
 
 def turn(conversation, index, result='source evidence'):
@@ -115,7 +115,7 @@ def test_optional_memory_is_omitted_whole_instead_of_truncating_a_verified_fact(
 
 
 def test_runtime_retrieval_reaches_native_wire_and_stale_raw_transcript_does_not_return(tmp_path):
-    from pico import Pico, SessionStore, WorkspaceContext
+    from kernel import Kernel, SessionStore, WorkspaceContext
     source = tmp_path / 'parser.py'
     source.write_text('def parse_old(value):\n    return value\n')
     client = OpenAICompatibleModelClient('test', 'https://api.deepseek.com', 'test-only', .2, 30, 'chat_completions')
@@ -134,14 +134,14 @@ def test_runtime_retrieval_reaches_native_wire_and_stale_raw_transcript_does_not
     def send(request, **kwargs):
         sent.append(json.loads(request.data))
         return Response()
-    store = SessionStore(tmp_path / '.pico/sessions')
+    store = SessionStore(tmp_path / '.kernel/sessions')
     workspace = WorkspaceContext.build(tmp_path, repo_root_override=tmp_path)
-    first = Pico(client, workspace, store, max_steps=3)
+    first = Kernel(client, workspace, store, max_steps=3)
     with patch('urllib.request.urlopen', side_effect=send):
         first.ask('Inspect parser.py and its parse functions. Do not modify files.')
         assert any('Current retrieved memory' in (m.get('content') or '') and 'parse_old' in (m.get('content') or '') for m in sent[-1]['messages'])
         source.write_text('def parse_new(value, default=0):\n    return value\n')
-        second = Pico.from_session(client, workspace, store, first.session['id'])
+        second = Kernel.from_session(client, workspace, store, first.session['id'])
         second.ask('What remains for parser.py?')
     assert 'parse_old' not in json.dumps(sent[-1]['messages'])
     assert any('parser.py' in m.get('content', '') and 'stale_paths' in m['content'] for m in sent[-1]['messages'])

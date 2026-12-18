@@ -9,12 +9,12 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from pico.context_tokens import GLMTokenCounter
-from pico.native_context import NativeContextBudget
-from pico.providers.clients import OpenAICompatibleModelClient
-from pico.privacy import PrivacyStore
-from pico.persistence import write_json_atomic
-from pico.tools import BASE_TOOL_SPECS
+from kernel.context_tokens import GLMTokenCounter
+from kernel.native_context import NativeContextBudget
+from kernel.providers.clients import OpenAICompatibleModelClient
+from kernel.privacy import PrivacyStore
+from kernel.persistence import write_json_atomic
+from kernel.tools import BASE_TOOL_SPECS
 from scripts.eval_goal_stress import sources, without_reasoning
 from scripts.run_goaltree_glm import load_key
 

@@ -4,8 +4,8 @@ import threading
 
 import pytest
 
-from pico.providers.clients import FakeModelClient
-from pico.web import Workbench
+from kernel.providers.clients import FakeModelClient
+from kernel.web import Workbench
 
 
 def complete(app, data):
@@ -48,7 +48,7 @@ class ScriptedAssistant(FakeModelClient):
 class NativeAssistant(ScriptedAssistant):
     supports_native_tools = True
     def begin_native_run(self, tools, context, message, command):
-        from pico.providers.native_tools import NativeToolConversation
+        from kernel.providers.native_tools import NativeToolConversation
         self.native_conversation = NativeToolConversation(tools, context, message, command, require_reasoning=False)
         self.sent = []
     def complete(self, prompt, *args, **kwargs):
@@ -181,7 +181,7 @@ def test_goal_constraint_edit_preserves_unified_conversation_and_rotates_task_co
 
 def test_minimal_frontend_has_no_mode_or_tree_mutation_controls():
     from pathlib import Path
-    html = Path('pico/web_assets/index.html').read_text(encoding='utf-8')
+    html = Path('kernel/web_assets/index.html').read_text(encoding='utf-8')
     assert '目标任务树' in html and 'workspace-select' in html
     for removed in ('interaction-mode', 'entity-dialog', 'plan-goal', 'add-root-task', '执行现场', '代码差异', 'A GOAL.', '让目标，逐步成为结果。'):
         assert removed not in html

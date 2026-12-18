@@ -8,9 +8,9 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from pico.providers.clients import OpenAICompatibleModelClient
-from pico.evaluation.repair_suite import append_json, utcnow
-from pico.providers.glm_protocol import valid_optional_reasoning
+from kernel.providers.clients import OpenAICompatibleModelClient
+from kernel.evaluation.repair_suite import append_json, utcnow
+from kernel.providers.glm_protocol import valid_optional_reasoning
 
 MODEL = 'glm-5.3-flash'
 BASE_URL = 'https://open.bigmodel.cn/api/paas/v4'

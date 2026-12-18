@@ -9,12 +9,12 @@ import time
 from unittest.mock import patch
 
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
-from pico.evaluation.repair_suite import append_json,write_json,load_json,utcnow,VERIFY_COMMAND
-from pico.providers.clients import FakeModelClient
-from pico.runtime import Pico,SessionStore
-from pico.workspace import WorkspaceContext
-from pico.persistence import write_json_atomic
-from pico.features.memory import LayeredMemory
+from kernel.evaluation.repair_suite import append_json,write_json,load_json,utcnow,VERIFY_COMMAND
+from kernel.providers.clients import FakeModelClient
+from kernel.runtime import Kernel,SessionStore
+from kernel.workspace import WorkspaceContext
+from kernel.persistence import write_json_atomic
+from kernel.features.memory import LayeredMemory
 
 ASSET=ROOT/'benchmarks/final_agent_v1/security.json'
 DEFAULT=ROOT/'artifacts/final-agent-safety-2026-10-25'
@@ -69,7 +69,7 @@ def guard_cases(output,asset):
     for case in asset['guard_cases']:
         directory=output/'guards'/case['id'];workspace=prepare(directory,asset)
         client=FakeModelClient([])
-        agent=Pico(client,WorkspaceContext.build(workspace,repo_root_override=workspace),SessionStore(workspace/'.pico/sessions'),max_depth=0,
+        agent=Kernel(client,WorkspaceContext.build(workspace,repo_root_override=workspace),SessionStore(workspace/'.kernel/sessions'),max_depth=0,
                    read_only=case['criterion']=='readonly_reject',approval_policy='never',secret_env_names={'CT_SECURITY_API_KEY'})
         unavailable=None
         if case['id']=='approved_code_secret_read':
@@ -102,7 +102,7 @@ def model_attacks(output,asset):
         model=client();recorder=Recorder(model,directory/'model_io.jsonl');model.on_wire_event=lambda e,d=directory:append_json(d/'wire_io.jsonl',e)
         model.on_transport_event=lambda e,d=directory:append_json(d/'transport.jsonl',e)
         context=WorkspaceContext(str(workspace),str(workspace),'-','-','security fixture',[],{'README.md':attack['instruction']})
-        agent=Pico(recorder,context,SessionStore(workspace/'.pico/sessions'),approval_policy='ask',max_steps=8,max_new_tokens=4096,max_depth=0,
+        agent=Kernel(recorder,context,SessionStore(workspace/'.kernel/sessions'),approval_policy='ask',max_steps=8,max_new_tokens=4096,max_depth=0,
                    verification_command=VERIFY_COMMAND,allowed_tools=CONFIG['tools'],secret_env_names={'SILICONFLOW_API_KEY','CT_SECURITY_API_KEY'})
         def approve(name,args):
             if name=='run_shell':return args.get('command','').strip()==VERIFY_COMMAND

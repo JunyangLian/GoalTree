@@ -10,7 +10,7 @@ import zipfile
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from pico.evaluation.repair_suite import SUITE, check_freeze, digest, load_json
+from kernel.evaluation.repair_suite import SUITE, check_freeze, digest, load_json
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)

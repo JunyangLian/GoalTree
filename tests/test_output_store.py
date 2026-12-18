@@ -4,8 +4,8 @@ import re
 
 import pytest
 
-from pico import EnvironmentProfile, FakeModelClient, Pico, SessionStore, WorkspaceContext
-from pico.output_store import ToolOutputStore
+from kernel import EnvironmentProfile, FakeModelClient, Kernel, SessionStore, WorkspaceContext
+from kernel.output_store import ToolOutputStore
 
 
 PROFILE = EnvironmentProfile(name='external', role='Operate the external environment.')
@@ -38,7 +38,7 @@ def test_store_reads_exact_offsets_and_enforces_bounds(tmp_path):
 
 
 def test_store_caps_stored_content_and_session_count(tmp_path, monkeypatch):
-    from pico import output_store as module
+    from kernel import output_store as module
     monkeypatch.setattr(module, 'MAX_STORED_CHARS', 10)
     monkeypatch.setattr(module, 'MAX_OUTPUTS_PER_SESSION', 1)
     store = ToolOutputStore(tmp_path, 'session-a')
@@ -51,7 +51,7 @@ def test_store_caps_stored_content_and_session_count(tmp_path, monkeypatch):
 
 
 def external_agent(tmp_path, raw, **kwargs):
-    class ExternalPico(Pico):
+    class ExternalKernel(Kernel):
         def build_tools(self):
             return {
                 'Big__result': {
@@ -63,9 +63,9 @@ def external_agent(tmp_path, raw, **kwargs):
                 }
             }
 
-    return ExternalPico(
+    return ExternalKernel(
         FakeModelClient([]), WorkspaceContext.build(tmp_path),
-        SessionStore(tmp_path / '.pico/sessions'), environment=PROFILE,
+        SessionStore(tmp_path / '.kernel/sessions'), environment=PROFILE,
         approval_policy='auto', max_depth=0, **kwargs,
     )
 
@@ -110,11 +110,11 @@ def test_output_reader_respects_allowlist_and_default_profile_is_unchanged(tmp_p
     assert 'Output ID:' not in result.content
     assert 'read_tool_output(output_id=' not in result.content
 
-    class LocalPico(Pico):
+    class LocalKernel(Kernel):
         pass
 
-    local = LocalPico(FakeModelClient([]), WorkspaceContext.build(tmp_path),
-                      SessionStore(tmp_path / '.pico/sessions'), max_depth=0)
+    local = LocalKernel(FakeModelClient([]), WorkspaceContext.build(tmp_path),
+                      SessionStore(tmp_path / '.kernel/sessions'), max_depth=0)
     assert 'read_tool_output' not in local.tools
     assert local.store_tool_output(raw, 'Big__result') is None
 
@@ -153,7 +153,7 @@ def test_agent_follows_output_id_and_pages_before_budget_finalization(tmp_path):
 
 def test_redaction_preview_storage_and_offsets_share_one_coordinate_space(tmp_path, monkeypatch):
     secret = 'sk-test-1234567890-1234567890-1234567890'
-    monkeypatch.setenv('PICO_OPENAI_API_KEY', secret)
+    monkeypatch.setenv('KERNEL_OPENAI_API_KEY', secret)
     raw = ('a' * 3990) + secret + ('b' * 8000)
     agent = external_agent(tmp_path, raw)
     safe = agent.redact_text(raw)

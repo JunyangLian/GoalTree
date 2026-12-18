@@ -17,7 +17,7 @@ function harness(responses) {
     rendered, busy, notices,
   };
   vm.createContext(sandbox);
-  const source = fs.readFileSync(path.join(__dirname, '../pico/web_assets/app.js'), 'utf8');
+  const source = fs.readFileSync(path.join(__dirname, '../kernel/web_assets/app.js'), 'utf8');
   vm.runInContext(source.slice(0, source.lastIndexOf('init();')) + `
     renderJob = job => rendered.push(job);
     setBusy = value => busy.push(value);

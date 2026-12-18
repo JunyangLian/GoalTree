@@ -12,10 +12,10 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from pico.evaluation.benchmark_score import score, VERSION
-from pico.evaluation.cross_agent import clean_environment, kill_tree, snapshot
-from pico.evaluation.isolated_execution import IsolatedExecutor, verify
-from pico.evaluation.repair_suite import load_json, write_json, digest, utcnow
+from kernel.evaluation.benchmark_score import score, VERSION
+from kernel.evaluation.cross_agent import clean_environment, kill_tree, snapshot
+from kernel.evaluation.isolated_execution import IsolatedExecutor, verify
+from kernel.evaluation.repair_suite import load_json, write_json, digest, utcnow
 from scripts.bigmodel_benchmark_adapter import CONFIG
 from scripts.glm_live_support import Budget, RATES
 from scripts.run_cross_agent_pilot import source_info
@@ -93,7 +93,7 @@ def prepare(output, source, python, test_python=None, prior_budget=None, core_on
         write_json(output/'prior-window-import.json',{'source':str(previous),'sha256':digest(previous_events),
             'note':'All prior preflight usage/reservations count against this same 2M/5CNY allocation'},exclusive=True)
     # Both adapters' actual protocol preflights run in this same window before dispatch.
-    sources = list((ROOT/'pico').rglob('*.py')) + [ROOT/'scripts'/n for n in
+    sources = list((ROOT/'kernel').rglob('*.py')) + [ROOT/'scripts'/n for n in
         ('run_glm_benchmark.py', 'run_glm_live_pilot.py', 'glm_live_support.py',
          'bigmodel_benchmark_adapter.py', 'run_cross_agent_pilot.py', 'glm_test_executor.py', 'glm_verification_bridge.py')]
     hashes = {p.relative_to(ROOT).as_posix(): digest(p) for p in sources}

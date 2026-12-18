@@ -18,8 +18,8 @@ sys.path.insert(0, str(ROOT))
 from scripts.eval_goal_stress import Observer, ObservedClient, dump, sources
 from scripts.glm_live_support import RATES
 from scripts.run_goaltree_glm import load_key
-from pico.context_tokens import GLMTokenCounter
-from pico.web import Workbench
+from kernel.context_tokens import GLMTokenCounter
+from kernel.web import Workbench
 
 ASSET = ROOT / 'benchmarks/goal_autonomy_v1/cases.json'
 PROTOCOL = {
@@ -73,7 +73,7 @@ def files(case, version='v1'):
 
 def hashes(root):
     return {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
-            for p in sorted(root.rglob('*')) if p.is_file() and '.pico' not in p.relative_to(root).parts}
+            for p in sorted(root.rglob('*')) if p.is_file() and '.kernel' not in p.relative_to(root).parts}
 
 
 def allowed(approval, goal_id):

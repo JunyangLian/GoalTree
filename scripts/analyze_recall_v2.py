@@ -6,8 +6,8 @@ from pathlib import Path
 import sys
 
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
-from pico.evaluation.repair_suite import load_json,write_json,digest,utcnow
-from pico.evaluation.seven_dimensions import ratio
+from kernel.evaluation.repair_suite import load_json,write_json,digest,utcnow
+from kernel.evaluation.seven_dimensions import ratio
 
 PUBLIC=ROOT/'benchmarks/results/reliability-v2-2026-10-25'
 

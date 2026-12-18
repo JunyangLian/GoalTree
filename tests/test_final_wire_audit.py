@@ -4,7 +4,7 @@ import json
 from unittest.mock import patch
 import urllib.error
 import pytest
-from pico.providers.clients import OpenAICompatibleModelClient
+from kernel.providers.clients import OpenAICompatibleModelClient
 
 
 def client():
@@ -21,7 +21,7 @@ class Response:
 def test_wire_capture_excludes_authorization_and_records_failed_http_body():
     model=client();events=[];model.on_wire_event=events.append
     failure=urllib.error.HTTPError('https://api.siliconflow.cn/v1/chat/completions',500,'server failed',{},BytesIO(b'{"error":"overload"}'))
-    with patch('urllib.request.urlopen',side_effect=[failure,Response()]),patch('pico.providers.clients.time.sleep'):
+    with patch('urllib.request.urlopen',side_effect=[failure,Response()]),patch('kernel.providers.clients.time.sleep'):
         assert model.complete('public input',16)=='ok'
     assert [e['event'] for e in events]==['request','http_error','response']
     assert 'unit-private-key' not in json.dumps(events)

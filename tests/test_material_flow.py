@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from pico.material_flow import (MaterialError, compile_material_flow,
+from kernel.material_flow import (MaterialError, compile_material_flow,
                                 execute_material_flow)
 
 SPEC = {

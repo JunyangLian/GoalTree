@@ -4,7 +4,7 @@
 
 ## 数据分级与来源链
 
-宿主配置`.pico/privacy/policy.json`指定目的地origin（协议、域名、端口）、用途、最高等级、观察/执行模式及审计保留期。标签与来源边保存在`.pico/privacy/state.sqlite3`。这些不是Agent工具；Agent不能降级标签、修改策略或以普通工具审批绕过核心禁外发。
+宿主配置`.kernel/privacy/policy.json`指定目的地origin（协议、域名、端口）、用途、最高等级、观察/执行模式及审计保留期。标签与来源边保存在`.kernel/privacy/state.sqlite3`。这些不是Agent工具；Agent不能降级标签、修改策略或以普通工具审批绕过核心禁外发。
 
 | 等级 | 默认策略 |
 |---|---|
@@ -21,7 +21,7 @@
 
 ## 统一检查与执行边界
 
-`pico/privacy.py`为统一决策层，显式接入现有传输，没有全局monkeypatch或TLS中间人解密。覆盖已配置工作区的Agent循环、嵌套任务/委派、已绑定模型客户端，以及模型、远程Embedding、搜索、公开网页、Search MCP和固定Hosted MCP。扩展页检查与公共Improver请求同样经过策略。并发搜索显式继承作用域。
+`kernel/privacy.py`为统一决策层，显式接入现有传输，没有全局monkeypatch或TLS中间人解密。覆盖已配置工作区的Agent循环、嵌套任务/委派、已绑定模型客户端，以及模型、远程Embedding、搜索、公开网页、Search MCP和固定Hosted MCP。扩展页检查与公共Improver请求同样经过策略。并发搜索显式继承作用域。
 
 检查实际请求内容、URL和自定义Header；认证Header由可信适配器附加，不写入prompt或隐私审计。初始GLM网页策略只授权当前模型origin和既有搜索origin；额外网页域名、MCP或Embedding需由宿主显式授权用途。网页跳转逐跳检查；受保护模型传输拒绝自动重定向，防止认证信息被带往新目的地。
 

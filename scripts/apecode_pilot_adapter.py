@@ -11,9 +11,9 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from pico.evaluation.cross_agent import check_tool_permission, process_metrics, snapshot
-from pico.evaluation.repair_suite import append_json, load_json, utcnow, write_json
-from pico.windows_sandbox import VERIFY, run_verification
+from kernel.evaluation.cross_agent import check_tool_permission, process_metrics, snapshot
+from kernel.evaluation.repair_suite import append_json, load_json, utcnow, write_json
+from kernel.windows_sandbox import VERIFY, run_verification
 from scripts.run_cross_agent_pilot import MODEL, PROTOCOL, source_info
 
 

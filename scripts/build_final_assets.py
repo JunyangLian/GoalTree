@@ -10,7 +10,7 @@ import sys
 import textwrap
 
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
-from pico.evaluation.repair_suite import load_json,write_json,verify_pristine,digest,VERIFY_COMMAND
+from kernel.evaluation.repair_suite import load_json,write_json,verify_pristine,digest,VERIFY_COMMAND
 
 DEST=ROOT/'benchmarks/final_agent_v1'
 CACHE=ROOT/'tmp/holdout-discovery'

@@ -12,10 +12,10 @@ from decimal import Decimal
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from pico.evaluation.cross_agent import snapshot, scope_valid
-from pico.evaluation.isolated_execution import IsolatedExecutor, verify
-from pico.evaluation.repair_suite import load_json, digest, write_json, utcnow
-from pico.providers.glm_protocol import measured_zero_reasoning
+from kernel.evaluation.cross_agent import snapshot, scope_valid
+from kernel.evaluation.isolated_execution import IsolatedExecutor, verify
+from kernel.evaluation.repair_suite import load_json, digest, write_json, utcnow
+from kernel.providers.glm_protocol import measured_zero_reasoning
 from scripts.glm_live_support import Budget
 
 

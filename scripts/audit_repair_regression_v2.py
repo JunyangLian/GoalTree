@@ -7,7 +7,7 @@ import sys
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT));sys.path.insert(0,str(ROOT/'scripts'))
-from pico.evaluation.repair_suite import (SUITE,VERIFY_COMMAND,aggregate,digest,inventory,load_json,utcnow,verify_pristine,write_json)
+from kernel.evaluation.repair_suite import (SUITE,VERIFY_COMMAND,aggregate,digest,inventory,load_json,utcnow,verify_pristine,write_json)
 from run_repair_regression_v2 import VERSION,CONFIG,TASK_IDS,frozen
 
 def read_events(path):

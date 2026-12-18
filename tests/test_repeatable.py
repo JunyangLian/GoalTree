@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from pico.repeatable import (RepeatableRunner, WorkflowStore, check_ledger, digest,
+from kernel.repeatable import (RepeatableRunner, WorkflowStore, check_ledger, digest,
                              parse_records, recent_runs)
-from pico.workflow_schema import validate_workflow
+from kernel.workflow_schema import validate_workflow
 
 ROOT = Path(__file__).resolve().parents[1]
 INPUTS = {'inbox/plan.txt': 'Title: Access review\nOwner: Mira\nDue: 2027-01-14\n'}
@@ -220,7 +220,7 @@ def test_adapter_protocol_offline(tmp_path):
     assert json.loads(executed['writes']['records.json']) == EXPECTED
     assert call({**base, 'stage': 'review', 'workflow': WORKFLOW,
                  'proposal': executed})['status'] == 'approve'
-    assert list((state / '.pico/repeat').glob('*/run.json'))
+    assert list((state / '.kernel/repeat').glob('*/run.json'))
 
     conflict = {'inbox/a.txt': 'Title: X\nOwner: A\nAssigned to: B\nDue: 2027-01-01\n'}
     blocked = call({**base, 'stage': 'prepare', 'workflow': WORKFLOW, 'inputs': conflict})
@@ -248,7 +248,7 @@ def test_adapter_binds_each_run_to_frozen_version(tmp_path):
     workflow = learned['workflow']
     call({**base, 'stage': 'execute', 'workflow': workflow})
     runs = [json.loads(path.read_text(encoding='utf-8'))
-            for path in (state / '.pico/repeat').glob('*/run.json')]
+            for path in (state / '.kernel/repeat').glob('*/run.json')]
     executed = [run for run in runs if run['workflow'] and run['writes']]
     assert executed and executed[-1]['workflow']['version'] == 1
     assert executed[-1]['workflow']['sha256'] == digest(workflow)

@@ -8,8 +8,8 @@ from urllib.parse import quote
 
 import pytest
 
-from pico.pdf_read import PDFError,document_url,extract_pdf
-from pico.web_tools import PublicWeb,MAX_PDF_BYTES,WebAccessError
+from kernel.pdf_read import PDFError,document_url,extract_pdf
+from kernel.web_tools import PublicWeb,MAX_PDF_BYTES,WebAccessError
 from test_web_context import agent
 from test_web_access import Response,transport as http_transport
 
@@ -139,7 +139,7 @@ def test_parser_timeout_cancellation_and_environment_are_bounded(monkeypatch):
             raise subprocess.TimeoutExpired('fixture',.1)
         def poll(self):return 0 if self.killed else None
         def kill(self):self.killed=True
-    monkeypatch.setattr('pico.pdf_read.subprocess.Popen',Hung)
+    monkeypatch.setattr('kernel.pdf_read.subprocess.Popen',Hung)
     with pytest.raises(PDFError,match='timeout'):extract_pdf(b'%PDF-fixture',lambda:None,time.monotonic()+.05)
     assert processes[0].killed
     checks=[0]

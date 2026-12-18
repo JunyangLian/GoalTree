@@ -4,10 +4,10 @@ from pathlib import Path
 
 import pytest
 
-from pico.evolution import EvolutionStore
-from pico.providers.clients import FakeModelClient
-from pico.runtime import Pico, SessionStore
-from pico.workspace import WorkspaceContext
+from kernel.evolution import EvolutionStore
+from kernel.providers.clients import FakeModelClient
+from kernel.runtime import Kernel, SessionStore
+from kernel.workspace import WorkspaceContext
 
 
 MEMORY = {'text': '报告先给提纲', 'conditions': '报告准备'}
@@ -116,7 +116,7 @@ def test_candidate_with_bad_trials_stops_being_retried(tmp_path):
 
 def test_runtime_remembers_explicit_correction_even_when_model_omits_learning_tool(tmp_path):
     model = FakeModelClient(['<final>收到。</final>', '<final>先给报告提纲。</final>'])
-    agent = Pico(model, WorkspaceContext.build(tmp_path), SessionStore(tmp_path/'.pico/sessions'),
+    agent = Kernel(model, WorkspaceContext.build(tmp_path), SessionStore(tmp_path/'.kernel/sessions'),
                  harness_profile='workbench', max_depth=0)
     agent.ask('请记住，报告准备先给提纲。')
     store = agent.capabilities.learning.store
@@ -131,8 +131,8 @@ def test_runtime_remembers_explicit_correction_even_when_model_omits_learning_to
 
 def test_ui_has_no_learning_management_or_manual_trial_inputs():
     root = Path(__file__).resolve().parents[1]
-    html = (root/'pico/web_assets/index.html').read_text(encoding='utf-8')
-    app = (root/'pico/web_assets/app.js').read_text(encoding='utf-8')
+    html = (root/'kernel/web_assets/index.html').read_text(encoding='utf-8')
+    app = (root/'kernel/web_assets/app.js').read_text(encoding='utf-8')
     assert 'learning-panel' not in html and 'learning.js' not in html
     assert '保存反馈' not in html and '经验与技能' not in html
     assert 'learning_trial' not in app and 'GoalTreeLearning' not in app
@@ -140,8 +140,8 @@ def test_ui_has_no_learning_management_or_manual_trial_inputs():
 
 @pytest.mark.parametrize('message', ['不要记住这条消息。', '请记住这个凭据：sk-' + 'x'*30])
 def test_opt_out_and_sensitive_input_do_not_become_automatic_memory(tmp_path, message):
-    agent = Pico(FakeModelClient(['<final>收到。</final>']), WorkspaceContext.build(tmp_path),
-                 SessionStore(tmp_path/'.pico/sessions'), harness_profile='workbench', max_depth=0)
+    agent = Kernel(FakeModelClient(['<final>收到。</final>']), WorkspaceContext.build(tmp_path),
+                 SessionStore(tmp_path/'.kernel/sessions'), harness_profile='workbench', max_depth=0)
     assert agent.ask(message) == '收到。'
     assert agent.capabilities.learning.store.list(session_id=agent.session['id']) == []
 
@@ -160,7 +160,7 @@ def test_model_can_extract_natural_feedback_without_requiring_a_remember_keyword
                 'body': json.dumps({'text': '报告先给精简提纲。', 'conditions': '此对话中的报告准备'}),
                 'source_ids': json.dumps([source['id']])}}
             return '<tool>' + json.dumps(proposal) + '</tool>'
-    agent = Pico(FeedbackClient(), WorkspaceContext.build(tmp_path), SessionStore(tmp_path/'.pico/sessions'),
+    agent = Kernel(FeedbackClient(), WorkspaceContext.build(tmp_path), SessionStore(tmp_path/'.kernel/sessions'),
                  harness_profile='workbench', max_depth=0)
     agent.ask('这份报告太长了，先给个精简提纲就行。')
     items = agent.capabilities.learning.store.list(session_id=agent.session['id'])
@@ -169,8 +169,8 @@ def test_model_can_extract_natural_feedback_without_requiring_a_remember_keyword
 
 
 def test_explicit_preference_reference_retrieves_without_word_overlap_but_unrelated_chat_does_not(tmp_path):
-    agent = Pico(FakeModelClient(['<final>收到。</final>', '<final>先给提纲。</final>', '<final>普通问答。</final>']),
-                 WorkspaceContext.build(tmp_path), SessionStore(tmp_path/'.pico/sessions'), harness_profile='workbench', max_depth=0)
+    agent = Kernel(FakeModelClient(['<final>收到。</final>', '<final>先给提纲。</final>', '<final>普通问答。</final>']),
+                 WorkspaceContext.build(tmp_path), SessionStore(tmp_path/'.kernel/sessions'), harness_profile='workbench', max_depth=0)
     agent.ask('请记住，报告先给简短提纲。')
     agent.ask('按已有偏好，准备项目汇报。')
     context = agent.session['working_state']['learning']

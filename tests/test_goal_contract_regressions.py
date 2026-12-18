@@ -4,12 +4,12 @@ import json
 
 import pytest
 
-from pico.completion import CompletionGate
-from pico.goals import GoalStore
-from pico.providers.clients import FakeModelClient
-from pico.session_context import start, observe, protected_view
-from pico.tool_executor import ToolExecutionResult
-from pico.web import Task, Workbench
+from kernel.completion import CompletionGate
+from kernel.goals import GoalStore
+from kernel.providers.clients import FakeModelClient
+from kernel.session_context import start, observe, protected_view
+from kernel.tool_executor import ToolExecutionResult
+from kernel.web import Task, Workbench
 from test_dynamic_goal_tree import submit, progress, tool, setup
 
 

@@ -8,7 +8,7 @@ import sys
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from pico.evaluation.system_diagnostics import diagnostics
+from kernel.evaluation.system_diagnostics import diagnostics
 from scripts.report_glm_benchmark import jsonlines, native_continuity
 
 

@@ -12,7 +12,7 @@ from scripts.eval_context_sharing_live import make_app,goal,consent
 from scripts.eval_long_workflows_live import PROTOCOL,plan,turn
 from scripts.glm_live_support import RATES
 from scripts.run_goaltree_glm import load_key
-from pico.context_tokens import GLMTokenCounter
+from kernel.context_tokens import GLMTokenCounter
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--output',type=Path,required=True);p.add_argument('--live',action='store_true');a=p.parse_args()

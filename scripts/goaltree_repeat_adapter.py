@@ -22,17 +22,17 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from pico.evidence_packet_flow import FAMILY as EVIDENCE_PACKET  # noqa: E402
-from pico.inventory_flow import FAMILY as INVENTORY  # noqa: E402
-from pico.providers.clients import OpenAICompatibleModelClient  # noqa: E402
-from pico.procurement_flow import FAMILY as PROCUREMENT  # noqa: E402
-from pico.procurement_flow import FAMILIES as PROCUREMENT_FAMILIES  # noqa: E402
-from pico.quality_flow import FAMILY as QUALITY  # noqa: E402
-from pico.retail_flow import FAMILY as RETAIL  # noqa: E402
-from pico.repeatable import (DISPATCH, MATERIAL, RepeatableRunner,  # noqa: E402
+from kernel.evidence_packet_flow import FAMILY as EVIDENCE_PACKET  # noqa: E402
+from kernel.inventory_flow import FAMILY as INVENTORY  # noqa: E402
+from kernel.providers.clients import OpenAICompatibleModelClient  # noqa: E402
+from kernel.procurement_flow import FAMILY as PROCUREMENT  # noqa: E402
+from kernel.procurement_flow import FAMILIES as PROCUREMENT_FAMILIES  # noqa: E402
+from kernel.quality_flow import FAMILY as QUALITY  # noqa: E402
+from kernel.retail_flow import FAMILY as RETAIL  # noqa: E402
+from kernel.repeatable import (DISPATCH, MATERIAL, RepeatableRunner,  # noqa: E402
                              RepeatableError, WorkflowStore, digest, slug)
-from pico.ticket_flow import TICKET_EXPORT_FAMILIES  # noqa: E402
-from pico.workflow_schema import validate_workflow  # noqa: E402
+from kernel.ticket_flow import TICKET_EXPORT_FAMILIES  # noqa: E402
+from kernel.workflow_schema import validate_workflow  # noqa: E402
 
 STAGES = {'demonstrate', 'learn', 'prepare', 'check', 'execute', 'review'}
 
@@ -154,7 +154,7 @@ def write_inputs(root, inputs):
 def append_stages(state_dir, family, case_id, runner):
     if not state_dir:
         return
-    folder = Path(state_dir) / '.pico/repeat' / ('%s-%s' % (slug(family), slug(case_id)))
+    folder = Path(state_dir) / '.kernel/repeat' / ('%s-%s' % (slug(family), slug(case_id)))
     folder.mkdir(parents=True, exist_ok=True)
     with (folder / 'stages.jsonl').open('a', encoding='utf-8') as stream:
         for entry in runner.stages:
@@ -281,7 +281,7 @@ def handle(request, args):
         elif stage == 'demonstrate':
             result = runner.demonstrate(prompt, workspace, inputs)
             if family in {DISPATCH, MATERIAL} and result.get('status') == 'completed':
-                folder = Path(args.state_dir) / '.pico/repeat'
+                folder = Path(args.state_dir) / '.kernel/repeat'
                 folder.mkdir(parents=True, exist_ok=True)
                 (folder / ('%s_demo_inputs.json' % family)).write_text(
                     json.dumps(inputs, ensure_ascii=False), encoding='utf-8')
@@ -293,7 +293,7 @@ def handle(request, args):
             demo_inputs = inputs if file_contract is not None else None
             demo_writes = None
             if family in {DISPATCH, MATERIAL}:
-                folder = Path(args.state_dir) / '.pico/repeat'
+                folder = Path(args.state_dir) / '.kernel/repeat'
                 inputs_path = folder / ('%s_demo_inputs.json' % family)
                 artifact_path = folder / ('%s_demo_artifact.json' % family)
                 if inputs_path.exists() and artifact_path.exists():
@@ -372,7 +372,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--goaltree', default=str(ROOT))
     parser.add_argument('--state-dir', default=str(ROOT),
-                        help='Where .pico/repeat run records are appended (default: GoalTree checkout)')
+                        help='Where .kernel/repeat run records are appended (default: GoalTree checkout)')
     parser.add_argument('--offline', action='store_true')
     parser.add_argument('--workflow-registry', help='Verified executable registry for guarded routing')
     parser.add_argument('--verify-route-intent', action='store_true',

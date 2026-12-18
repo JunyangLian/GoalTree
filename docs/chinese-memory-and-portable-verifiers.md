@@ -10,7 +10,7 @@
 
 测试覆盖：纯中文检索、无关笔记排除、中英混合查询、英文标识符大小写、中文 tag、长期记忆落盘后重载。
 
-代码：`pico/features/memory.py`；测试：`tests/test_memory.py`。
+代码：`kernel/features/memory.py`；测试：`tests/test_memory.py`。
 
 ## 跨平台验证命令
 
@@ -24,7 +24,7 @@ Windows shell 的默认环境白名单补充 `SYSTEMROOT` 和 `WINDIR`，使 Pyt
 
 测试覆盖：旧单/双引号、四个解释器别名、显式解释器路径、空格路径、中文和特殊字符、非零退出码、非法参数形状、组合命令保留及 evaluator 集成。
 
-代码：`pico/evaluation/evaluator.py`、`pico/runtime.py`、`benchmarks/coding_tasks.json`；测试：`tests/test_verifier.py`、`tests/test_allowed_tools.py`、`tests/test_evaluator.py`、`tests/test_pico.py`、`tests/test_safety_invariants.py`。
+代码：`kernel/evaluation/evaluator.py`、`kernel/runtime.py`、`benchmarks/coding_tasks.json`；测试：`tests/test_verifier.py`、`tests/test_allowed_tools.py`、`tests/test_evaluator.py`、`tests/test_kernel.py`、`tests/test_safety_invariants.py`。
 
 ## 本地验证
 

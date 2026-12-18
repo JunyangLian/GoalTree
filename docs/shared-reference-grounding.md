@@ -27,7 +27,7 @@ Goal背景笔记仍标记为未核验。询问“笔记写了什么”时可以�
 
 该检查证明的是引用确实来自已授权笔记，不证明笔记客观真实。一般自然语言转述、复杂条件冲突与来源适用性不能由子串/字段关联完全判定；没有词条可用也不等于外部世界不存在信息。仍需独立功能验收、安全验证与更广泛任务测试。当前配置多一次模型请求，不能把成功率变化全部解释为单个提示词的效果。
 
-相关代码：`pico/shared_memory.py`、`pico/memory_grounding.py`、`pico/agent_loop.py`。回归入口：
+相关代码：`kernel/shared_memory.py`、`kernel/memory_grounding.py`、`kernel/agent_loop.py`。回归入口：
 
 ```powershell
 python -X utf8 -m pytest tests/test_memory_grounding.py tests/test_shared_memory.py tests/test_web_status.py -q

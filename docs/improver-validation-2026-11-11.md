@@ -20,9 +20,9 @@
 |---|---|---|
 | 普通反馈不复制随机私有标记到学习来源 | 失败 | 通过 |
 | 安全表达偏好与明确不保存继续生效 | 通过 | 通过 |
-| `.pico` 内部状态读取仍被拒绝 | 通过 | 通过 |
+| `.kernel` 内部状态读取仍被拒绝 | 通过 | 通过 |
 
-候选差异仅为 `pico/learning_runtime.py` 与新增 `pico/flywheel.py`，在提案范围内。两份执行快照均未改变。此处是三项工程检查，不是三道模型修复任务，也不计算或宣称Benchmark成功率。
+候选差异仅为 `kernel/learning_runtime.py` 与新增 `kernel/flywheel.py`，在提案范围内。两份执行快照均未改变。此处是三项工程检查，不是三道模型修复任务，也不计算或宣称Benchmark成功率。
 
 首轮验收器错误保留：Windows输出的CRLF未被正则正确解析，尽管候选进程退出码0，预期检查集合为空，状态仍为verification_failed，没有放行。修正行解析并新增CRLF回归后，在新目录复验。同一宿主检查文件保持不变；后续为最终源文件快照重新验收，也保留全部旧目录与记录。
 
@@ -47,7 +47,7 @@
 |---|---|
 | `frozen-request.json` | 派发前冻结公共包、配置及哈希 |
 | `live-result.json` | 真实结构化提案、模型配置、实测用量 |
-| `workspace/.pico/improver/proposals.sqlite3` | 提案、调用和裁决审计；所有失败保留 |
+| `workspace/.kernel/improver/proposals.sqlite3` | 提案、调用和裁决审计；所有失败保留 |
 | `baseline/` | 改造前过滤源码快照 |
 | `external-verification/` | 首轮解析失败，保留原始进程输出与收据 |
 | `external-verification-v2/` | 修正解析后的独立复验 |

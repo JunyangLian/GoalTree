@@ -3,9 +3,9 @@ import json
 
 import pytest
 
-from pico.providers.clients import FakeModelClient
-from pico.response_contract import ResponseContract, from_request
-from pico.web import Workbench, Task
+from kernel.providers.clients import FakeModelClient
+from kernel.response_contract import ResponseContract, from_request
+from kernel.web import Workbench, Task
 from test_dynamic_goal_tree import tool, progress, submit
 
 

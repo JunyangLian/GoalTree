@@ -6,7 +6,7 @@
 
 - 默认后端`glm-free`：GLM `search_pro`并行免费DuckDuckGo Lite，后者失败/验证/确认空时在剩余预算内转国际版Bing。根据用户最新选择，Tavily不接入、不调用；Exa保留显式后端，默认停用。
 - 扩展目录12插件、13技能、9搜索/MCP条目。默认3插件包、7按需技能；新增的需求澄清、测试驱动、代码审查、会议写作、Microsoft Learn和DeepWiki按需启用。Playwright仍是配置模板，不能启用，不伪装成功接通。
-- 原创“分支树＋目标节点”SVG替换字母G，侧栏、favicon、自研组件一致。第三方采用本地项目图标或明确归属的维护者/组织头像；来源见`pico/web_assets/icons/NOTICE.md`。资源随wheel打包，不热链远程图像。
+- 原创“分支树＋目标节点”SVG替换字母G，侧栏、favicon、自研组件一致。第三方采用本地项目图标或明确归属的维护者/组织头像；来源见`kernel/web_assets/icons/NOTICE.md`。资源随wheel打包，不热链远程图像。
 
 ## 真实搜索与MCP
 
@@ -15,8 +15,8 @@
 | 验证 | 真实结果 | 证据 |
 |---|---|---|
 | 默认搜索独立调用 | `search_pro`与Lite均成功，包含Python官方asyncio链接 | `live-search.json` |
-| 真实网页首次搜索 | 免费来源成功；GLM因空环境值覆盖而失败，保留partial及失败轨迹 | `ui-search-ev_342c06b4e4a1a93b1601382d7ae33144.json`、`browser-workspace/.pico/runs/run_20261111-132343-86ee2d/` |
-| 修复后真实网页搜索 | 模型通过原生工具调用`web_search`，GLM和Lite各3条结果，最终显示中英文Python官方链接 | `corrected-final-check.json`、`ui-search-ev_8c3ac662a0fb77394de3fb73b82735a2.json`、`browser-workspace-v2/.pico/runs/run_20261111-132834-3283f9/` |
+| 真实网页首次搜索 | 免费来源成功；GLM因空环境值覆盖而失败，保留partial及失败轨迹 | `ui-search-ev_342c06b4e4a1a93b1601382d7ae33144.json`、`browser-workspace/.kernel/runs/run_20261111-132343-86ee2d/` |
+| 修复后真实网页搜索 | 模型通过原生工具调用`web_search`，GLM和Lite各3条结果，最终显示中英文Python官方链接 | `corrected-final-check.json`、`ui-search-ev_8c3ac662a0fb77394de3fb73b82735a2.json`、`browser-workspace-v2/.kernel/runs/run_20261111-132834-3283f9/` |
 | Microsoft Learn | 真实初始化、工具发现及`microsoft_docs_search`成功，正文达16000字符上限并标记截断 | `microsoft-learn-schemas.json`、`microsoft-learn-call-1794374416494628600.json` |
 | DeepWiki | 真实发现与`read_wiki_structure`成功，公开`modelcontextprotocol/python-sdk`仓库 | `deepwiki-schemas.json`、`deepwiki-call-1794374416494628600.json` |
 

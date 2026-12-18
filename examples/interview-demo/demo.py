@@ -14,7 +14,7 @@ def reset():
         raise ValueError("Refusing to reset a symlink")
     content = template.read_bytes()
     if target.exists() and target.read_bytes() != content:
-        backups = root / ".pico/demo-backups"
+        backups = root / ".kernel/demo-backups"
         backups.mkdir(parents=True, exist_ok=True)
         backup = backups / ("order_pricing-" + datetime.now().strftime("%Y%m%d-%H%M%S-%f") + ".py")
         shutil.copy2(target, backup)

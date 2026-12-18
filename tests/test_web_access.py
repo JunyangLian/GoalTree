@@ -7,10 +7,10 @@ from unittest.mock import patch
 
 import pytest
 
-from pico import web_tools as web
-from pico.web import Workbench
-from pico.workspace_manager import WorkspaceManager
-from pico.providers.clients import FakeModelClient
+from kernel import web_tools as web
+from kernel.web import Workbench
+from kernel.workspace_manager import WorkspaceManager
+from kernel.providers.clients import FakeModelClient
 
 
 @pytest.mark.parametrize('address', ['127.0.0.1', '10.0.0.1', '169.254.169.254', '192.168.0.1',
@@ -155,7 +155,7 @@ def test_known_secret_is_blocked_before_egress(tmp_path,monkeypatch):
 
 
 def test_native_registry_contains_bounded_tools_after_goal_binding(tmp_path):
-    from pico.providers.native_tools import NativeToolConversation
+    from kernel.providers.native_tools import NativeToolConversation
     app=Workbench(tmp_path,harness_profile='workbench',model_factory=lambda:FakeModelClient([]),load_env=False,web_access=True)
     agent=app._build_agent(None,'ask',3,coordinator=True)
     conversation=NativeToolConversation(agent.tools,'context','request',None)

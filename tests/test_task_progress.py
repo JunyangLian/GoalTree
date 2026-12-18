@@ -3,8 +3,8 @@ import copy
 
 import pytest
 
-from pico.goals import GoalStore,GoalError
-from pico.task_progress import tree_view,task_progress
+from kernel.goals import GoalStore,GoalError
+from kernel.task_progress import tree_view,task_progress
 
 
 def setup(store):

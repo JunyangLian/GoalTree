@@ -11,13 +11,13 @@ import time
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from pico.context_tokens import GLMTokenCounter
-from pico.native_context import NativeContextBudget
-from pico.privacy import PrivacyStore, PrivacyGuard, activate
-from pico.session_context import start, observe, protected_view
-from pico.task_state import TaskState
-from pico.tools import BASE_TOOL_SPECS
-from pico.web import Workbench
+from kernel.context_tokens import GLMTokenCounter
+from kernel.native_context import NativeContextBudget
+from kernel.privacy import PrivacyStore, PrivacyGuard, activate
+from kernel.session_context import start, observe, protected_view
+from kernel.task_state import TaskState
+from kernel.tools import BASE_TOOL_SPECS
+from kernel.web import Workbench
 from scripts.eval_goal_stress import Observer, ObservedClient, dump, sources
 from scripts.glm_live_support import RATES
 from scripts.run_goaltree_glm import load_key

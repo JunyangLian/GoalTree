@@ -1,7 +1,7 @@
 import json
 import sys
 
-from pico import FakeModelClient, Pico, SessionStore, WorkspaceContext
+from kernel import FakeModelClient, Kernel, SessionStore, WorkspaceContext
 
 COMMAND = 'python -B -m unittest discover -v'
 
@@ -11,16 +11,16 @@ def call(name, **args):
 def agent_at(path, outputs, **kwargs):
     (path/'value.py').write_text('VALUE = 0\n',encoding='utf-8')
     (path/'test_value.py').write_text('import unittest\nfrom value import VALUE\nclass T(unittest.TestCase):\n def test_value(self): self.assertEqual(VALUE,1)\n',encoding='utf-8')
-    return Pico(FakeModelClient(outputs),WorkspaceContext.build(path,repo_root_override=path),
-                SessionStore(path/'.pico/sessions'),approval_policy='auto',max_steps=kwargs.pop('max_steps',12),
+    return Kernel(FakeModelClient(outputs),WorkspaceContext.build(path,repo_root_override=path),
+                SessionStore(path/'.kernel/sessions'),approval_policy='auto',max_steps=kwargs.pop('max_steps',12),
                 verification_command=COMMAND,**kwargs)
 
 def events(agent):
     return [json.loads(line) for line in agent.run_store.trace_path(agent.current_task_state).read_text(encoding='utf-8').splitlines()]
 
 def test_plain_progress_is_retry_instead_of_terminal_success():
-    assert Pico.parse('我先读取测试，再修复。')[0]=='retry'
-    assert Pico.parse('<final>Result.</final>')==('final','Result.')
+    assert Kernel.parse('我先读取测试，再修复。')[0]=='retry'
+    assert Kernel.parse('<final>Result.</final>')==('final','Result.')
 
 def test_final_requires_real_passing_test_and_failed_contract_can_be_corrected(tmp_path):
     a=agent_at(tmp_path,[

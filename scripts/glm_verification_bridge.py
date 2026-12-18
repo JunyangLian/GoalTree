@@ -10,7 +10,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from pico.windows_sandbox import run_verification, VERIFY
+from kernel.windows_sandbox import run_verification, VERIFY
 
 
 if __name__ == '__main__':
@@ -22,9 +22,9 @@ if __name__ == '__main__':
     # run_verification checks the real kernel AppContainer token and fails
     # closed. The only host code executed is this trusted isolation launcher.
     workspace = a.workspace.resolve()
-    before = set((workspace/'.pico/sandbox').glob('*/audit.json'))
+    before = set((workspace/'.kernel/sandbox').glob('*/audit.json'))
     result = run_verification(workspace, VERIFY, a.timeout)
-    added = set((workspace/'.pico/sandbox').glob('*/audit.json'))-before
+    added = set((workspace/'.kernel/sandbox').glob('*/audit.json'))-before
     if len(added) != 1: raise RuntimeError('Expected one fresh kernel audit')
     result['audit'] = json.loads(next(iter(added)).read_text(encoding='utf-8'))
     print(json.dumps(result, ensure_ascii=False), flush=True)

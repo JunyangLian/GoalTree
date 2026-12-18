@@ -1,6 +1,6 @@
 """Selection responses must retain the actual audit feed used by node details."""
-from pico.web import Workbench
-from pico.providers.clients import FakeModelClient
+from kernel.web import Workbench
+from kernel.providers.clients import FakeModelClient
 
 
 def test_selecting_a_goal_keeps_its_persisted_task_changes(tmp_path):

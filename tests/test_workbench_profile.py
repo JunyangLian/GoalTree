@@ -10,30 +10,30 @@ from unittest.mock import patch
 
 import pytest
 
-from pico.providers.clients import FakeModelClient, OpenAICompatibleModelClient
-from pico.providers.native_tools import NativeToolConversation
-from pico.providers.streaming import read_chat_stream
-from pico.runtime import Pico, SessionStore
-from pico.workspace import WorkspaceContext
+from kernel.providers.clients import FakeModelClient, OpenAICompatibleModelClient
+from kernel.providers.native_tools import NativeToolConversation
+from kernel.providers.streaming import read_chat_stream
+from kernel.runtime import Kernel, SessionStore
+from kernel.workspace import WorkspaceContext
 
 
 def agent(root, outputs=(), **kwargs):
-    return Pico(FakeModelClient(list(outputs)), WorkspaceContext.build(root, repo_root_override=root),
-                SessionStore(root / '.pico/sessions'), harness_profile='workbench', approval_policy='auto',
+    return Kernel(FakeModelClient(list(outputs)), WorkspaceContext.build(root, repo_root_override=root),
+                SessionStore(root / '.kernel/sessions'), harness_profile='workbench', approval_policy='auto',
                 max_depth=0, **kwargs)
 
 
 def test_profile_preserves_classic_and_enforces_internal_boundary(tmp_path):
     a = agent(tmp_path)
     assert {'code_search', 'apply_changes', 'memory_propose', 'mcp_docs', 'update_plan'} <= a.tools.keys()
-    result = a.execute_tool('read_file', {'path': '.pico/operations.sqlite3'})
+    result = a.execute_tool('read_file', {'path': '.kernel/operations.sqlite3'})
     assert result.metadata['tool_status'] == 'rejected'
-    classic = Pico(FakeModelClient([]), WorkspaceContext.build(tmp_path), SessionStore(tmp_path/'.pico/sessions'), max_depth=0)
+    classic = Kernel(FakeModelClient([]), WorkspaceContext.build(tmp_path), SessionStore(tmp_path/'.kernel/sessions'), max_depth=0)
     assert len(classic.tools) == 6
 
 
 def test_rules_scoped_override_and_untruncated_budget(tmp_path):
-    from pico.instructions import discover_rules, render_rules
+    from kernel.instructions import discover_rules, render_rules
     (tmp_path/'AGENTS.md').write_text('Root policy\n' + 'x'*1500 + '\nTail must survive')
     child = tmp_path/'src'; child.mkdir()
     (child/'AGENTS.md').write_text('overridden')
@@ -68,7 +68,7 @@ def test_multi_file_edit_conflict_rewind_and_no_clobber(tmp_path):
 def test_policy_hook_denies_before_effect_and_evidence_is_session_bound(tmp_path):
     (tmp_path/'a.py').write_text('x=1\n')
     a = agent(tmp_path)
-    (tmp_path/'.pico/policy.json').write_text(json.dumps({'deny_tools': ['patch_file']}))
+    (tmp_path/'.kernel/policy.json').write_text(json.dumps({'deny_tools': ['patch_file']}))
     result = a.execute_tool('patch_file', {'path':'a.py','old_text':'x=1','new_text':'x=2'})
     assert result.metadata['tool_error_code'] == 'policy_hook_denied'
     read = a.execute_tool('read_file', {'path':'a.py'})
@@ -89,7 +89,7 @@ def test_plan_requires_real_evidence_and_rebuilds_from_ledger(tmp_path):
     step['evidence'] = [read.metadata['evidence_id']]
     assert a.execute_tool('update_plan', {'steps':json.dumps([step])}).metadata['tool_status'] == 'ok'
     data = a.session_store.load(a.session['id']); data['plan'] = []; a.session_store.save(data)
-    restored = Pico.from_session(FakeModelClient([]), WorkspaceContext.build(tmp_path), a.session_store,
+    restored = Kernel.from_session(FakeModelClient([]), WorkspaceContext.build(tmp_path), a.session_store,
                                  a.session['id'], harness_profile='workbench')
     assert restored.session['plan'][0]['status'] == 'completed'
 
@@ -134,7 +134,7 @@ def test_native_batch_executes_ordered_with_actual_ids_and_individual_approvals(
 
 
 def test_batch_exhaustion_closes_ids_without_extra_effects(tmp_path):
-    from pico.providers.native_tools import NativeReply
+    from kernel.providers.native_tools import NativeReply
     a = agent(tmp_path, max_steps=1)
     class BatchClient:
         supports_native_tools=True
@@ -183,7 +183,7 @@ def test_cancel_kills_host_child_and_journals_uncertain(tmp_path):
 
 
 def test_unknown_usage_is_not_zero():
-    from pico.web_status import usage_summary
+    from kernel.web_status import usage_summary
     result=usage_summary([{'event':'model_requested'},{'event':'model_parsed','completion_metadata':{'input_tokens':10,'output_tokens':None}}])
     assert result['input_tokens']==10 and result['output_tokens'] is None and not result['complete']
     assert result['known_output_tokens']==0 and result['unknown_output_tokens_requests']==1
@@ -192,7 +192,7 @@ def test_unknown_usage_is_not_zero():
 def test_policy_resolves_aliases_and_rechecks_after_approval(tmp_path):
     (tmp_path/'a.py').write_text('x=1')
     a=agent(tmp_path)
-    policy=tmp_path/'.pico/policy.json'
+    policy=tmp_path/'.kernel/policy.json'
     policy.write_text(json.dumps({'protected_paths':['a.py']}))
     result=a.execute_tool('patch_file',{'path':'./a.py','old_text':'x=1','new_text':'x=2'})
     assert result.metadata['tool_error_code']=='policy_hook_denied'
@@ -214,7 +214,7 @@ def test_evidence_identity_binds_parameters_and_snapshot(tmp_path):
 
 
 def test_cancel_after_approval_does_not_start_effect(tmp_path):
-    from pico.control import Cancelled
+    from kernel.control import Cancelled
     a=agent(tmp_path)
     def approve(*values):a.cancel();return True
     a.approve=approve

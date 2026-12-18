@@ -14,13 +14,13 @@ import urllib.request
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from pico.cli import build_arg_parser,_build_model_client,_configured_secret_names
-from pico.config import _parse_env_line
-from pico.evaluation.baseline_assets import verify_baseline_assets
-from pico.evaluation.repair_suite import (SUITE,VERIFY_COMMAND,RecordingClient,aggregate,
+from kernel.cli import build_arg_parser,_build_model_client,_configured_secret_names
+from kernel.config import _parse_env_line
+from kernel.evaluation.baseline_assets import verify_baseline_assets
+from kernel.evaluation.repair_suite import (SUITE,VERIFY_COMMAND,RecordingClient,aggregate,
     append_json,digest,install,inventory,load_json,trace_metrics,utcnow,verify_pristine,write_json)
-from pico.runtime import Pico,SessionStore,DEFAULT_SHELL_ENV_ALLOWLIST
-from pico.workspace import WorkspaceContext
+from kernel.runtime import Kernel,SessionStore,DEFAULT_SHELL_ENV_ALLOWLIST
+from kernel.workspace import WorkspaceContext
 
 DEFAULT_OUTPUT='artifacts/deepseek-validation-thinking-2026-10-25'
 TASK_IDS=['inventory_reservation','utc_storage_contract','boltons_splitlines','boltons_xfrange','humanize_metric','humanize_size']
@@ -35,8 +35,8 @@ CONFIG={'model':'deepseek-flash','provider':'openai','api_format':'chat_completi
 def credentials():
     path=ROOT/'.env.deepseek.local'
     values=dict(p for p in (_parse_env_line(l) for l in path.read_text(encoding='utf-8').splitlines()) if p)
-    assert values['PICO_DEEPSEEK_API_BASE']=='https://api.deepseek.com/anthropic'
-    assert values['PICO_DEEPSEEK_MODEL']=='deepseek-flash'
+    assert values['KERNEL_DEEPSEEK_API_BASE']=='https://api.deepseek.com/anthropic'
+    assert values['KERNEL_DEEPSEEK_MODEL']=='deepseek-flash'
     os.environ.update(values)
     return values
 
@@ -98,7 +98,7 @@ def freeze(output):
     for index,row in enumerate(plan,1):row['run_key']=f"{index:02d}-{row['task_id']}-r{row['repeat']}"
     write_json(output/'plan.json',plan,exclusive=True)
     write_json(output/'protocol.json',CONFIG,exclusive=True)
-    files=list((ROOT/'pico').rglob('*.py'))+[Path(__file__).resolve(),ROOT/'scripts/repair_external_verifier.py',SUITE/'tasks.json']
+    files=list((ROOT/'kernel').rglob('*.py'))+[Path(__file__).resolve(),ROOT/'scripts/repair_external_verifier.py',SUITE/'tasks.json']
     write_json(output/'freeze.json',{'at':utcnow(),'configuration':CONFIG,'baseline_assets':baseline,
         'source_hashes':{p.relative_to(ROOT).as_posix():digest(p) for p in files if '__pycache__' not in p.parts},
         'plan_sha256':digest(output/'plan.json'),'protocol_sha256':digest(output/'protocol.json')},exclusive=True)
@@ -115,7 +115,7 @@ def check(output):
 
 def worker(output,key):
     check(output);private=credentials()
-    os.environ['PICO_OPENAI_API_KEY']=private['PICO_DEEPSEEK_API_KEY']
+    os.environ['KERNEL_OPENAI_API_KEY']=private['KERNEL_DEEPSEEK_API_KEY']
     slot=next(r for r in load_json(output/'plan.json') if r['run_key']==key)
     task=next(t for t in load_json(SUITE/'tasks.json')['tasks'] if t['id']==slot['task_id'])
     directory=output/'runs'/key;directory.mkdir(parents=True,exist_ok=False)
@@ -140,7 +140,7 @@ def worker(output,key):
             def on_transport_event(self,value):self.client.on_transport_event=value
         recorder=Recorder(model,directory/'model_io.jsonl');recorder.model=model.model;recorder.base_url=model.base_url
         context=WorkspaceContext(str(workspace),str(workspace),'-','-','fresh fixture',[],{'README.md':task['files']['README.md']})
-        agent=Pico(recorder,context,SessionStore(workspace/'.pico/sessions'),approval_policy='ask',
+        agent=Kernel(recorder,context,SessionStore(workspace/'.kernel/sessions'),approval_policy='ask',
             max_steps=20,max_new_tokens=CONFIG['max_new_tokens'],max_depth=0,verification_command=VERIFY_COMMAND,
             allowed_tools=['list_files','read_file','search','patch_file','write_file','run_shell'],
             shell_env_allowlist=DEFAULT_SHELL_ENV_ALLOWLIST+('PYTHONDONTWRITEBYTECODE','PYTHONIOENCODING'),

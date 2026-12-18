@@ -5,13 +5,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from pico.evidence import EvidenceStore
-from pico.goals import GoalStore, GoalError
-from pico.handoff import dispatch, validate
-from pico.native_context import NativeContextBudget, protocol_groups
-from pico.native_history import historical_requests, historical_deliverables
-from pico.session_context import start, observe, protected_view
-from pico.tool_executor import ToolExecutionResult
+from kernel.evidence import EvidenceStore
+from kernel.goals import GoalStore, GoalError
+from kernel.handoff import dispatch, validate
+from kernel.native_context import NativeContextBudget, protocol_groups
+from kernel.native_history import historical_requests, historical_deliverables
+from kernel.session_context import start, observe, protected_view
+from kernel.tool_executor import ToolExecutionResult
 
 DOMAINS=('fish-report','meeting-plan','code-release')
 
@@ -35,7 +35,7 @@ def test_long_history_keeps_chronology_and_reports_preview_omission(tmp_path,dom
     assert len(users)==24 and len(answers)==3
     receipt(tmp_path,'history-actual',answers)
     assert all('preview_truncated=true' in r['content'] for r in answers)
-    from pico.native_history import historical_turns
+    from kernel.native_history import historical_turns
     turns=historical_turns(agent)
     assert turns.index(answers[-1])>turns.index(users[-1])
     assert turns.index(answers[-2])<turns.index(users[-1])
@@ -82,7 +82,7 @@ def test_long_read_coverage_restart_and_source_changes(tmp_path,domain):
 
 @pytest.mark.parametrize('domain',DOMAINS)
 def test_long_native_pressure_preserves_atomic_groups(tmp_path,domain):
-    from pico.providers.native_tools import NativeToolConversation
+    from kernel.providers.native_tools import NativeToolConversation
     c=NativeToolConversation({},'contract '+domain,'current acceptance EXACT','',require_reasoning=False)
     c.context_budget=NativeContextBudget(9000,18000);c.context_state={'ancestor':'PUBLIC_ONLY','error':'EXACT_ERROR'}
     rows=[]
@@ -99,10 +99,10 @@ def test_long_native_pressure_preserves_atomic_groups(tmp_path,domain):
 
 @pytest.mark.parametrize('domain',DOMAINS)
 def test_long_memory_consent_mutation_and_privacy_cycles(tmp_path,domain):
-    from pico.web import Workbench
-    from pico.providers.clients import FakeModelClient
-    from pico.shared_memory import SharedMemoryRuntime
-    from pico.extensions import PolicyChanged
+    from kernel.web import Workbench
+    from kernel.providers.clients import FakeModelClient
+    from kernel.shared_memory import SharedMemoryRuntime
+    from kernel.extensions import PolicyChanged
     app=Workbench(tmp_path,load_env=False,harness_profile='workbench',model_factory=lambda:FakeModelClient([]),privacy_protection=True)
     source=app.goals.action({'action':'create_goal','title':domain+' source','context_notes':domain+' public version 0'})
     target=app.goals.action({'action':'create_goal','title':domain+' target'})
@@ -128,7 +128,7 @@ def test_long_memory_consent_mutation_and_privacy_cycles(tmp_path,domain):
 
 
 def test_current_request_follows_history_on_wire_without_duplicate_or_tool_reordering():
-    from pico.providers.native_tools import NativeToolConversation
+    from kernel.providers.native_tools import NativeToolConversation
     c=NativeToolConversation({},'current context','ONLY_LATEST_CORRECTION','',require_reasoning=False)
     history=[{'role':'user','content':'Historical user request #0\nREAD_OLD_FILE'},
              {'role':'user','content':'Historical assistant deliverable #1\nOLD_ANSWER'}]
@@ -147,7 +147,7 @@ def test_current_request_follows_history_on_wire_without_duplicate_or_tool_reord
 
 
 def test_ordered_compaction_commits_private_tail_without_dropping_current_request():
-    from pico.providers.native_tools import NativeToolConversation
+    from kernel.providers.native_tools import NativeToolConversation
     c=NativeToolConversation({},'context','CURRENT_PINNED','',require_reasoning=False)
     c.context_budget=NativeContextBudget(4500,9000)
     for i in range(30):c.messages.append({'role':'user','content':f'Historical user request #{i}\n'+('old '*200)})
@@ -162,7 +162,7 @@ def test_ordered_compaction_commits_private_tail_without_dropping_current_reques
 
 
 def test_fresh_shared_background_and_host_state_follow_stale_chat():
-    from pico.providers.native_tools import NativeToolConversation
+    from kernel.providers.native_tools import NativeToolConversation
     c=NativeToolConversation({},'workspace','QUERY_SHARED_ITEM','',require_reasoning=False)
     c.messages.extend([{'role':'user','content':'Historical assistant deliverable #1\nOLD_OWN_GOAL_IDENTIFIER'}])
     c.context_state={'constraint':'CURRENT_HOST_CONTRACT'}
@@ -173,8 +173,8 @@ def test_fresh_shared_background_and_host_state_follow_stale_chat():
 
 
 def test_real_two_turn_runtime_does_not_pin_previous_request_as_current_state(tmp_path):
-    from pico.web import Workbench
-    from pico.providers.clients import OpenAICompatibleModelClient
+    from kernel.web import Workbench
+    from kernel.providers.clients import OpenAICompatibleModelClient
     captured=[]
     class NativeFixture(OpenAICompatibleModelClient):
         def __init__(self):super().__init__('test','https://api.deepseek.com/v1','offline-fixture',1,30,'chat_completions')

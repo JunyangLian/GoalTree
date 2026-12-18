@@ -9,7 +9,7 @@ from __future__ import annotations
 import pytest
 
 from goaltree.scientific.gate import ScientificGate
-from pico import FakeModelClient, Pico, SessionStore, WorkspaceContext
+from kernel import FakeModelClient, Kernel, SessionStore, WorkspaceContext
 
 
 def _gate(instruction: str) -> ScientificGate:
@@ -72,10 +72,10 @@ def test_agent_loop_rejects_once_then_accepts(tmp_path):
         "<final>All markers reported.</final>",
         "<final>Recomputed with unadjusted p.</final>",
     ]
-    agent = Pico(
+    agent = Kernel(
         model_client=FakeModelClient(outputs),
         workspace=WorkspaceContext.build(tmp_path),
-        session_store=SessionStore(tmp_path / ".pico" / "sessions"),
+        session_store=SessionStore(tmp_path / ".kernel" / "sessions"),
         approval_policy="auto",
         max_steps=8,
     )
@@ -95,10 +95,10 @@ def test_agent_loop_accepts_when_scientific_verification_disabled(tmp_path):
         '<tool>{"name":"run_shell","args":{"command":"python -c \\"print(\'padj < 0.05\')\\""}}</tool>',
         "<final>Reported using adjusted p.</final>",
     ]
-    agent = Pico(
+    agent = Kernel(
         model_client=FakeModelClient(outputs),
         workspace=WorkspaceContext.build(tmp_path),
-        session_store=SessionStore(tmp_path / ".pico" / "sessions"),
+        session_store=SessionStore(tmp_path / ".kernel" / "sessions"),
         approval_policy="auto",
         max_steps=8,
         scientific_verification=False,

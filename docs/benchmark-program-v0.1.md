@@ -15,9 +15,9 @@ SWE-bench Lite 是既有公开基准；抽取子集不能称作新的原创基�
 
 ## 现有能力与缺口
 
-- 复用 `pico/evaluation/cross_agent.py` 的快照、范围校验、外部验收、独立调用计数和分母管理；不沿用其中固定的四题列表作为公开基准入口。
+- 复用 `kernel/evaluation/cross_agent.py` 的快照、范围校验、外部验收、独立调用计数和分母管理；不沿用其中固定的四题列表作为公开基准入口。
 - 复用 `scripts/run_deepseek_pilot.py` 的显式模型配置、费用门控、协议预检、实际 worker 入口检查与冻结机制。历史目录不可覆盖。
-- 复用 `pico/evaluation/seven_dimensions.py` 的既有七维口径作为起点；旧任务金标是有限代理，不能自动当作新任务的可靠金标。
+- 复用 `kernel/evaluation/seven_dimensions.py` 的既有七维口径作为起点；旧任务金标是有限代理，不能自动当作新任务的可靠金标。
 - 既有历史评测使用过实际请求中的工具消息计算证据覆盖；下一步需统一 CodeTrail 与 ApeCode 的采集格式，涵盖压缩后的模型可见内容和跨会话记忆，而非宣称从零实现过程观测。
 - 当前横评入口只允许固定 unittest 命令，不支持直接跑 SWE-bench 仓库测试。公开基准需要独立的容器执行后端和官方验收接口，不扩大现有宿主 Shell 权限。
 - 本次检查 PATH 未检出 Docker/Podman CLI；WSL 可执行文件存在，尚未确认可用 Linux 容器运行环境。公开基准尚不能视为就绪。

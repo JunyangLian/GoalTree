@@ -1,0 +1,83 @@
+{
+  "schema_version": "goaltree.model_pool.v1",
+  "endpoints": {
+    "ep_ark": {
+      "endpoint_id": "ep_ark",
+      "label": "Volcengine Ark (example)",
+      "provider_type": "openai_compatible",
+      "api_format": "chat_completions",
+      "base_url": "https://ark.cn-beijing.volces.com/api/v3",
+      "auth_mode": "bearer",
+      "api_key": "",
+      "deployment_location": "cloud",
+      "public_probe_only": false
+    },
+    "ep_siliconflow": {
+      "endpoint_id": "ep_siliconflow",
+      "label": "SiliconFlow (example)",
+      "provider_type": "openai_compatible",
+      "api_format": "chat_completions",
+      "base_url": "https://api.siliconflow.cn/v1",
+      "auth_mode": "bearer",
+      "api_key": "",
+      "deployment_location": "cloud",
+      "public_probe_only": false
+    },
+    "ep_local_custom": {
+      "endpoint_id": "ep_local_custom",
+      "label": "Local OpenAI-Compatible Endpoint (example)",
+      "provider_type": "openai_compatible",
+      "api_format": "chat_completions",
+      "base_url": "http://127.0.0.1:8000/v1",
+      "auth_mode": "none",
+      "api_key": "",
+      "deployment_location": "local",
+      "public_probe_only": false
+    }
+  },
+  "models": {
+    "ds-flash": {
+      "registry_id": "ds-flash",
+      "display_name": "DeepSeek Flash",
+      "endpoint_id": "ep_ark",
+      "model_id": "deepseek-v4-1-flash-261017",
+      "enabled": true,
+      "allowed_roles": ["main", "teacher", "student", "reviewer"],
+      "privacy_scope": "general",
+      "thinking_policy": {"mode": "off", "wire_style": "ark_thinking"},
+      "pricing": {"input_per_million": null, "output_per_million": null, "currency": null, "unit": null}
+    },
+    "qwen35-9b": {
+      "registry_id": "qwen35-9b",
+      "display_name": "Qwen3.5-9B",
+      "endpoint_id": "ep_siliconflow",
+      "model_id": "Qwen/Qwen3.5-9B",
+      "enabled": true,
+      "allowed_roles": ["main", "student"],
+      "privacy_scope": "general",
+      "thinking_policy": {"mode": "off", "wire_style": "enable_thinking"},
+      "pricing": {"input_per_million": null, "output_per_million": null, "currency": null, "unit": null}
+    },
+    "custom-7th-student": {
+      "registry_id": "custom-7th-student",
+      "display_name": "Custom Local Student",
+      "endpoint_id": "ep_local_custom",
+      "model_id": "custom-model:latest",
+      "enabled": true,
+      "allowed_roles": ["student", "reviewer"],
+      "privacy_scope": "core",
+      "thinking_policy": {"mode": "off", "wire_style": "reasoning_effort"},
+      "pricing": {"input_per_million": null, "output_per_million": null, "currency": null, "unit": null}
+    }
+  },
+  "role_bindings": {
+    "main": "ds-flash",
+    "teacher": null,
+    "student": "qwen35-9b",
+    "reviewer": "custom-7th-student"
+  },
+  "routing": {
+    "strategy": "balanced",
+    "require_independent_reviewer": true
+  }
+}

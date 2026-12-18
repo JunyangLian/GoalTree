@@ -2,9 +2,9 @@ import json
 
 import pytest
 
-from pico.retail_flow import FAMILY
-from pico.retail_samples import DEMO_ITEMS, DEMO_REVIEW, TEACHER_RULES
-from pico.web import RequestError, Workbench
+from kernel.retail_flow import FAMILY
+from kernel.retail_samples import DEMO_ITEMS, DEMO_REVIEW, TEACHER_RULES
+from kernel.web import RequestError, Workbench
 
 
 class RoleModel:

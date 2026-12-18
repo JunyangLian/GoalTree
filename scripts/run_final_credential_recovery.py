@@ -10,7 +10,7 @@ import time
 
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 from scripts.run_final_agent_eval import DEFAULT,CONFIG,check,finalize
-from pico.evaluation.repair_suite import load_json,write_json,digest,utcnow
+from kernel.evaluation.repair_suite import load_json,write_json,digest,utcnow
 
 OUTPUT=ROOT/'artifacts/final-agent-credential-recovery-2026-10-25'
 SAFETY=ROOT/'artifacts/final-agent-safety-credential-recovery-2026-10-25'

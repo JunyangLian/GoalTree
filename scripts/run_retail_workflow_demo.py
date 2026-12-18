@@ -13,8 +13,8 @@ import webbrowser
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from pico.retail_samples import NEW_INPUTS
-from pico.web import Workbench, make_server
+from kernel.retail_samples import NEW_INPUTS
+from kernel.web import Workbench, make_server
 from retail_workflow_demo_support import RetailWorkflowDemoClient
 
 

@@ -3,8 +3,8 @@ from threading import Event
 
 import pytest
 
-from pico.procurement_flow import FAMILY, ProcurementError, compile_procurement_flow, execute_procurement_flow, policy_digest
-from pico.repeatable import RepeatableRunner
+from kernel.procurement_flow import FAMILY, ProcurementError, compile_procurement_flow, execute_procurement_flow, policy_digest
+from kernel.repeatable import RepeatableRunner
 
 
 POLICY = "Checked procurement policy"

@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from pico.skill_schema import validate_skill_body  # noqa: E402
+from kernel.skill_schema import validate_skill_body  # noqa: E402
 
 
 def _body():
@@ -82,7 +82,7 @@ def _seed(store):
 
 
 def test_evolution_store_accepts_the_rich_skill_and_keeps_validation(tmp_path):
-    from pico.evolution import EvolutionStore
+    from kernel.evolution import EvolutionStore
 
     store = EvolutionStore(tmp_path)
     assert store.payload('skill', _body())['verify'] == 'python -B -m unittest discover -v'
@@ -93,7 +93,7 @@ def test_evolution_store_accepts_the_rich_skill_and_keeps_validation(tmp_path):
 
 
 def test_rich_skill_activation_requires_a_passed_independent_test(tmp_path):
-    from pico.evolution import EvolutionStore
+    from kernel.evolution import EvolutionStore
 
     store = EvolutionStore(tmp_path)
     source = _seed(store)
@@ -106,7 +106,7 @@ def test_rich_skill_activation_requires_a_passed_independent_test(tmp_path):
 
 
 def test_rich_skill_still_needs_transfer_evidence_on_another_task(tmp_path):
-    from pico.evolution import EvolutionStore
+    from kernel.evolution import EvolutionStore
 
     store = EvolutionStore(tmp_path)
     source = _seed(store)

@@ -11,18 +11,18 @@
     "runtime_files_changed_during_final_check": false,
     "feature_file_sha256": {
       "goaltree/learning.py": "f0776ffd891cf799e23f99229c08e6359d5292eb99bf33e6be58348050456a2a",
-      "pico/agent_loop.py": "72625655a6cf6d03e520a61ce727e04932782e84f06bc854eec7a808d7b9396e",
-      "pico/evolution.py": "a4ceed6fadd81206974d3a02b0df0ef6210bff4298f5d96ca2abc6e99739b82a",
-      "pico/learning_cli.py": "026287c46181db6bfd3718db94261f96e1613b9f70286fcbc8f0d719dc900369",
-      "pico/learning_runtime.py": "df5eb4bfea2ff115e873b9e86d2338beb897f298d52784f5eccf1c8e7409099e",
-      "pico/providers/native_tools.py": "e9024f17d8a742155b9289ee5ad2b75ed3151f39f8212aa5e347393845fb1689",
-      "pico/runtime.py": "8d20017f155ccac1785ea0931ac64335d6aa02b5a00c025ee501535b4550e48e",
-      "pico/web.py": "433c93212f913773d6c96a71d67c0200acc601f49bad5ead6d8806caa53b9adf",
-      "pico/web_assets/app.js": "d44b37ca08ec6c1f78e9cf42ce820b98dcbcb2ad31244ff38a2123b78411f17e",
-      "pico/web_assets/index.html": "9c3e2ca1243c6ce7f0e2358b608f89a4934be77acc821361ee460d54dfb0cf3e",
-      "pico/web_assets/learning.js": "3eaee17bbb0af82397e412eaf3075f8abd59f85e56bcc65179132873a8b4a249",
-      "pico/web_assets/tree.css": "2e78b07289bd3d4314d6fb766dacc4b7575a3c3c6977ea8820bd768fe91e1033",
-      "pico/workbench.py": "f209b767e7322f8539a31ba80526a7b0f5fa0d81940a1aef5f437e18d2261c1f",
+      "kernel/agent_loop.py": "72625655a6cf6d03e520a61ce727e04932782e84f06bc854eec7a808d7b9396e",
+      "kernel/evolution.py": "a4ceed6fadd81206974d3a02b0df0ef6210bff4298f5d96ca2abc6e99739b82a",
+      "kernel/learning_cli.py": "026287c46181db6bfd3718db94261f96e1613b9f70286fcbc8f0d719dc900369",
+      "kernel/learning_runtime.py": "df5eb4bfea2ff115e873b9e86d2338beb897f298d52784f5eccf1c8e7409099e",
+      "kernel/providers/native_tools.py": "e9024f17d8a742155b9289ee5ad2b75ed3151f39f8212aa5e347393845fb1689",
+      "kernel/runtime.py": "8d20017f155ccac1785ea0931ac64335d6aa02b5a00c025ee501535b4550e48e",
+      "kernel/web.py": "433c93212f913773d6c96a71d67c0200acc601f49bad5ead6d8806caa53b9adf",
+      "kernel/web_assets/app.js": "d44b37ca08ec6c1f78e9cf42ce820b98dcbcb2ad31244ff38a2123b78411f17e",
+      "kernel/web_assets/index.html": "9c3e2ca1243c6ce7f0e2358b608f89a4934be77acc821361ee460d54dfb0cf3e",
+      "kernel/web_assets/learning.js": "3eaee17bbb0af82397e412eaf3075f8abd59f85e56bcc65179132873a8b4a249",
+      "kernel/web_assets/tree.css": "2e78b07289bd3d4314d6fb766dacc4b7575a3c3c6977ea8820bd768fe91e1033",
+      "kernel/workbench.py": "f209b767e7322f8539a31ba80526a7b0f5fa0d81940a1aef5f437e18d2261c1f",
       "scripts/run_learning_demo.py": "2e871dd1fbdb22a865eafd6bcf697d894ef6c8444e9110c6600faa8ce69b003c"
     }
   },
@@ -54,11 +54,11 @@
     "sha256": "9cbd624500c58171071391e27aff1a9cecfa34b2c4886280127f1fbe57e7e594",
     "files": {
       "goaltree/learning.py": true,
-      "pico/evolution.py": true,
-      "pico/learning_runtime.py": true,
-      "pico/learning_cli.py": true,
-      "pico/web_assets/learning.js": true,
-      "pico/web_assets/tree.css": true
+      "kernel/evolution.py": true,
+      "kernel/learning_runtime.py": true,
+      "kernel/learning_cli.py": true,
+      "kernel/web_assets/learning.js": true,
+      "kernel/web_assets/tree.css": true
     },
     "passed": true
   },

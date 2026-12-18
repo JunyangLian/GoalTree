@@ -1,4 +1,4 @@
-from pico.features.memory import DurableMemoryStore, LayeredMemory
+from kernel.features.memory import DurableMemoryStore, LayeredMemory
 
 
 def test_working_memory_tracks_summary_and_recent_files():
@@ -91,7 +91,7 @@ def test_process_notes_keep_kind_and_latest_duplicate_wins():
 
 
 def test_durable_memory_index_and_topic_notes_are_loaded_and_retrieved(tmp_path):
-    memory_root = tmp_path / ".pico" / "memory"
+    memory_root = tmp_path / ".kernel" / "memory"
     topics_dir = memory_root / "topics"
     topics_dir.mkdir(parents=True)
     (memory_root / "MEMORY.md").write_text(
@@ -109,7 +109,7 @@ def test_durable_memory_index_and_topic_notes_are_loaded_and_retrieved(tmp_path)
         "- updated_at: 2026-04-12T08:14:49+00:00\n\n"
         "## Notes\n"
         "- Use constrained tools instead of guessing.\n"
-        "- Preserve local agent state under .pico/.\n",
+        "- Preserve local agent state under .kernel/.\n",
         encoding="utf-8",
     )
 
@@ -151,7 +151,7 @@ def test_chinese_tag_only_query_retrieves_note():
 
 
 def test_chinese_durable_memory_is_retrieved_after_reload(tmp_path):
-    root = tmp_path / ".pico" / "memory"
+    root = tmp_path / ".kernel" / "memory"
     DurableMemoryStore(root).promote([
         ("project-conventions", "接口异常必须记录请求编号。"),
         ("project-conventions", "数据库连接使用连接池。"),

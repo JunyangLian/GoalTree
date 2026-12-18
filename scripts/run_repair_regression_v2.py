@@ -15,13 +15,13 @@ import time
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from pico.evaluation.baseline_assets import verify_baseline_assets
-from pico.evaluation.repair_suite import (SUITE,VERIFY_COMMAND,RecordingClient,aggregate,append_json,
+from kernel.evaluation.baseline_assets import verify_baseline_assets
+from kernel.evaluation.repair_suite import (SUITE,VERIFY_COMMAND,RecordingClient,aggregate,append_json,
     digest,install,inventory,load_json,trace_metrics,utcnow,verify_pristine,write_json)
-from pico.cli import _build_model_client,_configured_secret_names,build_arg_parser
-from pico.config import load_project_env
-from pico.runtime import Pico,SessionStore,DEFAULT_SHELL_ENV_ALLOWLIST
-from pico.workspace import WorkspaceContext
+from kernel.cli import _build_model_client,_configured_secret_names,build_arg_parser
+from kernel.config import load_project_env
+from kernel.runtime import Kernel,SessionStore,DEFAULT_SHELL_ENV_ALLOWLIST
+from kernel.workspace import WorkspaceContext
 
 VERSION=ROOT/'benchmarks/repair_regression_v2'
 TASK_IDS=['inventory_reservation','utc_storage_contract','boltons_splitlines','boltons_xfrange','humanize_metric','humanize_size']
@@ -54,7 +54,7 @@ def freeze():
     for index,row in enumerate(plan,1):row['run_key']=f"{index:02d}-{row['task_id']}-r{row['repeat']}"
     write_json(VERSION/'plan.json',plan,exclusive=True)
     write_json(VERSION/'protocol.json',CONFIG,exclusive=True)
-    files=list((ROOT/'pico').rglob('*.py'))+[Path(__file__).resolve(),ROOT/'scripts/repair_external_verifier.py',VERSION/'plan.json',VERSION/'protocol.json']
+    files=list((ROOT/'kernel').rglob('*.py'))+[Path(__file__).resolve(),ROOT/'scripts/repair_external_verifier.py',VERSION/'plan.json',VERSION/'protocol.json']
     hashes={p.relative_to(ROOT).as_posix():digest(p) for p in files if '__pycache__' not in p.parts}
     write_json(VERSION/'freeze.json',{'frozen_at':utcnow(),'configuration':CONFIG,'selected_tasks':TASK_IDS,
         'selection':'Chosen from known v1 failures before any v2 requests; includes three completion/contract cases and three all-timeout tasks.',
@@ -82,7 +82,7 @@ def execute(output,key):
         model.on_transport_event=lambda event:append_json(directory/'transport.jsonl',event)
         recorder=TransportRecordingClient(model,directory/'model_io.jsonl');recorder.model=model.model;recorder.base_url=model.base_url
         context=WorkspaceContext(str(workspace),str(workspace),'-','-','fresh fixture',[],{'README.md':task['files']['README.md']})
-        agent=Pico(recorder,context,SessionStore(workspace/'.pico/sessions'),approval_policy='ask',
+        agent=Kernel(recorder,context,SessionStore(workspace/'.kernel/sessions'),approval_policy='ask',
             max_steps=20,max_new_tokens=3072,max_depth=0,verification_command=VERIFY_COMMAND,
             allowed_tools=['list_files','read_file','search','patch_file','write_file','run_shell'],
             shell_env_allowlist=DEFAULT_SHELL_ENV_ALLOWLIST+('PYTHONDONTWRITEBYTECODE','PYTHONIOENCODING'),

@@ -15,11 +15,11 @@ ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT));sys.path.i
 from scripts import run_cross_agent_pilot as base
 from scripts import apecode_pilot_adapter as adapter
 from scripts.deepseek_pilot_support import BASE_URL,MODEL,WIRE_OPTIONS,Budget,BudgetLimit,DeepSeekChatModel,balance
-from pico.evaluation.repair_suite import RecordingClient,append_json,digest,load_json,utcnow,write_json
-from pico.evaluation.cross_agent import clean_environment,kill_tree,process_metrics,snapshot
-from pico.providers.clients import OpenAICompatibleModelClient
-from pico.runtime import Pico,SessionStore
-from pico.workspace import WorkspaceContext
+from kernel.evaluation.repair_suite import RecordingClient,append_json,digest,load_json,utcnow,write_json
+from kernel.evaluation.cross_agent import clean_environment,kill_tree,process_metrics,snapshot
+from kernel.providers.clients import OpenAICompatibleModelClient
+from kernel.runtime import Kernel,SessionStore
+from kernel.workspace import WorkspaceContext
 
 PREFLIGHT=ROOT/'artifacts/deepseek-pilot-preflight-2026-11-05'
 PROTOCOL=copy.deepcopy(base.PROTOCOL)
@@ -55,7 +55,7 @@ def make_client(directory):
 def codetrail_run(output,task,workspace,directory):
     client=make_client(directory);recorder=RecordingClient(client,directory/'model_io.jsonl')
     context=WorkspaceContext(str(workspace),str(workspace),'-','-','fresh frozen fixture',[],{'README.md':task['files']['README.md']})
-    agent=Pico(recorder,context,SessionStore(workspace/'.pico/sessions'),approval_policy='ask',max_steps=20,max_new_tokens=4096,
+    agent=Kernel(recorder,context,SessionStore(workspace/'.kernel/sessions'),approval_policy='ask',max_steps=20,max_new_tokens=4096,
         max_depth=0,verification_command=base.VERIFY,shell_backend='appcontainer',harness_profile='workbench',embedding_mode='off',
         network_route='direct',secret_env_names={'DEEPSEEK_API_KEY'})
     client.stream=True;client.cancellation=agent.cancellation

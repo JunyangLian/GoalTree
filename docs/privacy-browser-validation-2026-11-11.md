@@ -31,7 +31,7 @@
 2. 本地乐观回显会保留原始测试凭据。保护模式先显示隐私检查占位，随后使用服务端脱敏后的消息回显。
 3. 拒绝结果未写入对话历史，刷新后只剩用户消息。现在持久化主机拒绝说明，并在恢复的活动摘要中保留 `privacy_denied`。
 
-源码涉及 `pico/web_assets/app.js`、`pico/agent_loop.py` 和 `pico/web_status.py`；行为回归位于 `tests/web_activity.test.cjs` 和 `tests/test_privacy.py`。
+源码涉及 `kernel/web_assets/app.js`、`kernel/agent_loop.py` 和 `kernel/web_status.py`；行为回归位于 `tests/web_activity.test.cjs` 和 `tests/test_privacy.py`。
 
 ## 自动化回归
 

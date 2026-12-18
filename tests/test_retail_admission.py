@@ -2,13 +2,13 @@ import json
 
 import pytest
 
-from pico.repeatable import RepeatableError, WorkflowCandidateStore
-from pico.retail_admission import (NEGATIVE_RULES, NEGATIVE_RULES_SHA256,
+from kernel.repeatable import RepeatableError, WorkflowCandidateStore
+from kernel.retail_admission import (NEGATIVE_RULES, NEGATIVE_RULES_SHA256,
                                    POSITIVE_RULES, POSITIVE_RULES_SHA256, evaluate)
-from pico.retail_flow import FAMILY, policy_digest, rules_digest
-from pico.retail_samples import (DEMO_ITEMS, DEMO_REVIEW, NEW_INPUTS,
+from kernel.retail_flow import FAMILY, policy_digest, rules_digest
+from kernel.retail_samples import (DEMO_ITEMS, DEMO_REVIEW, NEW_INPUTS,
                                  NEW_ITEMS, POLICY_JSON, TEACHER_RULES)
-from pico.web import RequestError, Workbench
+from kernel.web import RequestError, Workbench
 
 
 class AdmissionModel:
@@ -120,8 +120,8 @@ def test_publish_rejects_mismatched_hashes_and_tampered_candidate(tmp_path):
             workbench.publish_candidate(candidate['id'], {**hashes, key: '0' * 64})
         assert captured.value.status == 409
         assert {item['name'] for item in workbench.workflow_catalog()} == {taught['baseline']['name']}
-        assert not (tmp_path / '.pico/workflows' / candidate['workflow_name']).exists()
-    path = tmp_path / '.pico/workflow_candidates' / (candidate['id'] + '.json')
+        assert not (tmp_path / '.kernel/workflows' / candidate['workflow_name']).exists()
+    path = tmp_path / '.kernel/workflow_candidates' / (candidate['id'] + '.json')
     value = json.loads(path.read_text(encoding='utf-8'))
     value['rules']['request_detection'][0] = 'tampered'
     path.write_text(json.dumps(value, ensure_ascii=False), encoding='utf-8')
@@ -143,7 +143,7 @@ def test_workflow_stays_unavailable_if_publishing_its_receipt_fails(tmp_path, mo
         with pytest.raises(RequestError):
             workbench.publish_candidate(candidate['id'], hashes)
     assert {item['name'] for item in workbench.workflow_catalog()} == {taught['baseline']['name']}
-    current = json.loads((tmp_path / '.pico/workflows/current.json').read_text(encoding='utf-8'))
+    current = json.loads((tmp_path / '.kernel/workflows/current.json').read_text(encoding='utf-8'))
     assert current['name'] == taught['baseline']['name']
     orphan = {'name': candidate['workflow_name'], 'version': 1}
     with pytest.raises(RequestError) as captured:

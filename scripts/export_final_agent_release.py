@@ -10,8 +10,8 @@ ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 from scripts.run_final_agent_eval import DEFAULT,check
 from scripts.run_final_credential_recovery import OUTPUT,SAFETY
 from scripts.report_final_agent_eval import PUBLIC,AUDIT
-from pico.evaluation.repair_suite import digest,load_json,write_json,utcnow
-from pico.config import _parse_env_line
+from kernel.evaluation.repair_suite import digest,load_json,write_json,utcnow
+from kernel.config import _parse_env_line
 
 
 def main():

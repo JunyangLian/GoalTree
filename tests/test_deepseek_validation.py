@@ -3,7 +3,7 @@ from unittest.mock import patch
 import urllib.request
 
 import pytest
-from pico.providers.clients import AnthropicCompatibleModelClient
+from kernel.providers.clients import AnthropicCompatibleModelClient
 from scripts.run_deepseek_validation import AuditedClient
 
 

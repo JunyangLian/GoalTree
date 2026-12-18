@@ -6,8 +6,8 @@ import sys
 import urllib.request
 
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
-from pico.providers.clients import OpenAICompatibleModelClient
-from pico.evaluation.repair_suite import append_json,write_json
+from kernel.providers.clients import OpenAICompatibleModelClient
+from kernel.evaluation.repair_suite import append_json,write_json
 
 def main():
     out=ROOT/'artifacts/final-eval-preflight-2026-10-25'

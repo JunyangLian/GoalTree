@@ -28,7 +28,7 @@ def main():
         "独立验证：`python -B -m unittest discover -v`。初始失败是演示起点。\n",
         encoding="utf-8", newline="\n")
     print(output)
-    print(f'python -X utf8 -m pico.web --cwd "{output.relative_to(ROOT).as_posix()}" --port 8767 --model-timeout 120 --verify-command "python -B -m unittest discover -v"')
+    print(f'python -X utf8 -m kernel.web --cwd "{output.relative_to(ROOT).as_posix()}" --port 8767 --model-timeout 120 --verify-command "python -B -m unittest discover -v"')
 
 
 if __name__ == "__main__":

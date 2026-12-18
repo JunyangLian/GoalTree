@@ -2,7 +2,7 @@
 
 Uses zero task-specific business code in GoalTree itself (`corporate_expense_audit` is synthesized
 on startup from one policy + verified demo, admitted on a scripted Student replay, frozen into
-`.pico/workflows/`, and executed via the real Workbench approval & L1-L4 audit loop).
+`.kernel/workflows/`, and executed via the real Workbench approval & L1-L4 audit loop).
 
 Usage:
   python -X utf8 scripts/run_compiled_workflow_demo.py --check
@@ -21,7 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from pico.web import Workbench, make_server
+from kernel.web import Workbench, make_server
 
 EXPENSE_POLICY = json.dumps(
     {"version": "v1", "category_caps_cny": {"meal": 300, "hotel": 800, "rail": 1200}},

@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from unittest.mock import patch
 
-from pico.evaluation.repair_suite import write_json,VERIFY_COMMAND
+from kernel.evaluation.repair_suite import write_json,VERIFY_COMMAND
 
 
 def test_controller_records_native_wire_and_independently_verifies_final_state(tmp_path,monkeypatch):

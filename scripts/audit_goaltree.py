@@ -14,7 +14,7 @@ import sys
 
 def audit(root, verify_demo=False):
     root = root.resolve()
-    db = sqlite3.connect((root/'.pico/goaltree.sqlite3').as_uri()+'?mode=ro', uri=True)
+    db = sqlite3.connect((root/'.kernel/goaltree.sqlite3').as_uri()+'?mode=ro', uri=True)
     try:
         final = json.loads(db.execute('SELECT body FROM workspace WHERE id=1').fetchone()[0])
         events = db.execute('SELECT seq,kind,payload,state_sha256 FROM goal_events ORDER BY seq').fetchall()
@@ -51,7 +51,7 @@ def audit(root, verify_demo=False):
             if run.get('session_id') and run['session_id'] not in {task['session_id'], *[old['session_id'] for old in task['context_history']]}:
                 errors.append('run_session_not_in_task_context_history')
     snapshots = []
-    for path in sorted((root/'.pico/web/tasks').glob('*.json')):
+    for path in sorted((root/'.kernel/web/tasks').glob('*.json')):
         run = json.loads(path.read_text(encoding='utf-8'))
         binding = run.get('binding')
         if binding and run.get('session_id') != binding['session_id']:

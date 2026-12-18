@@ -8,11 +8,11 @@ CodeTrail is a lightweight local coding agent harness for repository-grounded en
 
 ## Architecture map
 
-- `pico.cli` wires configuration, provider clients, workspace context, and the runtime.
-- `pico.runtime.Pico` coordinates the agent control surface.
-- `pico.context_manager` builds bounded model context from prefix, memory, history, and the current request.
-- `pico.tools` defines the explicit tool allowlist used by the runtime.
-- `pico.run_store` writes per-run artifacts for review and replay.
+- `kernel.cli` wires configuration, provider clients, workspace context, and the runtime.
+- `kernel.runtime.Kernel` coordinates the agent control surface.
+- `kernel.context_manager` builds bounded model context from prefix, memory, history, and the current request.
+- `kernel.tools` defines the explicit tool allowlist used by the runtime.
+- `kernel.run_store` writes per-run artifacts for review and replay.
 
 ## Benchmark evidence
 
@@ -20,6 +20,6 @@ Benchmark runs should preserve reproducibility metadata, task rows, summary coun
 
 ## Sample run artifact list
 
-- `.pico/runs/<run_id>/task_state.json`
-- `.pico/runs/<run_id>/trace.jsonl`
-- `.pico/runs/<run_id>/report.json`
+- `.kernel/runs/<run_id>/task_state.json`
+- `.kernel/runs/<run_id>/trace.jsonl`
+- `.kernel/runs/<run_id>/report.json`

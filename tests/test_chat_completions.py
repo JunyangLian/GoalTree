@@ -4,9 +4,9 @@ from unittest.mock import patch
 
 import pytest
 
-from pico.cli import build_agent, build_arg_parser
-from pico.evaluation.metrics import _make_provider_client
-from pico.providers.clients import OpenAICompatibleModelClient
+from kernel.cli import build_agent, build_arg_parser
+from kernel.evaluation.metrics import _make_provider_client
+from kernel.providers.clients import OpenAICompatibleModelClient
 
 
 class JsonResponse:
@@ -73,9 +73,9 @@ def test_invalid_api_format_fails_before_network_call(api_format):
 @pytest.mark.parametrize("override, expected", [(None, "chat_completions"), ("responses", "responses")])
 def test_project_config_and_cli_api_format_precedence(tmp_path, override, expected):
     (tmp_path / ".env").write_text(
-        "PICO_PROVIDER=openai\nPICO_OPENAI_API_BASE=https://api.siliconflow.cn/v1\n"
-        "PICO_OPENAI_MODEL=configured-model\nPICO_OPENAI_API_KEY=test-key\n"
-        "PICO_OPENAI_API_FORMAT=chat_completions\n", encoding="utf-8",
+        "KERNEL_PROVIDER=openai\nKERNEL_OPENAI_API_BASE=https://api.siliconflow.cn/v1\n"
+        "KERNEL_OPENAI_MODEL=configured-model\nKERNEL_OPENAI_API_KEY=test-key\n"
+        "KERNEL_OPENAI_API_FORMAT=chat_completions\n", encoding="utf-8",
     )
     argv = ["--cwd", str(tmp_path)]
     if override:
@@ -89,9 +89,9 @@ def test_project_config_and_cli_api_format_precedence(tmp_path, override, expect
 def test_experiment_client_uses_same_protocol_config(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     with patch.dict(os.environ, {
-        "PICO_OPENAI_API_KEY": "test-key", "PICO_OPENAI_MODEL": "configured-model",
-        "PICO_OPENAI_API_BASE": "https://api.siliconflow.cn/v1",
-        "PICO_OPENAI_API_FORMAT": "chat_completions",
+        "KERNEL_OPENAI_API_KEY": "test-key", "KERNEL_OPENAI_MODEL": "configured-model",
+        "KERNEL_OPENAI_API_BASE": "https://api.siliconflow.cn/v1",
+        "KERNEL_OPENAI_API_FORMAT": "chat_completions",
     }, clear=True):
         client = _make_provider_client("gpt")
     assert client.api_format == "chat_completions"

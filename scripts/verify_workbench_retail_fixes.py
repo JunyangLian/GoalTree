@@ -15,14 +15,14 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from pico import privacy
-from pico.privacy import PrivacyStore
-from pico.providers.clients import FakeModelClient
-from pico.retail_admission import NEGATIVE_RULES
-from pico.retail_flow import FAMILY
-from pico.retail_samples import (DEMO_ITEMS, DEMO_REVIEW, NEW_INPUTS,
+from kernel import privacy
+from kernel.privacy import PrivacyStore
+from kernel.providers.clients import FakeModelClient
+from kernel.retail_admission import NEGATIVE_RULES
+from kernel.retail_flow import FAMILY
+from kernel.retail_samples import (DEMO_ITEMS, DEMO_REVIEW, NEW_INPUTS,
                                  NEW_ITEMS, TEACHER_RULES)
-from pico.web import Workbench, make_server
+from kernel.web import Workbench, make_server
 
 CALLS = []
 
@@ -79,7 +79,7 @@ def get_json(base, path):
 def post_json(base, path, token, body):
     request = urllib.request.Request(
         base + path, data=json.dumps(body).encode(),
-        headers={'Content-Type': 'application/json', 'X-Pico-Token': token})
+        headers={'Content-Type': 'application/json', 'X-Kernel-Token': token})
     return json.load(urllib.request.urlopen(request, timeout=60))
 
 

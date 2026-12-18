@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from pico.evaluation.repair_suite import (CATEGORIES, ROOT, SUITE, PROTOCOL, RecordingClient,
+from kernel.evaluation.repair_suite import (CATEGORIES, ROOT, SUITE, PROTOCOL, RecordingClient,
     aggregate, classify, install, inventory, safe_path, trace_metrics, verify_pristine)
-from pico.providers.clients import FakeModelClient
+from kernel.providers.clients import FakeModelClient
 
 def manifest():
     return json.loads((SUITE/'tasks.json').read_text(encoding='utf-8'))
@@ -85,7 +85,7 @@ def test_aggregation_keeps_failed_runs_and_counts_tasks_once():
     assert result['failure_categories']['no_code_change']==1
 
 def test_recording_client_retains_full_prompt_reply_and_redacts_secrets(tmp_path,monkeypatch):
-    monkeypatch.setenv('PICO_OPENAI_API_KEY','evaluation-private-fixture-secret')
+    monkeypatch.setenv('KERNEL_OPENAI_API_KEY','evaluation-private-fixture-secret')
     client=RecordingClient(FakeModelClient(['<final>'+('x'*5000)+'</final>']),tmp_path/'model.jsonl')
     text=client.complete('hello evaluation-private-fixture-secret',3072)
     assert len(text)>5000

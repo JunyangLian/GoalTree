@@ -7,11 +7,11 @@ import urllib.error
 
 import pytest
 
-from pico.goals import GoalError, GoalStore
-from pico.providers.clients import FakeModelClient
-from pico.runtime import Pico, SessionStore
-from pico.web import RequestError, Workbench
-from pico.workspace import WorkspaceContext
+from kernel.goals import GoalError, GoalStore
+from kernel.providers.clients import FakeModelClient
+from kernel.runtime import Kernel, SessionStore
+from kernel.web import RequestError, Workbench
+from kernel.workspace import WorkspaceContext
 
 
 def goal(store, title='Goal A', **kwargs):
@@ -320,7 +320,7 @@ def test_demo_fixture_routes_by_selected_task_not_dependency_title():
 
 
 def test_tree_http_api_preserves_csrf_and_optimistic_revision_checks(tmp_path):
-    from pico.web import make_server
+    from kernel.web import make_server
     app = app_with(tmp_path, [])
     server = make_server(app, 0)
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -328,7 +328,7 @@ def test_tree_http_api_preserves_csrf_and_optimistic_revision_checks(tmp_path):
     url = f'http://127.0.0.1:{server.server_port}'
     def post(data, token=None):
         request = urllib.request.Request(url+'/api/tree', data=json.dumps(data).encode(), headers={
-            'Content-Type': 'application/json', 'X-Pico-Token': token or ''})
+            'Content-Type': 'application/json', 'X-Kernel-Token': token or ''})
         return json.loads(opener.open(request, timeout=10).read())
     try:
         with pytest.raises(urllib.error.HTTPError) as denied:
@@ -350,7 +350,7 @@ def test_tree_http_api_preserves_csrf_and_optimistic_revision_checks(tmp_path):
 
 
 def test_native_protocol_receives_scoped_context_and_plan_tool(tmp_path):
-    from pico.providers.native_tools import NativeToolConversation
+    from kernel.providers.native_tools import NativeToolConversation
     class NativeFixture(FakeModelClient):
         supports_native_tools = True
         def begin_native_run(self, tools, context, message, command):

@@ -3,10 +3,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from pico.flywheel import FlywheelStore,PrivacySettings,RunMetrics
-from pico.providers.clients import FakeModelClient
-from pico.runtime import Pico,SessionStore
-from pico.workspace import WorkspaceContext
+from kernel.flywheel import FlywheelStore,PrivacySettings,RunMetrics
+from kernel.providers.clients import FakeModelClient
+from kernel.runtime import Kernel,SessionStore
+from kernel.workspace import WorkspaceContext
 
 
 def summary():
@@ -58,7 +58,7 @@ def test_metric_shape_rejects_free_text(tmp_path,field,value):
 
 
 def agent(root,outputs):
-    return Pico(FakeModelClient(outputs),WorkspaceContext.build(root),SessionStore(root/'.pico/sessions'),harness_profile='workbench',max_depth=0)
+    return Kernel(FakeModelClient(outputs),WorkspaceContext.build(root),SessionStore(root/'.kernel/sessions'),harness_profile='workbench',max_depth=0)
 
 
 def test_current_feedback_receipt_excludes_ordinary_prose_but_semantic_memory_still_works(tmp_path):

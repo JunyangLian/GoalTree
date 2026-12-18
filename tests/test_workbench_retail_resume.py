@@ -2,10 +2,10 @@ import json
 
 import pytest
 
-from pico.retail_flow import FAMILY
-from pico.retail_samples import (DEMO_ITEMS, DEMO_REVIEW, NEW_INPUTS,
+from kernel.retail_flow import FAMILY
+from kernel.retail_samples import (DEMO_ITEMS, DEMO_REVIEW, NEW_INPUTS,
                                  NEW_ITEMS, TEACHER_RULES)
-from pico.web import RequestError, Workbench
+from kernel.web import RequestError, Workbench
 
 CALLS = []
 

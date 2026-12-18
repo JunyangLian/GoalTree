@@ -53,7 +53,7 @@ python -X utf8 scripts/export_processbench_dataset.py --assets artifacts/my-proc
 
 `tasks.json` 含场景、可见验收、阶段 A 文件、阶段 B 文件和证据标签；`controller-only-reference.json` 只供资产自检。Agent 只能安装当前阶段的 `files` 与接收 `prompt`，不能把整行数据、gold 或控制器参考拼进上下文。`asset-lock.json` 是资产锁，**不是包含完整运行环境与 Agent 实现的正式实验冻结**。
 
-阶段管理入口是 `pico.evaluation.process_scenario.start/advance`，观察器是 `ProcessObserver.tool_result/outbound_request/finish`。外部观察方应通过 `read_bytes().decode('utf-8')` 提供原文件文本以保留换行版本，且只给 `outbound_request` 压缩后实际发出的消息。两个 Agent 的模型回调及工具回调还需在同一新控制器中完成整体串联，不能把这些观察器单元/集成检查说成已完成付费横评。
+阶段管理入口是 `kernel.evaluation.process_scenario.start/advance`，观察器是 `ProcessObserver.tool_result/outbound_request/finish`。外部观察方应通过 `read_bytes().decode('utf-8')` 提供原文件文本以保留换行版本，且只给 `outbound_request` 压缩后实际发出的消息。两个 Agent 的模型回调及工具回调还需在同一新控制器中完成整体串联，不能把这些观察器单元/集成检查说成已完成付费横评。
 
 真实读取工具的离线集成探针需要按上游要求使用 Python 3.13，且 ApeCode 源码固定 `8d85a3929cac72665e96f10d1dcbcce2962ca49b`：
 

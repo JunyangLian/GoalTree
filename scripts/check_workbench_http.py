@@ -15,10 +15,10 @@ import urllib.request
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from pico.providers.clients import FakeModelClient
-from pico.runtime import Pico, SessionStore
-from pico.web import Workbench, make_server
-from pico.workspace import WorkspaceContext
+from kernel.providers.clients import FakeModelClient
+from kernel.runtime import Kernel, SessionStore
+from kernel.web import Workbench, make_server
+from kernel.workspace import WorkspaceContext
 
 
 def main():
@@ -44,9 +44,9 @@ def main():
             }
             client = TimeoutClient([]) if mode[0] == "timeout" else FakeModelClient(outputs[mode[0]])
             options = dict(model_client=client, workspace=WorkspaceContext.build(root, repo_root_override=root),
-                           session_store=SessionStore(root / ".pico/sessions"), approval_policy=policy,
+                           session_store=SessionStore(root / ".kernel/sessions"), approval_policy=policy,
                            read_only=policy == "never", max_steps=max_steps)
-            return Pico.from_session(session_id=session_id, **options) if session_id else Pico(**options)
+            return Kernel.from_session(session_id=session_id, **options) if session_id else Kernel(**options)
 
         app = Workbench(root, factory=factory)
         app.model = FakeModelClient([])
@@ -58,7 +58,7 @@ def main():
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
         def api(path, data=None):
-            headers = {"Content-Type": "application/json", "X-Pico-Token": app.csrf}
+            headers = {"Content-Type": "application/json", "X-Kernel-Token": app.csrf}
             request = urllib.request.Request(base + path, headers=headers,
                                              data=json.dumps(data).encode() if data is not None else None)
             return json.load(opener.open(request, timeout=5))
@@ -140,7 +140,7 @@ def main():
     result = {"kind": "scripted_HTTP_acceptance_not_browser_QA", "captured_at": datetime.now(timezone.utc).isoformat(),
               "passed": len(cases), "cases": cases, "browser_click_qa": "Separate acceptance; see workbench-browser-acceptance-2026-10-24.json",
               "source_sha256": {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
-                                for name in ["pico/web.py", "pico/web_assets/app.js", "pico/web_assets/index.html"]}}
+                                for name in ["kernel/web.py", "kernel/web_assets/app.js", "kernel/web_assets/index.html"]}}
     if options.output:
         target = (ROOT / options.output).resolve()
         if not target.is_relative_to(ROOT):

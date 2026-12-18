@@ -21,13 +21,13 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from pico.evaluation.agent_session import run_codetrail, run_apecode
-from pico.evaluation.cross_agent import clean_environment, kill_tree, scope_valid, snapshot
-from pico.evaluation.isolated_execution import IsolatedExecutor, verify, cleanup_abandoned
-from pico.evaluation.process_scenario import start, advance
-from pico.evaluation.process_trace import efficiency
-from pico.evaluation.repair_suite import digest, load_json, utcnow, write_json
-from pico.windows_sandbox import VERIFY
+from kernel.evaluation.agent_session import run_codetrail, run_apecode
+from kernel.evaluation.cross_agent import clean_environment, kill_tree, scope_valid, snapshot
+from kernel.evaluation.isolated_execution import IsolatedExecutor, verify, cleanup_abandoned
+from kernel.evaluation.process_scenario import start, advance
+from kernel.evaluation.process_trace import efficiency
+from kernel.evaluation.repair_suite import digest, load_json, utcnow, write_json
+from kernel.windows_sandbox import VERIFY
 from scripts.bigmodel_benchmark_adapter import CONFIG, BigModelChatModel, make_codetrail_client
 from scripts.run_cross_agent_pilot import source_info
 
@@ -135,7 +135,7 @@ def freeze(output, source, python, backend='appcontainer', image=None):
         ('external.json', {'source': str(source.resolve()), 'source_hashes': external,
             'python': str(python.resolve()), 'python_sha256': digest(python), 'version': version})]:
         write_json(output/name, data, exclusive=True)
-    files = list((ROOT/'pico').rglob('*.py')) + [Path(__file__).resolve(),
+    files = list((ROOT/'kernel').rglob('*.py')) + [Path(__file__).resolve(),
         ROOT/'scripts/bigmodel_benchmark_adapter.py', ROOT/'scripts/run_cross_agent_pilot.py']
     hashes = {p.relative_to(ROOT).as_posix(): digest(p) for p in files}
     with zipfile.ZipFile(output/'source.zip', 'x', zipfile.ZIP_DEFLATED) as archive:
@@ -185,7 +185,7 @@ def worker(output, key):
                     for n, text in files.items() for i, line in enumerate(text.splitlines(), 1)]}
             policy = {'read_only_paths': [n for n in (task['phase_a']['files'] if phase == 'a' else task['files'])
                                           if phase == 'a' or n not in task['editable_files']]}
-            write_json(workspace/'.pico/policy.json', policy)
+            write_json(workspace/'.kernel/policy.json', policy)
             scripted = ScriptedHTTP(actions(task, slot['agent'], phase), phase)
             with patch.dict(os.environ, {'BIGMODEL_API_KEY': 'offline-integration-not-a-provider-credential'}), \
                  patch('urllib.request.urlopen', side_effect=scripted):
@@ -258,7 +258,7 @@ def run(output):
     external = load_json(output/'external.json')
     protocol = load_json(output/'protocol.json')
     if protocol['backend'] == 'docker':
-        from pico.evaluation.public_benchmark import docker_preflight
+        from kernel.evaluation.public_benchmark import docker_preflight
         status = docker_preflight()
         if not status['ready']:
             write_json(output/'blocked.json', {'preflight': status, 'formal_runs': 0}, exclusive=True)

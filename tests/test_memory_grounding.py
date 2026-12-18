@@ -4,15 +4,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from pico.control import Cancellation, Cancelled
-from pico.evidence import EvidenceStore
-from pico.extensions import PolicyChanged
-from pico.memory_grounding import decision, review_data, ground_answer, GroundingError
-from pico.native_context import NativeContextBudget
-from pico.providers.clients import OpenAICompatibleModelClient
-from pico.providers.native_tools import NativeReply
-from pico.run_store import RunStore
-from pico.task_state import TaskState
+from kernel.control import Cancellation, Cancelled
+from kernel.evidence import EvidenceStore
+from kernel.extensions import PolicyChanged
+from kernel.memory_grounding import decision, review_data, ground_answer, GroundingError
+from kernel.native_context import NativeContextBudget
+from kernel.providers.clients import OpenAICompatibleModelClient
+from kernel.providers.native_tools import NativeReply
+from kernel.run_store import RunStore
+from kernel.task_state import TaskState
 
 def note(text='public_label=REFERENCE-Z93',**fields):
     return {'kind':'shared_advisory','source':'own-retrieved-source','version':7,
@@ -123,8 +123,8 @@ def test_values_cannot_be_borrowed_from_another_key_or_identifier_prefix():
 
 @pytest.mark.parametrize('valid',[True,False,'timeout'])
 def test_real_workbench_persists_only_grounded_answer_or_stopped_notice(tmp_path,valid):
-    from pico.web import Workbench
-    from pico.memory_grounding import REVIEW_INSTRUCTION
+    from kernel.web import Workbench
+    from kernel.memory_grounding import REVIEW_INSTRUCTION
     calls=[]
     class Model(OpenAICompatibleModelClient):
         def __init__(self):super().__init__('glm-5.3-flash','https://open.bigmodel.cn/api/paas/v4','offline-fixture',1,30,'chat_completions')
@@ -153,7 +153,7 @@ def test_real_workbench_persists_only_grounded_answer_or_stopped_notice(tmp_path
     assert not any(e['event']=='model_delta' for e in result['events'])
     assert sum(e['event']=='shared_memory_retrieved' for e in result['events'])==1
     if valid=='timeout':
-        from pico.web_status import usage_summary
+        from kernel.web_status import usage_summary
         assert result['status']=='failed'
         usage=usage_summary(result['events'])
         assert usage['requests']==2 and usage['unknown_input_tokens_requests']==1 and usage['known_input_tokens']==100

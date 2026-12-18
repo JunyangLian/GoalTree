@@ -6,10 +6,10 @@ from unittest.mock import patch
 
 import pytest
 
-from pico.web_tools import PublicWeb, WebAccessError
-from pico import web_search as search
-from pico.web import Workbench
-from pico.providers.clients import FakeModelClient
+from kernel.web_tools import PublicWeb, WebAccessError
+from kernel import web_search as search
+from kernel.web import Workbench
+from kernel.providers.clients import FakeModelClient
 
 
 RSS = '<rss><channel><item><title>A</title><link>https://example.org/a</link></item><item><title>B</title><link>https://example.org/b</link></item></channel></rss>'
@@ -131,7 +131,7 @@ def test_invalid_or_unimplemented_source_is_rejected_before_network(source):
 
 
 def test_expired_shared_deadline_rejects_before_dns():
-    with patch('pico.web_tools.public_addresses') as dns:
+    with patch('kernel.web_tools.public_addresses') as dns:
         with pytest.raises(WebAccessError,match='deadline'):PublicWeb().get('https://example.org/',{'text/html'},deadline=time.monotonic()-1)
         dns.assert_not_called()
 

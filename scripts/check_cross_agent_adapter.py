@@ -6,11 +6,11 @@ from pathlib import Path
 import sys
 
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT));sys.path.insert(0,str(ROOT/'scripts'))
-from pico.evaluation.cross_agent import snapshot,verify_candidate
-from pico.evaluation.repair_suite import install,utcnow,write_json
+from kernel.evaluation.cross_agent import snapshot,verify_candidate
+from kernel.evaluation.repair_suite import install,utcnow,write_json
 from scripts.run_cross_agent_pilot import source_info,prompt
 from scripts.apecode_pilot_adapter import run_apecode
-from pico.windows_sandbox import VERIFY
+from kernel.windows_sandbox import VERIFY
 
 
 def main():

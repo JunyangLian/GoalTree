@@ -9,7 +9,7 @@ ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 from scripts.report_final_agent_eval import PUBLIC
 from scripts.run_final_agent_eval import DEFAULT,check
 from scripts.run_final_credential_recovery import OUTPUT
-from pico.evaluation.repair_suite import load_json,digest
+from kernel.evaluation.repair_suite import load_json,digest
 
 
 def main():

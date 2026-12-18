@@ -7,11 +7,11 @@ import sys
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from pico.providers.clients import FakeModelClient
-from pico.providers.native_tools import NativeToolConversation
-from pico.native_context import NativeContextBudget, encoded_size
-from pico.web import Workbench
-from pico.persistence import write_json_atomic
+from kernel.providers.clients import FakeModelClient
+from kernel.providers.native_tools import NativeToolConversation
+from kernel.native_context import NativeContextBudget, encoded_size
+from kernel.web import Workbench
+from kernel.persistence import write_json_atomic
 
 
 def main():

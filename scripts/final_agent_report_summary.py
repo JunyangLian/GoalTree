@@ -5,8 +5,8 @@ from pathlib import Path
 import sys
 
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
-from pico.evaluation.repair_suite import load_json,write_json,utcnow,digest
-from pico.evaluation.seven_dimensions import ratio,percentile
+from kernel.evaluation.repair_suite import load_json,write_json,utcnow,digest
+from kernel.evaluation.seven_dimensions import ratio,percentile
 from scripts.report_final_agent_eval import PUBLIC,rate
 from scripts.run_final_agent_eval import DEFAULT,events
 from scripts.run_final_credential_recovery import OUTPUT,SAFETY

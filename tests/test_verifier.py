@@ -2,7 +2,7 @@ import sys
 
 import pytest
 
-from pico.evaluation.evaluator import _normalize_verifier, _run_verifier, _verifier_invocation
+from kernel.evaluation.evaluator import _normalize_verifier, _run_verifier, _verifier_invocation
 
 
 @pytest.mark.parametrize("interpreter", ["python", "python3", "python.exe", "python3.exe"])

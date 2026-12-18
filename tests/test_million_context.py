@@ -1,8 +1,8 @@
 import copy
 import json
 import pytest
-from pico.native_context import NativeContextBudget, ContextBudgetExceeded
-from pico.native_history import goal_state_view, historical_requests
+from kernel.native_context import NativeContextBudget, ContextBudgetExceeded
+from kernel.native_history import goal_state_view, historical_requests
 
 
 class Counter:
@@ -46,7 +46,7 @@ def test_goal_projection_keeps_contract_and_cooperation_once_not_old_previews():
 
 def test_historical_request_keeps_full_recoverable_evidence_in_own_session(tmp_path):
     from types import SimpleNamespace
-    from pico.evidence import EvidenceStore
+    from kernel.evidence import EvidenceStore
     evidence = EvidenceStore(tmp_path)
     content = 'early text '*500 + 'CRITICAL_AT_END'
     agent = SimpleNamespace(session={'id': 'own', 'history': [{'role': 'user', 'content': content}, {'role':'user','content':'current'}]}, evidence=evidence)
@@ -55,12 +55,12 @@ def test_historical_request_keeps_full_recoverable_evidence_in_own_session(tmp_p
     ref = next(iter(agent.session['native_user_history_refs'].values()))
     assert evidence.get(ref, 'own')['content'] == content
     with pytest.raises(ValueError): evidence.get(ref, 'other')
-    from pico.native_context import group_fact
+    from kernel.native_context import group_fact
     assert group_fact(rows)[0]['evidence_id'] == ref
 
 
 def test_large_privacy_scan_still_detects_tail_credential_and_email():
-    from pico.privacy import inspect_text, PrivacyDenied
+    from kernel.privacy import inspect_text, PrivacyDenied
     text = 'a' * 1_000_000
     assert inspect_text(text)[0] == 'public'
     assert inspect_text(text + ' synthetic@example.com')[0] == 'sensitive'
@@ -69,8 +69,8 @@ def test_large_privacy_scan_still_detects_tail_credential_and_email():
 
 
 def test_workspace_inherits_token_window_counter_without_weakening_tools(tmp_path):
-    from pico.web import Workbench
-    from pico.providers.clients import FakeModelClient
+    from kernel.web import Workbench
+    from kernel.providers.clients import FakeModelClient
     def factory():
         model = FakeModelClient([])
         model.context_counter = Counter()
@@ -87,15 +87,15 @@ def test_workspace_inherits_token_window_counter_without_weakening_tools(tmp_pat
 
 def test_dynamic_mock_is_not_an_explicit_token_configuration():
     from unittest.mock import MagicMock
-    from pico.context_tokens import policy_for_client
+    from kernel.context_tokens import policy_for_client
     assert policy_for_client(MagicMock(), 32768, 65536).token_counter is None
 
 
 def test_scoped_assistant_output_is_optional_evidence_not_user_correction(tmp_path):
     from types import SimpleNamespace
-    from pico.evidence import EvidenceStore
-    from pico.native_history import historical_deliverables
-    from pico.native_context import group_fact
+    from kernel.evidence import EvidenceStore
+    from kernel.native_history import historical_deliverables
+    from kernel.native_context import group_fact
     store = EvidenceStore(tmp_path)
     ref = store.put('own', 'run1', 'conversation_deliverable', 'Domain workflow: inspect batch effects before differential analysis.', {})
     agent = SimpleNamespace(session={'id':'own'}, evidence=store,
@@ -109,7 +109,7 @@ def test_scoped_assistant_output_is_optional_evidence_not_user_correction(tmp_pa
 
 
 def test_read_coverage_uses_returned_lines_not_requested_range_or_preview():
-    from pico.native_context import group_fact, read_coverage
+    from kernel.native_context import group_fact, read_coverage
     source_hash = 'b' * 64
     text = '# report.txt (3 total lines) sha256=' + source_hash + '\n   1: first\n   2: second\n   3: third'
     def fact(end):
@@ -127,7 +127,7 @@ def test_read_coverage_uses_returned_lines_not_requested_range_or_preview():
 
 
 def test_historical_questions_do_not_displace_current_source_coverage():
-    from pico.continuity import select_events
+    from kernel.continuity import select_events
     history = [{'notice':f'Historical user request #{i} (may be superseded): old topic {i}'} for i in range(10)]
     reads = [{'tool':'read_file','path':f'sources/note_{i:02d}.txt','call_id':str(i),
               'read_coverage':{'full_file_returned':True},'result_preview':'public source'} for i in range(5,9)]
@@ -140,7 +140,7 @@ def test_historical_questions_do_not_displace_current_source_coverage():
 
 
 def test_scrub_snapshots_environment_once_per_artifact_and_observes_rotation(monkeypatch):
-    from pico import privacy
+    from kernel import privacy
     class Environment(dict):
         snapshots = 0
         def items(self):
@@ -160,8 +160,8 @@ def test_scrub_snapshots_environment_once_per_artifact_and_observes_rotation(mon
 
 
 def test_web_progress_is_durable_without_rewriting_task_snapshot(tmp_path, monkeypatch):
-    from pico.providers.clients import FakeModelClient
-    from pico.web import Workbench
+    from kernel.providers.clients import FakeModelClient
+    from kernel.web import Workbench
     class ProgressModel(FakeModelClient):
         on_progress = None
         def complete(self, *args, **kwargs):
@@ -183,7 +183,7 @@ def test_web_progress_is_durable_without_rewriting_task_snapshot(tmp_path, monke
     assert view['status'] == 'completed'
     assert 'model_progress' not in writes
     assert sum(e['event']=='model_progress' for e in view['events']) == 12
-    trace = app.root/'.pico/runs'/view['run_id']/'trace.jsonl'
+    trace = app.root/'.kernel/runs'/view['run_id']/'trace.jsonl'
     assert sum(json.loads(line)['event']=='model_progress' for line in trace.read_text().splitlines()) == 12
-    stored = json.loads((app.root/'.pico/web/tasks'/f'{task.id}.json').read_text())
+    stored = json.loads((app.root/'.kernel/web/tasks'/f'{task.id}.json').read_text())
     assert sum(e['event']=='model_progress' for e in stored['events']) == 12

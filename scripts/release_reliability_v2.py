@@ -9,8 +9,8 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
-from pico.config import _parse_env_line
-from pico.evaluation.repair_suite import load_json,write_json,digest,utcnow
+from kernel.config import _parse_env_line
+from kernel.evaluation.repair_suite import load_json,write_json,digest,utcnow
 
 PUBLIC=ROOT/'benchmarks/results/reliability-v2-2026-10-25'
 RAW=ROOT/'artifacts/reliability-v2-2026-10-25'
@@ -62,8 +62,8 @@ def main():
     for p in RAW.rglob('*'):
         if p.is_file() and '__pycache__' not in p.parts and p.suffix.lower() in {'.json','.jsonl','.xml','.py'}:
             files[p.relative_to(ROOT).as_posix()]=p
-    for pattern in ('pico/**/*.py','tests/*.py','scripts/*v2*.py','scripts/check_appcontainer*.py','scripts/check_isolation_guard_regression.py',
-                    'scripts/run_final_agent_eval.py','scripts/run_final_demo.py','docs/reliability-v2.md','docs/final-agent-*.md','README.md','pico/web_assets/app.js'):
+    for pattern in ('kernel/**/*.py','tests/*.py','scripts/*v2*.py','scripts/check_appcontainer*.py','scripts/check_isolation_guard_regression.py',
+                    'scripts/run_final_agent_eval.py','scripts/run_final_demo.py','docs/reliability-v2.md','docs/final-agent-*.md','README.md','kernel/web_assets/app.js'):
         for p in ROOT.glob(pattern):
             if p.is_file():files[p.relative_to(ROOT).as_posix()]=p
     for p in PUBLIC.iterdir():

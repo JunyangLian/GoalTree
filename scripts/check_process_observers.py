@@ -7,8 +7,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from pico.evaluation.process_observer import ProcessObserver
-from pico.evaluation.repair_suite import write_json
+from kernel.evaluation.process_observer import ProcessObserver
+from kernel.evaluation.repair_suite import write_json
 
 
 def check(output, source):
@@ -35,8 +35,8 @@ def check(output, source):
         {'role': 'tool', 'tool_call_id': 'actual-read', 'content': raw}]})
     metrics = observer.finish()
     assert metrics['necessary_evidence_coverage']['value'] == 1
-    from pico.tool_context import ToolContext as CodeTrailContext
-    from pico.tools import tool_read_file
+    from kernel.tool_context import ToolContext as CodeTrailContext
+    from kernel.tools import tool_read_file
     context = CodeTrailContext(root=workspace, path_resolver=lambda p: workspace/p,
         shell_env_provider=lambda: {}, depth=0, max_depth=0, spawn_delegate=lambda args: '')
     native_raw = tool_read_file(context, {'path': 'sample.py'})

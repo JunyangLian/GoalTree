@@ -4,11 +4,11 @@ from unittest.mock import patch
 
 import pytest
 
-from pico import EnvironmentProfile, FakeModelClient, Pico, SessionStore, WorkspaceContext
-from pico.environment import tool_json_schema, validate_tool_arguments
-from pico.providers.clients import OpenAICompatibleModelClient
-from pico.providers.native_tools import NativeToolConversation
-from pico.prompt_prefix import build_prompt_prefix, tool_signature
+from kernel import EnvironmentProfile, FakeModelClient, Kernel, SessionStore, WorkspaceContext
+from kernel.environment import tool_json_schema, validate_tool_arguments
+from kernel.providers.clients import OpenAICompatibleModelClient
+from kernel.providers.native_tools import NativeToolConversation
+from kernel.prompt_prefix import build_prompt_prefix, tool_signature
 
 
 PROFILE = EnvironmentProfile(
@@ -123,12 +123,12 @@ def test_native_environment_prompt_schema_and_budget_share_profile_semantics():
 def test_runtime_rejects_invalid_external_arguments_before_side_effects(tmp_path):
     calls = []
 
-    class ExternalPico(Pico):
+    class ExternalKernel(Kernel):
         def build_tools(self):
             return external_tools(calls)
 
-    agent = ExternalPico(FakeModelClient([]), WorkspaceContext.build(tmp_path),
-                         SessionStore(tmp_path / '.pico/sessions'), environment=PROFILE,
+    agent = ExternalKernel(FakeModelClient([]), WorkspaceContext.build(tmp_path),
+                         SessionStore(tmp_path / '.kernel/sessions'), environment=PROFILE,
                          approval_policy='auto', max_depth=0)
     result = agent.execute_tool('Emails__send_email', {'recipients': 'a', 'subject': 'Hello'})
     assert result.metadata['tool_status'] == 'rejected'
@@ -144,7 +144,7 @@ def test_explicit_text_protocol_cannot_reuse_native_payload(tmp_path):
     client = FakeModelClient(['<final>Done</final>'])
     client.supports_native_tools = True
     client.native_conversation = object()
-    agent = Pico(client, WorkspaceContext.build(tmp_path), SessionStore(tmp_path / '.pico/sessions'),
+    agent = Kernel(client, WorkspaceContext.build(tmp_path), SessionStore(tmp_path / '.kernel/sessions'),
                  environment=PROFILE, wire_protocol='text', max_depth=0)
     assert agent.ask('Answer directly') == 'Done'
     assert agent.effective_wire_protocol == 'text'
@@ -153,8 +153,8 @@ def test_explicit_text_protocol_cannot_reuse_native_payload(tmp_path):
 
 
 def test_explicit_native_protocol_requires_client_support(tmp_path):
-    agent = Pico(FakeModelClient([]), WorkspaceContext.build(tmp_path),
-                 SessionStore(tmp_path / '.pico/sessions'), wire_protocol='native')
+    agent = Kernel(FakeModelClient([]), WorkspaceContext.build(tmp_path),
+                 SessionStore(tmp_path / '.kernel/sessions'), wire_protocol='native')
     with pytest.raises(ValueError, match='does not support'):
         agent.ask('test')
 
@@ -162,7 +162,7 @@ def test_explicit_native_protocol_requires_client_support(tmp_path):
 def test_native_agent_wire_executes_typed_external_arguments(tmp_path):
     calls = []
 
-    class ExternalPico(Pico):
+    class ExternalKernel(Kernel):
         def build_tools(self):
             return external_tools(calls)
 
@@ -197,7 +197,7 @@ def test_native_agent_wire_executes_typed_external_arguments(tmp_path):
         sent.append(json.loads(request.data))
         return Response()
 
-    agent = ExternalPico(client, WorkspaceContext.build(tmp_path), SessionStore(tmp_path / '.pico/sessions'),
+    agent = ExternalKernel(client, WorkspaceContext.build(tmp_path), SessionStore(tmp_path / '.kernel/sessions'),
                          environment=PROFILE, wire_protocol='native', approval_policy='auto',
                          max_steps=1, max_depth=0)
     with patch('urllib.request.urlopen', side_effect=urlopen):
@@ -235,7 +235,7 @@ def test_json_schema_only_tool_renders_text_native_and_signature(tmp_path):
 
 
 def test_workbench_json_schema_overrides_legacy_and_preview_includes_evidence_suffix(tmp_path):
-    class ExternalPico(Pico):
+    class ExternalKernel(Kernel):
         def build_tools(self):
             return {
                 'Nullable__echo': {
@@ -255,8 +255,8 @@ def test_workbench_json_schema_overrides_legacy_and_preview_includes_evidence_su
                 }
             }
 
-    agent = ExternalPico(FakeModelClient([]), WorkspaceContext.build(tmp_path),
-                         SessionStore(tmp_path / '.pico/sessions'), harness_profile='workbench',
+    agent = ExternalKernel(FakeModelClient([]), WorkspaceContext.build(tmp_path),
+                         SessionStore(tmp_path / '.kernel/sessions'), harness_profile='workbench',
                          environment=PROFILE, approval_policy='auto', max_depth=0)
     result = agent.execute_tool('Nullable__echo', {'value': None, 'schema_only_field': 'accepted'})
     assert result.metadata['tool_status'] == 'ok'
@@ -277,7 +277,7 @@ def test_slots_only_legacy_text_client_needs_no_native_attribute(tmp_path):
             return '<final>legacy text</final>'
 
     client = SlotsClient()
-    agent = Pico(client, WorkspaceContext.build(tmp_path), SessionStore(tmp_path / '.pico/sessions'),
+    agent = Kernel(client, WorkspaceContext.build(tmp_path), SessionStore(tmp_path / '.kernel/sessions'),
                  environment=PROFILE, wire_protocol='text', max_depth=0)
     assert agent.ask('test') == 'legacy text'
     assert not hasattr(client, 'native_conversation')
@@ -290,8 +290,8 @@ def test_legacy_native_client_rejects_environment_with_clear_capability_error(tm
         def begin_native_run(self, tools, context, request, verification_command):
             raise AssertionError('must be rejected before the legacy call')
 
-    agent = Pico(LegacyNativeClient([]), WorkspaceContext.build(tmp_path),
-                 SessionStore(tmp_path / '.pico/sessions'), environment=PROFILE,
+    agent = Kernel(LegacyNativeClient([]), WorkspaceContext.build(tmp_path),
+                 SessionStore(tmp_path / '.kernel/sessions'), environment=PROFILE,
                  wire_protocol='native', max_depth=0)
     with pytest.raises(TypeError, match='cannot accept EnvironmentProfile'):
         agent.ask('test')

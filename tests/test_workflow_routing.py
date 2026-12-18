@@ -2,9 +2,9 @@
 from copy import deepcopy
 import json
 
-from pico.repeatable import RepeatableRunner
-from pico.schedule_flow import FIELD_GROUPS, policy_digest
-from pico.workflow_routing import plan_route, workflow_sha256
+from kernel.repeatable import RepeatableRunner
+from kernel.schedule_flow import FIELD_GROUPS, policy_digest
+from kernel.workflow_routing import plan_route, workflow_sha256
 
 
 REQUEST = "Prepare the employee shift assignments."

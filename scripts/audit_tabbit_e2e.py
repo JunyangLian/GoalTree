@@ -13,7 +13,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from pico.evaluation.repair_suite import inventory, verify_pristine
+from kernel.evaluation.repair_suite import inventory, verify_pristine
 
 
 def read(path):
@@ -45,7 +45,7 @@ def main():
         overlay = {name: (workspace / name).read_bytes() for name in task['editable_files']}
         external = verify_pristine(task, overlay, args.output / task['id'] / 'pristine')
         # First run is the frozen repair; later UI recovery/denial probes stay separate.
-        report_path = sorted((workspace / '.pico/runs').glob('*/report.json'))[0]
+        report_path = sorted((workspace / '.kernel/runs').glob('*/report.json'))[0]
         report = read(report_path)
         events = [json.loads(line) for line in report_path.with_name('trace.jsonl').read_text(encoding='utf-8').splitlines()]
         tools = [e for e in events if e['event'] == 'tool_executed']

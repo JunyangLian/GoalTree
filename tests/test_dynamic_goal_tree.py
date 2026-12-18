@@ -3,10 +3,10 @@ import json
 
 import pytest
 
-from pico.goals import GoalStore,GoalError
-from pico.providers.clients import FakeModelClient
-from pico.task_progress import task_progress
-from pico.web import Workbench
+from kernel.goals import GoalStore,GoalError
+from kernel.providers.clients import FakeModelClient
+from kernel.task_progress import task_progress
+from kernel.web import Workbench
 
 
 def tool(name,args):return '<tool>'+json.dumps({'name':name,'args':args},ensure_ascii=False)+'</tool>'
@@ -133,7 +133,7 @@ def test_native_followup_request_contains_tree_after_successful_mutations(tmp_pa
 
 
 def test_background_notes_are_routine_but_scope_change_still_requires_direction_confirmation():
-    from pico.cooperation import checkpoints
+    from kernel.cooperation import checkpoints
     settings={'planning':'balanced','implementation':'balanced'}
     routine={'proposal':json.dumps({'action':'update_goal','context_notes':'物种为蓝子鱼'})}
     assert checkpoints(settings,'assistant','goal_action',routine,False,{})==[]

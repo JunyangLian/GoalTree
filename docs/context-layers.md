@@ -22,7 +22,7 @@ flowchart TD
 
 Workspace、Goal、Task、Session身份和所属关系由宿主维护，任务内容可以动态变化。`revision`用于并发控制，`spec_version`表示规格版本。Task执行沿用自己的Session，协调器不会复制整个父会话到子会话。同一Workspace仍共享文件，串行执行和原权限检查保持不变。
 
-`pico/handoff.py`定义`task-handoff-v1`：
+`kernel/handoff.py`定义`task-handoff-v1`：
 
 | 方向 | 必需信息 | 边界 |
 |---|---|---|

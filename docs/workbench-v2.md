@@ -35,8 +35,8 @@ python -X utf8 scripts/run_workbench_demo.py --embedding siliconflow --network-r
 已有仓库也可使用完整配置：
 
 ```powershell
-python -m pico.web --cwd path/to/repo --harness-profile workbench --verify-command "python -B -m unittest discover -v" --shell-backend appcontainer
-python -m pico --cwd path/to/repo --harness-profile workbench --embedding siliconflow --network-route direct --approval ask
+python -m kernel.web --cwd path/to/repo --harness-profile workbench --verify-command "python -B -m unittest discover -v" --shell-backend appcontainer
+python -m kernel --cwd path/to/repo --harness-profile workbench --embedding siliconflow --network-route direct --approval ask
 ```
 
 AppContainer 目前只支持 Windows、标准库 unittest 和上述精确命令；不支持任意 pytest/npm/安装依赖。其失败不回退 host。显式选择 `--shell-backend host` 时没有 OS 隔离。
@@ -82,13 +82,13 @@ flowchart TD
   JOURNAL -->|中断| INSPECT[保留未决意图 / 核对 / 新审批]
 ```
 
-- `.pico/evidence.sqlite3`：追加会话事实、可寻址工具输出、证据关系。新配置从事件恢复会话历史和计划投影，不重放工具副作用。Session JSON是便于读取的状态快照；风险操作另由事务日志治理。
-- `.pico/memory/knowledge.sqlite3`：候选、版本、来源、状态及确认来源。
-- `.pico/retrieval.sqlite3`：按模型空间和分块版本隔离的向量缓存。当前源码块每次刷新，删除/变化不会继续作为当前索引使用。
-- `.pico/changes/`：修改前后内容、哈希、差异与应用/撤销状态。
-- `.pico/operations.sqlite3`：执行意图、审批、执行和不确定结果；现有恢复核对机制沿用。
-- `.pico/web/tasks/`：任务视图；服务重启后的running/waiting状态会转为中断，旧审批不能复用。
-- `.pico/runs/`：每次运行的trace、状态与报告。网页执行与独立外验分开。
+- `.kernel/evidence.sqlite3`：追加会话事实、可寻址工具输出、证据关系。新配置从事件恢复会话历史和计划投影，不重放工具副作用。Session JSON是便于读取的状态快照；风险操作另由事务日志治理。
+- `.kernel/memory/knowledge.sqlite3`：候选、版本、来源、状态及确认来源。
+- `.kernel/retrieval.sqlite3`：按模型空间和分块版本隔离的向量缓存。当前源码块每次刷新，删除/变化不会继续作为当前索引使用。
+- `.kernel/changes/`：修改前后内容、哈希、差异与应用/撤销状态。
+- `.kernel/operations.sqlite3`：执行意图、审批、执行和不确定结果；现有恢复核对机制沿用。
+- `.kernel/web/tasks/`：任务视图；服务重启后的running/waiting状态会转为中断，旧审批不能复用。
+- `.kernel/runs/`：每次运行的trace、状态与报告。网页执行与独立外验分开。
 
 这些记录的职责分别明确，不声称对文件、SQLite与任意外部副作用提供一个跨系统原子事务。
 
@@ -99,15 +99,15 @@ flowchart TD
 终端确认与撤销仍可用：
 
 ```powershell
-python -m pico.knowledge_cli --workspace path/to/repo list
-python -m pico.knowledge_cli --workspace path/to/repo confirm MEMORY_ID --version VERSION
-python -m pico.knowledge_cli --workspace path/to/repo retract MEMORY_ID --version VERSION
-python -m pico.operation_cli --workspace path/to/repo
+python -m kernel.knowledge_cli --workspace path/to/repo list
+python -m kernel.knowledge_cli --workspace path/to/repo confirm MEMORY_ID --version VERSION
+python -m kernel.knowledge_cli --workspace path/to/repo retract MEMORY_ID --version VERSION
+python -m kernel.operation_cli --workspace path/to/repo
 ```
 
 仓库技能放在 `.codetrail/skills/<name>/SKILL.md`。只预载名称和简介，正文由load_skill按需读取；不执行嵌入脚本，也不提升授权。
 
-宿主前置策略可写入 `.pico/policy.json`：
+宿主前置策略可写入 `.kernel/policy.json`：
 
 ```json
 {"deny_tools": ["mcp_docs"], "protected_paths": ["release", "test_directory.py"]}

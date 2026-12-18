@@ -6,9 +6,9 @@ from pathlib import Path
 import urllib.request
 import uuid
 
-from pico.evaluation.repair_suite import append_json, load_json, utcnow, write_json
+from kernel.evaluation.repair_suite import append_json, load_json, utcnow, write_json
 from scripts.bigmodel_benchmark_adapter import (BigModelChatModel, CONFIG, MODEL, BASE_URL)
-from pico.providers.clients import OpenAICompatibleModelClient
+from kernel.providers.clients import OpenAICompatibleModelClient
 
 RATES = {'input_per_million_cny': '0.8', 'output_per_million_cny': '2.8',
     'cached_input_per_million_cny': '0.23',

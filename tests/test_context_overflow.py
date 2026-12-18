@@ -2,19 +2,19 @@ import json
 
 import pytest
 
-from pico.native_context import ContextBudgetExceeded
-from pico.providers.clients import FakeModelClient
-from pico.runtime import Pico
-from pico.runtime import SessionStore
-from pico.workspace import WorkspaceContext
+from kernel.native_context import ContextBudgetExceeded
+from kernel.providers.clients import FakeModelClient
+from kernel.runtime import Kernel
+from kernel.runtime import SessionStore
+from kernel.workspace import WorkspaceContext
 
 
 def build_agent(tmp_path, outputs=()):
     (tmp_path / 'README.md').write_text('demo\n', encoding='utf-8')
-    return Pico(
+    return Kernel(
         model_client=FakeModelClient(list(outputs)),
         workspace=WorkspaceContext.build(tmp_path),
-        session_store=SessionStore(tmp_path / '.pico/sessions'),
+        session_store=SessionStore(tmp_path / '.kernel/sessions'),
         approval_policy='auto',
     )
 

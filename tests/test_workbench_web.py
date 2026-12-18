@@ -5,19 +5,19 @@ import time
 
 import pytest
 
-from pico.providers.clients import FakeModelClient
-from pico.runtime import Pico, SessionStore
-from pico.web import Workbench, RequestError
-from pico.workspace import WorkspaceContext
+from kernel.providers.clients import FakeModelClient
+from kernel.runtime import Kernel, SessionStore
+from kernel.web import Workbench, RequestError
+from kernel.workspace import WorkspaceContext
 
 
 def app(root, outputs=(), approval_timeout=None):
     def model():
         value = FakeModelClient(list(outputs)); value.model = 'scripted-test-fixture'; return value
     def factory(session_id, policy, steps):
-        options = dict(model_client=model(), workspace=WorkspaceContext.build(root), session_store=SessionStore(root/'.pico/sessions'),
+        options = dict(model_client=model(), workspace=WorkspaceContext.build(root), session_store=SessionStore(root/'.kernel/sessions'),
                        approval_policy=policy, read_only=policy=='never', max_steps=steps, harness_profile='workbench', max_depth=0)
-        return Pico.from_session(session_id=session_id, **options) if session_id else Pico(**options)
+        return Kernel.from_session(session_id=session_id, **options) if session_id else Kernel(**options)
     return Workbench(root, factory=factory, model_factory=model, harness_profile='workbench',
                      approval_timeout=approval_timeout)
 
@@ -46,7 +46,7 @@ def test_web_cancels_waiting_approval_and_preserves_restart_view(tmp_path):
 def test_restart_invalidates_old_approval_and_resumes_in_new_task(tmp_path):
     workbench=app(tmp_path,['<final>inspected</final>'])
     task=workbench.task(workbench.submit({'prompt':'inspect','policy':'never'})['id']); finish(task)
-    path=tmp_path/'.pico/web/tasks'/f'{task.id}.json'
+    path=tmp_path/'.kernel/web/tasks'/f'{task.id}.json'
     saved=json.loads(path.read_text()); saved.update(status='waiting_approval',approval={'id':'expired','name':'write_file'})
     path.write_text(json.dumps(saved))
     restarted=app(tmp_path,['<final>new inspection</final>'])
@@ -60,7 +60,7 @@ def test_restart_invalidates_old_approval_and_resumes_in_new_task(tmp_path):
 def test_governance_reads_do_not_overwrite_live_session_and_confirmation_uses_cas(tmp_path):
     workbench=app(tmp_path,['<final>hello</final>'])
     task=workbench.task(workbench.submit({'prompt':'inspect'})['id']); result=finish(task)
-    session=tmp_path/'.pico/sessions'/f"{result['session_id']}.json"
+    session=tmp_path/'.kernel/sessions'/f"{result['session_id']}.json"
     before=session.read_bytes()
     a=workbench.control_agent(result['session_id'])
     (tmp_path/'a.py').write_text('x=1')

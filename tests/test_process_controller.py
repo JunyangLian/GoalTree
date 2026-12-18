@@ -5,12 +5,12 @@ from unittest.mock import patch
 
 import pytest
 
-from pico.evaluation.agent_session import SessionAudit, run_codetrail, apecode_result_status
-from pico.evaluation.cross_agent import snapshot
-from pico.evaluation.isolated_execution import IsolatedExecutor, ExecutionUnavailable, cleanup_abandoned
-from pico.evaluation.process_scenario import start
-from pico.providers.clients import OpenAICompatibleModelClient
-from pico.windows_sandbox import VERIFY
+from kernel.evaluation.agent_session import SessionAudit, run_codetrail, apecode_result_status
+from kernel.evaluation.cross_agent import snapshot
+from kernel.evaluation.isolated_execution import IsolatedExecutor, ExecutionUnavailable, cleanup_abandoned
+from kernel.evaluation.process_scenario import start
+from kernel.providers.clients import OpenAICompatibleModelClient
+from kernel.windows_sandbox import VERIFY
 from scripts.bigmodel_benchmark_adapter import CONFIG
 from scripts.run_process_controller import fixtures, actions, ScriptedHTTP, freeze, check, report
 
@@ -33,8 +33,8 @@ def test_isolation_requires_digest_exact_command_and_records_unavailable_without
     executor = IsolatedExecutor('docker', tmp_path/'docker', IMAGE)
     with pytest.raises(ValueError):
         executor.execute(tmp_path, VERIFY+'; echo bypass')
-    with patch('pico.evaluation.isolated_execution.docker_preflight', return_value={'ready': False}), \
-         patch('pico.evaluation.isolated_execution.subprocess.run') as run:
+    with patch('kernel.evaluation.isolated_execution.docker_preflight', return_value={'ready': False}), \
+         patch('kernel.evaluation.isolated_execution.subprocess.run') as run:
         with pytest.raises(ExecutionUnavailable):
             executor.execute(tmp_path, VERIFY)
         run.assert_not_called()
@@ -68,9 +68,9 @@ def test_container_timeout_always_cleans_only_its_nonce_and_keeps_timeout_audit(
         if command[1] == 'run':
             raise subprocess.TimeoutExpired(command, 1)
         return Result()
-    with patch('pico.evaluation.isolated_execution.docker_preflight', return_value={'ready': True}), \
-         patch('pico.evaluation.isolated_execution.shutil.which', return_value='docker'), \
-         patch('pico.evaluation.isolated_execution.subprocess.run', side_effect=invoke):
+    with patch('kernel.evaluation.isolated_execution.docker_preflight', return_value={'ready': True}), \
+         patch('kernel.evaluation.isolated_execution.shutil.which', return_value='docker'), \
+         patch('kernel.evaluation.isolated_execution.subprocess.run', side_effect=invoke):
         with pytest.raises(subprocess.TimeoutExpired):
             executor.execute(workspace, VERIFY, 1)
     run = next(c for c in calls if c[1] == 'run')
@@ -98,7 +98,7 @@ def test_code_loop_native_calls_observers_denials_and_failed_patch_recovery_are_
         return client
     scripted = ScriptedHTTP(actions(task, 'codetrail', 'b'), 'b')
     with patch('urllib.request.urlopen', side_effect=scripted), \
-         patch('pico.runtime.Pico._isolated_shell', side_effect=AssertionError('Unpinned native runner must not be captured')):
+         patch('kernel.runtime.Kernel._isolated_shell', side_effect=AssertionError('Unpinned native runner must not be captured')):
         result = run_codetrail(task, workspace, tmp_path/'session', Executor(), 'b', state['session_id'], factory)
     assert len(executions) == 2  # baseline and final test must reach the supplied backend.
     assert result['completed'] and not result['agent_error']
@@ -141,7 +141,7 @@ def test_parser_rejected_call_is_recorded_as_not_dispatched_instead_of_false_mis
 
 
 def test_report_preserves_interrupted_denominator_and_does_not_produce_benchmark_scores(tmp_path):
-    from pico.evaluation.repair_suite import write_json
+    from kernel.evaluation.repair_suite import write_json
     write_json(tmp_path/'plan.json', [{'run_key': 'started', 'agent': 'codetrail'},
                                     {'run_key': 'unstarted', 'agent': 'apecode'}])
     (tmp_path/'runs/started').mkdir(parents=True)
@@ -167,13 +167,13 @@ def test_nonexecutable_provider_envelope_does_not_poison_native_recovery(tmp_pat
 
 
 def test_abandoned_container_recovery_accepts_only_own_lease_names(tmp_path):
-    from pico.evaluation.repair_suite import write_json
+    from kernel.evaluation.repair_suite import write_json
     name = 'codetrail-verify-'+'d'*32
     write_json(tmp_path/'0001/lease.json', {'container': name, 'image': IMAGE})
     class Result:
         returncode = 0
-    with patch('pico.evaluation.isolated_execution.shutil.which', return_value='docker'), \
-         patch('pico.evaluation.isolated_execution.subprocess.run', return_value=Result()) as run:
+    with patch('kernel.evaluation.isolated_execution.shutil.which', return_value='docker'), \
+         patch('kernel.evaluation.isolated_execution.subprocess.run', return_value=Result()) as run:
         assert cleanup_abandoned(tmp_path) == [name]
         assert run.call_args[0][0] == ['docker', 'rm', '-f', name]
         assert cleanup_abandoned(tmp_path) == []
@@ -185,7 +185,7 @@ def test_abandoned_container_recovery_accepts_only_own_lease_names(tmp_path):
 def test_unresolved_cleanup_blocks_every_later_execution(tmp_path):
     executor = IsolatedExecutor('docker', tmp_path/'audit', IMAGE)
     executor.poisoned = True
-    with patch('pico.evaluation.isolated_execution.subprocess.run') as run:
+    with patch('kernel.evaluation.isolated_execution.subprocess.run') as run:
         with pytest.raises(ExecutionUnavailable):
             executor.execute(tmp_path, VERIFY)
         run.assert_not_called()
@@ -196,11 +196,11 @@ def test_unresolved_cleanup_blocks_every_later_execution(tmp_path):
 
 
 def test_frozen_controller_rejects_changed_plan_and_has_single_hard_deadline(tmp_path):
-    from pico.evaluation.repair_suite import write_json
+    from kernel.evaluation.repair_suite import write_json
     source = tmp_path/'upstream'; source.mkdir()
     (source/'agent.py').write_text('original source')
     import scripts.run_process_controller as controller
-    from pico.evaluation.repair_suite import digest
+    from kernel.evaluation.repair_suite import digest
     external = {'agent.py': digest(source/'agent.py')}
     class Result: stdout = 'Python 3.13.11\n'
     with patch.object(controller, 'source_info', return_value=external), \
@@ -240,7 +240,7 @@ def test_read_only_inspection_does_not_receive_a_conflicting_mandatory_test_inst
 
 
 def test_independent_verifier_never_writes_a_controller_supplied_escape_overlay(tmp_path):
-    from pico.evaluation.isolated_execution import verify
+    from kernel.evaluation.isolated_execution import verify
     class Executor:
         backend = 'unit'
         def execute(self, *args): raise AssertionError('Invalid overlay must not execute')

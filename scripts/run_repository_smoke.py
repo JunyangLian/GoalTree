@@ -11,11 +11,11 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from pico.cli import _build_model_client, _configured_secret_names, build_arg_parser
-from pico.config import load_project_env
-from pico.runtime import Pico, SessionStore
-from pico.security import redact_artifact
-from pico.workspace import WorkspaceContext
+from kernel.cli import _build_model_client, _configured_secret_names, build_arg_parser
+from kernel.config import load_project_env
+from kernel.runtime import Kernel, SessionStore
+from kernel.security import redact_artifact
+from kernel.workspace import WorkspaceContext
 
 
 def write(path, payload):
@@ -58,8 +58,8 @@ def main():
             try:
                 client = _build_model_client(client_args)
                 payload["configuration"]["model"] = client.model
-                agent = Pico(model_client=client, workspace=WorkspaceContext.build(workspace, repo_root_override=workspace),
-                             session_store=SessionStore(workspace / ".pico/sessions"), approval_policy="never", read_only=True,
+                agent = Kernel(model_client=client, workspace=WorkspaceContext.build(workspace, repo_root_override=workspace),
+                             session_store=SessionStore(workspace / ".kernel/sessions"), approval_policy="never", read_only=True,
                              allowed_tools=["read_file"], max_steps=2, max_new_tokens=256,
                              secret_env_names=_configured_secret_names(client_args))
                 answer = agent.ask(task["prompt"])
@@ -78,7 +78,7 @@ def main():
             if state:
                 row.update(run_id=state.run_id, status=state.status, stop_reason=state.stop_reason,
                            attempts=state.attempts, tool_steps=state.tool_steps)
-                trace_path = workspace / ".pico/runs" / state.run_id / "trace.jsonl"
+                trace_path = workspace / ".kernel/runs" / state.run_id / "trace.jsonl"
                 trace = [json.loads(line) for line in trace_path.read_text(encoding="utf-8").splitlines()]
                 row["read_observed"] = any(e.get("event") == "tool_executed" and e.get("name") == "read_file" and e.get("args", {}).get("path") == task["filename"] and e.get("tool_status") == "ok" for e in trace)
                 parsed = [e for e in trace if e.get("event") == "model_parsed"]

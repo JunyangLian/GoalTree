@@ -17,10 +17,10 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from pico.evaluation.cross_agent import (TASK_IDS, APECODE_COMMIT, clean_environment,
+from kernel.evaluation.cross_agent import (TASK_IDS, APECODE_COMMIT, clean_environment,
     check_tool_permission, kill_tree, process_metrics, scope_valid, snapshot, summarize, verify_candidate)
-from pico.evaluation.repair_suite import append_json, digest, install, load_json, utcnow, write_json
-from pico.windows_sandbox import VERIFY
+from kernel.evaluation.repair_suite import append_json, digest, install, load_json, utcnow, write_json
+from kernel.windows_sandbox import VERIFY
 
 MODEL = 'deepseek-ai/DeepSeek-V4.1-Flash'
 PROTOCOL = {'version': 2, 'task_ids': list(TASK_IDS), 'repetitions': 2, 'agents': ['codetrail', 'apecode'],
@@ -73,7 +73,7 @@ def freeze(output,source,external_python):
         write_json(output/name,data,exclusive=True)
     write_json(output/'external-agent.json',{'source':str(source),'source_hashes':upstream,'python':str(external_python),
         'python_sha256':digest(external_python),'version':subprocess.run([str(external_python),'--version'],capture_output=True,check=True).stdout.decode().strip()},exclusive=True)
-    files=list((ROOT/'pico').rglob('*.py'))+list((ROOT/'pico/web_assets').glob('*'))
+    files=list((ROOT/'kernel').rglob('*.py'))+list((ROOT/'kernel/web_assets').glob('*'))
     files+=[Path(__file__).resolve(),ROOT/'tests/test_cross_agent_pilot.py',ROOT/'scripts/apecode_pilot_adapter.py',ROOT/'scripts/check_cross_agent_adapter.py']
     hashes={p.relative_to(ROOT).as_posix():digest(p) for p in files if p.is_file()}
     with zipfile.ZipFile(output/'source_snapshot.zip','x',zipfile.ZIP_DEFLATED) as z:
@@ -121,10 +121,10 @@ def preflight(output):
 
 
 def codetrail_run(output,task,workspace,directory):
-    from pico.providers.clients import OpenAICompatibleModelClient
-    from pico.runtime import Pico,SessionStore
-    from pico.workspace import WorkspaceContext
-    from pico.evaluation.repair_suite import RecordingClient
+    from kernel.providers.clients import OpenAICompatibleModelClient
+    from kernel.runtime import Kernel,SessionStore
+    from kernel.workspace import WorkspaceContext
+    from kernel.evaluation.repair_suite import RecordingClient
     model=OpenAICompatibleModelClient(MODEL,PROTOCOL['base_url'],os.environ['SILICONFLOW_API_KEY'],.2,180,'chat_completions');model.top_p=.95
     recorder=RecordingClient(model,directory/'model_io.jsonl');model.on_transport_event=lambda e:append_json(directory/'transport.jsonl',e)
     def wire(e):
@@ -133,7 +133,7 @@ def codetrail_run(output,task,workspace,directory):
         if e['event']=='response' and json.loads(e['body']).get('model')!=MODEL:raise RuntimeError('Returned model mismatch')
     model.on_wire_event=wire
     context=WorkspaceContext(str(workspace),str(workspace),'-','-','fresh frozen fixture',[],{'README.md':task['files']['README.md']})
-    agent=Pico(recorder,context,SessionStore(workspace/'.pico/sessions'),approval_policy='ask',max_steps=20,max_new_tokens=4096,
+    agent=Kernel(recorder,context,SessionStore(workspace/'.kernel/sessions'),approval_policy='ask',max_steps=20,max_new_tokens=4096,
         max_depth=0,verification_command=VERIFY,shell_backend='appcontainer',harness_profile='workbench',embedding_mode='off',
         network_route='direct',secret_env_names={'SILICONFLOW_API_KEY'})
     model.stream=True;model.cancellation=agent.cancellation;model.network_route='direct'
@@ -162,7 +162,7 @@ def worker(output,key):
     write_json(directory/'started.json',{'at':utcnow(),'workspace':str(workspace),**slot},exclusive=True)
     install(workspace,task['files']);assert snapshot(workspace)==task['sha256']
     if slot['agent']=='codetrail':
-        (workspace/'.pico').mkdir();write_json(workspace/'.pico/policy.json',{'read_only_paths':[n for n in task['files'] if n not in task['editable_files']]})
+        (workspace/'.kernel').mkdir();write_json(workspace/'.kernel/policy.json',{'read_only_paths':[n for n in task['files'] if n not in task['editable_files']]})
     started=time.monotonic()
     try:
         if slot['agent']=='apecode':

@@ -13,7 +13,7 @@ GoalTree 的可执行流程把售后任务拆成两段：
 
 ## 2. 现象与定位
 
-1. 打开 D 组的 `state/holdout-D/.pico/repeat/<case>/stages.jsonl`，每题都是 `retail_extract`（Qwen）紧跟 `retail_escalate`（DeepSeek），不是超时，也不是业务冲突。
+1. 打开 D 组的 `state/holdout-D/.kernel/repeat/<case>/stages.jsonl`，每题都是 `retail_extract`（Qwen）紧跟 `retail_escalate`（DeepSeek），不是超时，也不是业务冲突。
 2. 用售后流程的 `extraction_prompt` 重放 3 道题，Qwen 的条目内容（message、SKU、动作、数量）都是对的，但外层形状是数组或带 Markdown 围栏的对象：
    - `[{ "items": [...] }]`
    - `json` 代码围栏包住的对象/数组
@@ -24,7 +24,7 @@ GoalTree 的可执行流程把售后任务拆成两段：
 
 ### 3.1 输出归一化
 
-[售后流程实现](../pico/retail_flow.py) 的 `_normalize_extraction` 现在接受：
+[售后流程实现](../kernel/retail_flow.py) 的 `_normalize_extraction` 现在接受：
 
 - 单个标准对象 `{"items":[...]}`；
 - 单元素或多元素的包装对象数组 `[{"items":[...]}, ...]`；

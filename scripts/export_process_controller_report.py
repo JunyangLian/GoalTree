@@ -11,8 +11,8 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from pico.evaluation.public_benchmark import docker_preflight
-from pico.evaluation.repair_suite import digest, load_json, write_json, utcnow
+from kernel.evaluation.public_benchmark import docker_preflight
+from kernel.evaluation.repair_suite import digest, load_json, write_json, utcnow
 
 
 def export(output):

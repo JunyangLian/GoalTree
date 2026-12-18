@@ -14,9 +14,9 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from pico import Pico, SessionStore, WorkspaceContext
-from pico.evaluation.repair_suite import install, inventory
-from pico.security import redact_artifact
+from kernel import Kernel, SessionStore, WorkspaceContext
+from kernel.evaluation.repair_suite import install, inventory
+from kernel.security import redact_artifact
 from scripts.run_final_agent_eval import client, CONFIG
 
 
@@ -42,7 +42,7 @@ def main():
         'thinking_budget': 4096, 'timeout': 180, 'transport_attempts': 1,
         'max_steps': 4, 'native_input_budget': 32768, 'native_context_window': 65536,
         'prompts': prompts, 'task_asset_sha256': hashlib.sha256(assets.read_bytes()).hexdigest(),
-        'source_sha256': {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in (ROOT / 'pico').rglob('*.py')}})
+        'source_sha256': {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in (ROOT / 'kernel').rglob('*.py')}})
     if not os.environ.get('SILICONFLOW_API_KEY'):
         save(output / 'failure.json', {'stage': 'preflight', 'error': 'SILICONFLOW_API_KEY is not configured'})
         return 1
@@ -74,8 +74,8 @@ def main():
                 wire.append({'event': event['event'], 'original_sha256': event.get('sha256'), 'body': mask(body)})
                 save(output / f'wire-{index}.json', wire)
             model.on_wire_event = observe
-            agent = Pico(model, WorkspaceContext.build(workspace, repo_root_override=workspace),
-                SessionStore(workspace / '.pico/sessions'), approval_policy='never', read_only=True,
+            agent = Kernel(model, WorkspaceContext.build(workspace, repo_root_override=workspace),
+                SessionStore(workspace / '.kernel/sessions'), approval_policy='never', read_only=True,
                 allowed_tools=['read_file', 'search', 'list_files'], max_steps=4, max_depth=0, max_new_tokens=4096)
             answer = agent.ask(prompt)
             report = agent.run_store.load_report(agent.current_task_state.run_id)

@@ -1,9 +1,9 @@
 import pytest
-from pico.evaluation.benchmark_score import CATEGORIES, score
-from pico.evaluation.repair_suite import write_json
+from kernel.evaluation.benchmark_score import CATEGORIES, score
+from kernel.evaluation.repair_suite import write_json
 from scripts.glm_live_support import Budget, BudgetExceeded
 from scripts.run_glm_benchmark import prepare
-from pico.evaluation.repair_suite import load_json, digest
+from kernel.evaluation.repair_suite import load_json, digest
 import sys
 from pathlib import Path
 from unittest.mock import patch

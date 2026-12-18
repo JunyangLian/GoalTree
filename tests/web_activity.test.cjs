@@ -13,7 +13,7 @@ function harness(){
   }
   const elements=new Map(),sandbox={document:{getElementById(id){if(!elements.has(id))elements.set(id,new Element('div'));return elements.get(id);},createElement:tag=>new Element(tag),createDocumentFragment:()=>new Element('fragment')},setTimeout(){},clearTimeout(){}};
   vm.createContext(sandbox);
-  const assets=path.join(__dirname,'../pico/web_assets');
+  const assets=path.join(__dirname,'../kernel/web_assets');
   for(const file of ['markdown-it.min.js','markdown.js'])vm.runInContext(fs.readFileSync(path.join(assets,file),'utf8'),sandbox);
   const source=fs.readFileSync(path.join(assets,'app.js'),'utf8');
   vm.runInContext(source.slice(0,source.lastIndexOf('init();'))+'\nglobalThis.subject={describe:GoalTreeProgress.describe,renderApproval,activityCard,showMessages,renderJob,pendingAnswer,modelErrorText,taskStatusLabel,state};',sandbox);

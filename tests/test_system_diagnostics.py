@@ -1,4 +1,4 @@
-from pico.evaluation.system_diagnostics import diagnostics,evidence_transport,unittest_progress
+from kernel.evaluation.system_diagnostics import diagnostics,evidence_transport,unittest_progress
 
 
 def tool(name='patch_file', *, path='a.py', before='old', after='old', status='error', code='', output='error: no match'):

@@ -16,16 +16,16 @@
 
 | 能力 | 位置 | 复用方式 |
 | --- | --- | --- |
-| `Pico.start_run(msg, execute_actions=False)` | `pico/runtime.py:688` | 同进程逐步驱动，逐轮可见性入口 |
-| `AgentRun.step(observation=None)` / `inject_event()` / `close()` | `pico/stepwise.py:33/67/103` | 逐轮 Action/Observation；投注环境事件 |
-| step 语义（`action/observation/retry/final/closed`） | `pico/stepwise.py`、`docs/execution-environments.md` | 外部动作必须回传 Observation 才继续 |
-| `EnvironmentProfile(name, role, instructions, budget_instruction, clock)` | `pico/environment.py:18` | 为 OmicsBench 提供宿主角色/任务指令 |
-| `task_outcome`（completed/unknown/incomplete/failed）与 `resource_exhausted` | `pico/task_state.py`、`docs/execution-environments.md:130` | 区分“协议收尾”与“任务完成”，不回填分数 |
-| 工具注册/审批/脱敏/预览/分页 | `pico/tools.py`、`tool_executor.py`、`runtime.py`、`output_store.py` | Observation 必须来自真实工具执行；复用审批与脱敏 |
-| `RunStore` trace/report 持久化 | `pico/run_store.py` | 保存可审计轨迹 |
-| `FakeModelClient(outputs)` 离线脚本模型 | `pico/providers/clients.py`、`pico/__init__.py` | mock 测试，不计分数 |
+| `Kernel.start_run(msg, execute_actions=False)` | `kernel/runtime.py:688` | 同进程逐步驱动，逐轮可见性入口 |
+| `AgentRun.step(observation=None)` / `inject_event()` / `close()` | `kernel/stepwise.py:33/67/103` | 逐轮 Action/Observation；投注环境事件 |
+| step 语义（`action/observation/retry/final/closed`） | `kernel/stepwise.py`、`docs/execution-environments.md` | 外部动作必须回传 Observation 才继续 |
+| `EnvironmentProfile(name, role, instructions, budget_instruction, clock)` | `kernel/environment.py:18` | 为 OmicsBench 提供宿主角色/任务指令 |
+| `task_outcome`（completed/unknown/incomplete/failed）与 `resource_exhausted` | `kernel/task_state.py`、`docs/execution-environments.md:130` | 区分“协议收尾”与“任务完成”，不回填分数 |
+| 工具注册/审批/脱敏/预览/分页 | `kernel/tools.py`、`tool_executor.py`、`runtime.py`、`output_store.py` | Observation 必须来自真实工具执行；复用审批与脱敏 |
+| `RunStore` trace/report 持久化 | `kernel/run_store.py` | 保存可审计轨迹 |
+| `FakeModelClient(outputs)` 离线脚本模型 | `kernel/providers/clients.py`、`kernel/__init__.py` | mock 测试，不计分数 |
 
-关键确认：`Pico.start_run(..., execute_actions=False)` 是**同进程**逐步执行，不是跨进程生成器持久化恢复（`docs/execution-environments.md:128`）。不据此宣称崩溃后续跑。逐轮 Action/Observation 契约已存在，OmicsBench 适配器应**复用而非重造循环**。
+关键确认：`Kernel.start_run(..., execute_actions=False)` 是**同进程**逐步执行，不是跨进程生成器持久化恢复（`docs/execution-environments.md:128`）。不据此宣称崩溃后续跑。逐轮 Action/Observation 契约已存在，OmicsBench 适配器应**复用而非重造循环**。
 
 ## 3. 官方 OmicsBench Runner 协议（已下载核对）
 
@@ -72,7 +72,7 @@
 - `goaltree/scientific/`：`__init__.py`、`contracts.py`、`compiler.py`、`evidence.py`、`verifier.py`、`recovery.py`
 - `tests/test_omicsbench_*.py`（适配器/渲染/约束/验证/纠偏，全部离线）
 
-不改动：`pico/**`、`goaltree/cli.py` 等既有入口；新能力默认关闭，仅显式 `--harness omicsbench` / 引入 `goaltree.scientific` 才生效。
+不改动：`kernel/**`、`goaltree/cli.py` 等既有入口；新能力默认关闭，仅显式 `--harness omicsbench` / 引入 `goaltree.scientific` 才生效。
 
 ## 7. 不能确定的事实与验证办法
 

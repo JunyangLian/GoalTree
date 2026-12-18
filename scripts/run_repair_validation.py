@@ -15,12 +15,12 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from pico.cli import _build_model_client, _configured_secret_names, build_arg_parser
-from pico.config import load_project_env
-from pico.runtime import DEFAULT_SHELL_ENV_ALLOWLIST, Pico, SessionStore
-from pico.security import redact_artifact
-from pico.web import make_diffs
-from pico.workspace import WorkspaceContext
+from kernel.cli import _build_model_client, _configured_secret_names, build_arg_parser
+from kernel.config import load_project_env
+from kernel.runtime import DEFAULT_SHELL_ENV_ALLOWLIST, Kernel, SessionStore
+from kernel.security import redact_artifact
+from kernel.web import make_diffs
+from kernel.workspace import WorkspaceContext
 
 VERIFY_COMMAND = "python -B -m unittest discover -v"
 
@@ -71,7 +71,7 @@ def preflight(output, tasks):
 
 def file_inventory(workspace):
     return {path.relative_to(workspace).as_posix(): digest(path) for path in workspace.rglob("*")
-            if path.is_file() and not any(part in {".pico", "__pycache__"} for part in path.relative_to(workspace).parts)}
+            if path.is_file() and not any(part in {".kernel", "__pycache__"} for part in path.relative_to(workspace).parts)}
 
 
 def execute(task, repeat, output, client_args):
@@ -86,9 +86,9 @@ def execute(task, repeat, output, client_args):
     agent = None
     started = time.monotonic()
     try:
-        agent = Pico(model_client=_build_model_client(client_args),
+        agent = Kernel(model_client=_build_model_client(client_args),
                      workspace=WorkspaceContext.build(workspace, repo_root_override=workspace),
-                     session_store=SessionStore(workspace / ".pico/sessions"),
+                     session_store=SessionStore(workspace / ".kernel/sessions"),
                      allowed_tools=["read_file", "patch_file", "write_file", "run_shell"],
                      approval_policy="ask", max_steps=10, max_new_tokens=2048,
                      shell_env_allowlist=DEFAULT_SHELL_ENV_ALLOWLIST + ("PYTHONDONTWRITEBYTECODE",),
@@ -109,7 +109,7 @@ def execute(task, repeat, output, client_args):
     if state:
         row.update(run_id=state.run_id, status=state.status, stop_reason=state.stop_reason,
                    attempts=state.attempts, tool_steps=state.tool_steps)
-        trace_path = workspace / ".pico/runs" / state.run_id / "trace.jsonl"
+        trace_path = workspace / ".kernel/runs" / state.run_id / "trace.jsonl"
         events = [json.loads(line) for line in trace_path.read_text(encoding="utf-8").splitlines()]
         row["trace"] = trace_path.relative_to(ROOT).as_posix()
         row["trace_sha256"] = digest(trace_path)
@@ -160,7 +160,7 @@ def main():
     payload = {"schema_version": 1, "manifest_sha256": manifest_hash, "started_at": datetime.now(timezone.utc).isoformat(),
                "scope": "Targeted post-change regression; not added to original batch." if args.task else manifest["scope"],
                "planned_tasks": len(tasks), "repetitions": args.repetitions, "planned_runs": len(tasks) * args.repetitions,
-               "runtime_sha256": {name: digest(ROOT / name) for name in ["pico/runtime.py", "pico/agent_loop.py", "pico/tool_executor.py", "pico/prompt_prefix.py"]},
+               "runtime_sha256": {name: digest(ROOT / name) for name in ["kernel/runtime.py", "kernel/agent_loop.py", "kernel/tool_executor.py", "kernel/prompt_prefix.py"]},
                "completed": False, "preflight": preflight(output, tasks), "rows": []}
     save(output / "results.json", payload)
     if args.preflight_only:

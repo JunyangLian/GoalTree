@@ -8,7 +8,7 @@ import sys
 import zipfile
 
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
-from pico.evaluation.repair_suite import SUITE,VERIFY_COMMAND,aggregate,digest,inventory,load_json,utcnow,verify_pristine,write_json
+from kernel.evaluation.repair_suite import SUITE,VERIFY_COMMAND,aggregate,digest,inventory,load_json,utcnow,verify_pristine,write_json
 
 AUDIT=ROOT/'artifacts/deepseek-independent-audit-2026-10-25'
 PUBLIC=ROOT/'benchmarks/results/deepseek-official-2026-10-25'

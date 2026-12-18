@@ -3,8 +3,8 @@ import json
 
 import pytest
 
-from pico.asset_loan_flow import LoanFlowError, compile_loan_flow, execute_loan_flow, handbook_digest
-from pico.repeatable import RepeatableRunner
+from kernel.asset_loan_flow import LoanFlowError, compile_loan_flow, execute_loan_flow, handbook_digest
+from kernel.repeatable import RepeatableRunner
 
 
 HANDBOOK = "Reserve and audit equipment."

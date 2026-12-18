@@ -36,7 +36,7 @@
 | 26 | 漂移判定过宽（打印 padj 也判 blocking） | 科学管线 | ✅ 已修 + 真机验证 |
 | 27 | 首次尝试吃光 wall 预算，恢复零秒可用 | 真实 bug | ✅ 已修 + 真机验证 |
 | 28 | schema_mismatch 恢复提示不含结构模板 | agent/协议 | ✅ 已修 |
-| 29 | 科学约束闸门接入核心 pico 主循环 | 核心 | ✅ 已接入（全量 1201 通过） |
+| 29 | 科学约束闸门接入核心 kernel 主循环 | 核心 | ✅ 已接入（全量 1201 通过） |
 | 30 | 题面诱饵（两版）未能诱发 padj 漂移 | 验证（负结果） | ⚠️ 该模型遵循很强，诱饵不成立 |
 | 31 | 失败命令被当成科学证据（假阳性） | 真实 bug | ✅ 已修 + 离线验证 |
 | 32 | 纠偏后改用表格预计算 pvalue（假通过） | 科学管线 | ✅ 提示增强（部分有效） |
@@ -137,7 +137,7 @@
 
 ## 12. 模型/传输异常直接抛出，会中断整轮 k×config 扫描
 
-- **现象**：`run.step()` 会把 provider/传输异常向上抛（`pico/stepwise.py::_advance` 的 `raise`）；`experiment.py` 未捕获 → 一次 LLM 超时/断连会让**整轮多配置扫描全部丢失**。对通宵无人值守是致命的。
+- **现象**：`run.step()` 会把 provider/传输异常向上抛（`kernel/stepwise.py::_advance` 的 `raise`）；`experiment.py` 未捕获 → 一次 LLM 超时/断连会让**整轮多配置扫描全部丢失**。对通宵无人值守是致命的。
 - **修法**：`_step_loop` 内捕获 `start_run` 与 `run.step` 异常，`run.close()` 后返回 `(run, timed_out, error)`；`NodeSubmission.error` 记录异常摘要，`outcome` 记为 `error`（不冒充 timeout）。单节点失败不再中断整轮，`experiment` 报告回填 `error`。
 - **验证**：`test_step_loop_survives_model_exception`（FakeModelClient 耗尽抛错 → `outcome=="error"`，不抛到调用方）。
 
@@ -247,16 +247,16 @@
 - **修法**：schema_mismatch 且顶层键正确时，恢复提示附上 `derive_output_schema` 渲染的结构模板（**只有占位符，不含任何 ground-truth 值**）。
 - **验证**：`test_recovery_prompt_schema_mismatch_right_keys_wrong_shape` 扩展为断言提示含 `The required structure is:`、`<string>`，且不含 `GENE_ALPHA`（不泄漏答案）。
 
-## 29. 迁移到核心 agent：科学约束闸门接入 pico 主循环
+## 29. 迁移到核心 agent：科学约束闸门接入 kernel 主循环
 
-- **背景**：诊断产出的多数修复都在 `benchmarks/omicsbench/`（评测夹具），`pico` 核心一行未改（`git status` 可证）。真正可复用的是 `goaltree/scientific` 的 P1 编译 / P2 证据验证 / P3 定向纠偏。
+- **背景**：诊断产出的多数修复都在 `benchmarks/omicsbench/`（评测夹具），`kernel` 核心一行未改（`git status` 可证）。真正可复用的是 `goaltree/scientific` 的 P1 编译 / P2 证据验证 / P3 定向纠偏。
 - **接入方式**（新文件 `goaltree/scientific/gate.py`，`ScientificGate`）：
-  - `pico/agent_loop.py` 在 `run_steps` 开头按本轮 `user_message` 编译契约；**只有当指令含显式统计要求**（p / logFC / top-N / 多重检验校正）时闸门才启用，普通编码任务完全不受影响。
+  - `kernel/agent_loop.py` 在 `run_steps` 开头按本轮 `user_message` 编译契约；**只有当指令含显式统计要求**（p / logFC / top-N / 多重检验校正）时闸门才启用，普通编码任务完全不受影响。
   - `_execute_action` 里与 `CompletionGate.observe` 并列，把真实执行的 `run_shell` 命令记入证据（外部 observation 路径同样经过该函数，adapter 用法也被覆盖）。
   - 完成判定处（`completion.problem()` 之后）追加 `scientific.problem(final)`；命中则 emit `scientific_violation` 并注入一次定向纠偏，模型可继续用工具改正。
   - 纠偏额度 1 次（`max_corrections`），且只在**正面证据**下触发。
 - **避免误杀的机制**：新增 `VerificationResult.basis`（`positive` / `absence`）。「要求 adjusted p 但没在命令里看到校正」「没有答案文件」这类**缺失型**违规标记为 `absence`，闸门不据此拒绝完成——因为分析可能写在脚本文件里，沉默不是漂移的证据。adapter 侧仍按原语义使用全部 blocking 结果（行为不变）。
-- **开关**：`Pico(..., scientific_verification=True)`，默认开启（对普通任务无副作用）；`--` 亦可传 False 关闭。
+- **开关**：`Kernel(..., scientific_verification=True)`，默认开启（对普通任务无副作用）；`--` 亦可传 False 关闭。
 - **验证**：新增 `tests/test_scientific_gate.py` 6 例：普通指令不启用；正面 padj 选择被拒且只拒一次；原始 p 不拒；缺失型证据不拒；`agent.ask()` 端到端「拒一次→改正→通过」；关闭开关后不拒。
 - **诚实边界**：
   - 若漂移只发生在 `write_file` 写入的脚本里（命令只见 `python x.py`），闸门看不到 → **漏报**，不会误杀。
@@ -531,7 +531,7 @@
   - 本轮复探模型可用性：`glm-5.3-flashx` 与 `glm-5.3-flash` **均返回 429 / code 1113**，真实运行继续被阻塞（第 2 轮）。
   - 官方计分包结论（尝试获取，失败）：`pip index versions omicsbench` / `omicsbench-runner` 均无匹配发行版；本地源码副本 `tmp/omicsbench_upstream` 中 `omicsbench/grading.py` 只是 `_grading.*` 的再导出，`validate.py` 直接 `from ._grading.databases.lookup import ...`，而 `_grading/` 目录**整个缺失**（该副本也不是 git 仓库，无法从远端补取）。因此**官方计分无法运行**；本地能对齐的只有题目 JSON（`questions/bovine_imf_sf_preadipocyte_origin.json`）里的 grader 类型（`grouped_entity_set` / `multi_select_choice` / `multiple_choice`）、参数与 `ground_truth`。dev 分数仍是**近似实现**，不等于官方成绩。
 - **自动化测试结果**：`tests/test_omicsbench_adapter.py + test_omicsbench_scientific.py` → **80 passed**（覆盖 #1–#4、#6–#35）；四个相关套件（含 `test_verifier.py`、`test_scientific_gate.py`）在 #36–#45 后合计 **122 passed**；本轮（探针通用化 + `--recovery-attempts` 默认 3 + `timed_out` 标记 + #46 记录形状/字段类型 + #47 数值类型 + tolerance-aware dev + `content_diagnostics`（记录/基因集）+ 全节点失败可见性）新增 15 个用例后 **137 passed**。
-  - 全量 `pytest -q`（#36–#40 后，临时目录重定向到 D 盘）→ **1215 passed / 0 failed**（19m15s）；#41 之后同一命令 → **1215 passed / 1 failed**（19m49s）。失败是既有 flaky `tests/test_privacy.py::test_web_intake_persistence_masks_canary_without_losing_its_label`（`pico.web.RequestError: 任务不存在或服务已重启`），**单独复跑 2.34s 通过**；该用例在本轮三次全量中 2 次通过、1 次失败，与 #41 无关（未触碰 `pico/web.py`、`privacy`）。更早记录：默认临时目录（C:）时 **1189 passed / 16 failed**，全部为 `sqlite3.OperationalError: database or disk is full` 与 `privacy_state_unavailable`（C: 仅余 ~5GB）。
+  - 全量 `pytest -q`（#36–#40 后，临时目录重定向到 D 盘）→ **1215 passed / 0 failed**（19m15s）；#41 之后同一命令 → **1215 passed / 1 failed**（19m49s）。失败是既有 flaky `tests/test_privacy.py::test_web_intake_persistence_masks_canary_without_losing_its_label`（`kernel.web.RequestError: 任务不存在或服务已重启`），**单独复跑 2.34s 通过**；该用例在本轮三次全量中 2 次通过、1 次失败，与 #41 无关（未触碰 `kernel/web.py`、`privacy`）。更早记录：默认临时目录（C:）时 **1189 passed / 16 failed**，全部为 `sqlite3.OperationalError: database or disk is full` 与 `privacy_state_unavailable`（C: 仅余 ~5GB）。
   - 其后只新增了开发用 CLI 探针（`--inject-offmenu-choice` + 报告 `injected_probe` 字段），未改动判定逻辑；相关四套件复跑 **118 passed**，未再重复全量。
 - **未验证假设**：
   - 「增强机制提升正确率」——已在 node2+node3 做 A vs D 各 k=5（expR10/expR15）：两者 task_correct_mean 都是 0.9，且 D 组无任何 blocking，属空转对照，**不能据此声称有效或无效**。
@@ -562,5 +562,5 @@
 5. 下一步建议（未开工）：① （已完成本轮）把 `--recovery-attempts` 默认值从 2 提到 3（`experiment.py`/`smoke.py`；adapter 库层默认仍为 1）；② （已完成两次）用 #43 提示与 `--wrapup-after-tool-calls 8` 分别跑 node2/node3 自然条件（expR35/expR36）：**首轮漏写频率都没下降**（按节点：A 5→5→6、D 4→3→7），wrapup 阈值 8 只触发 1 次；结论是这一项属模型 tool-use 习惯，提示层收益有限，不建议再投资；③ 若要更强的结论，需要在**同口径**的另一题上复验（目前只有 bovine 是 unadjusted p；melanoma/kidney 均为 BH/Bonferroni，见 #42；本轮核查 adult_kidney 的 h5ad 数据在 HF 需授权（401），暂不可得）；④ 对 wall 接近预算的重节点（melanoma n6 约 300s/360s），可考虑把恢复预留从固定 30% 改为「至少够一次纠偏回合」（**评估后暂不做**：没有证据表明扩大预留能提高完成率，反而会挤压首轮；先改用 `timed_out` 标记收集可测数据）；⑤ （已完成）#44 的 Docker 后端可用后，可把 node2/node3 的自然条件对照（A vs D）整体搬到容器里重做，隔离「宿主 shim」这一变量；仍不能产出官方分数；⑥ （已完成本轮）#46：记录型答案（`differential_feature_set`）写成裸字符串的交付纠偏——expD11 复现缺陷（3/3 无纠偏）、expD12 修复后 3/3 形状修复；⑦ （已完成本轮）#47：数值答案写成字符串（`numeric_tolerance`）的交付纠偏——expD13 复现缺陷（3/3 无纠偏）、expD14 修复后 3/3 转数字，并按题目参数补了 tolerance-aware 的本地 dev（下界近似）；⑧ （已完成本轮）#48 边界确认：expD15（D 组）与 expD14（A 组）同型对比度错误各 1 次、正确率同为 2/3，科学管线无法验证分组定义，记录为已知边界；⑨ （已完成本轮）expD16 自然条件整题基线（melanoma 全 DAG、A、k=1）：n1 1.0、n2 内容按参数 3/3 匹配（dev 0 是精确判据所致）、n5 3/3+1 多余、n6 菜单内选错、n4 因 Ensembl↔HGNC 命名空间不一致答 0；已把 `content_diagnostics` 扩到 `gene_set`；⑩ （已完成本轮）整题 A vs D 扩到各 n=3（expD16+18 / expD17+19）：dev 均值 0.333 vs 0.400、wall 386s vs 479s；唯一明显差别是 n6（0/3 vs 2/3），不足以作有效性结论；⑪ （已完成本轮）n6 单点各 k=5（expD20/expD21）：A 3/5 vs D 1/5，方向与整题相反且 D 有 3 次无答案超时——**n6 单点受 360s 预算/延迟主导，不能用来判断 A/D**；下一步若要继续该问题，需把单点 wall 提到 ≥480s 或只做整题条件；⑫ （已完成本轮）bovine 整题自然条件 A/D 各 k=2（expD22/23）：A marker 0/2、D 2/2（node2/node3 两边全对）——n=2，不能作优劣结论；⑬ （已完成本轮）expD24/25 扩 n 时余额耗尽（flashx 也 429/1113），两轮作废；**真实运行在充值前无法继续**。
 4. （已完成）node2/node3 的 A vs D 各 k=5 对照：正确率相同，D 组无 blocking → 属空转对照。
 5. （已完成）#21：dev 明细区分 `wrong` / `wrong_off_menu`；prompt 仍与官方 renderer 一致，不改。
-6. （已完成）#29：科学约束闸门已接入 pico 主循环（默认开启、缺失型证据不误杀、消融路径显式关闭）。
+6. （已完成）#29：科学约束闸门已接入 kernel 主循环（默认开启、缺失型证据不误杀、消融路径显式关闭）。
 7. （已完成本轮）#7–#29 已修：schema 恢复 diff/结构模板、token 回填、跨节点 scope、异常隔离、deadline、瞬态重试、run 关闭、严格解析、报告诚实性、dev 明细、命令超时夹取、增量落盘、菜单外选项重写、脚本路径翻译、漂移判定收窄、恢复预算预留、核心闸门迁移。

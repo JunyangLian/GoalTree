@@ -9,13 +9,13 @@ import urllib.request
 
 import pytest
 
-from pico.extension_hub import ExtensionSettings, bundled_catalog, bundled_skill_text
-from pico.extensions import PolicyHooks, skill_catalog
-from pico.providers.clients import FakeModelClient
-from pico.runtime import Pico, SessionStore
-from pico.web import Workbench, RequestError, make_server
-from pico.workspace import WorkspaceContext
-from pico import mcp_connectors as mcp
+from kernel.extension_hub import ExtensionSettings, bundled_catalog, bundled_skill_text
+from kernel.extensions import PolicyHooks, skill_catalog
+from kernel.providers.clients import FakeModelClient
+from kernel.runtime import Kernel, SessionStore
+from kernel.web import Workbench, RequestError, make_server
+from kernel.workspace import WorkspaceContext
+from kernel import mcp_connectors as mcp
 
 
 def app(root, **kwargs):
@@ -24,7 +24,7 @@ def app(root, **kwargs):
 
 
 def agent(root):
-    return Pico(FakeModelClient([]), WorkspaceContext.build(root), SessionStore(root/'.pico/sessions'),
+    return Kernel(FakeModelClient([]), WorkspaceContext.build(root), SessionStore(root/'.kernel/sessions'),
                 harness_profile='workbench', approval_policy='auto', max_depth=0)
 
 
@@ -58,11 +58,11 @@ def test_catalog_and_settings_are_workspace_scoped_integrity_checked_and_on_dema
 def test_toggles_cannot_install_or_introduce_endpoints(tmp_path, group, key, value):
     with pytest.raises(ValueError):
         ExtensionSettings(tmp_path).change(group, key, value, 0)
-    assert not (tmp_path/'.pico/extensions.json').exists()
+    assert not (tmp_path/'.kernel/extensions.json').exists()
 
 
 def test_manifest_tampering_is_rejected_and_licenses_shipped(tmp_path, monkeypatch):
-    from pico import extension_hub as hub
+    from kernel import extension_hub as hub
     for row in bundled_catalog():
         directory = hub.SKILL_ROOT/row['id']
         assert hashlib.sha256((directory/'SKILL.md').read_bytes()).hexdigest() == row['sha256']
@@ -87,13 +87,13 @@ def test_view_does_not_probe_and_templates_do_not_claim_connection(tmp_path, mon
     servers = {s['id']:s for s in view['mcp']}
     assert servers['playwright']['status'] == 'template' and not servers['playwright']['supported']
     assert servers['context7']['status'] == 'network_disabled'
-    assert not (tmp_path/'.pico/extension-checks.json').exists()
+    assert not (tmp_path/'.kernel/extension-checks.json').exists()
     assert '@latest' in web.extension_hub.preview('mcp', 'playwright')['content']
     with pytest.raises(ValueError): web.extension_hub.probe('playwright')
 
 
 def test_learned_and_repository_skills_remain_scoped_and_read_only(tmp_path):
-    from pico.evolution import EvolutionStore
+    from kernel.evolution import EvolutionStore
     web = app(tmp_path)
     first = web.goals.action({'action':'create_goal','title':'First'})
     second = web.goals.action({'action':'create_goal','title':'Second'})
@@ -104,7 +104,7 @@ def test_learned_and_repository_skills_remain_scoped_and_read_only(tmp_path):
         'acceptance':'verified report'},[source['id']],**scope)
     skill_dir = tmp_path/'.codetrail/skills/private';skill_dir.mkdir(parents=True)
     (skill_dir/'SKILL.md').write_text('---\ndescription: private workflow\n---\nDo not disclose')
-    (tmp_path/'.pico/policy.json').write_text(json.dumps({'protected_paths':['.codetrail/skills/private']}))
+    (tmp_path/'.kernel/policy.json').write_text(json.dumps({'protected_paths':['.codetrail/skills/private']}))
     ids = [s['id'] for s in web.extension_hub.view(scope)['skills']]
     assert row['id'] in ids and 'private' not in ids
     other_scope = web.learning_scope({'goal_id':second['id']})
@@ -147,7 +147,7 @@ def test_skill_and_hosted_tool_gates_preserve_policy(tmp_path, monkeypatch):
     monkeypatch.setattr(mcp.HostedMCP,'call',lambda self,tool,args:{'text':'external untrusted docs'})
     assert a.execute_tool('mcp_call', args).metadata['tool_status'] == 'ok'
     assert a.capabilities.extension_context()['mcp']['context7']['query-docs']['arguments']['libraryId'] == 'str'
-    (tmp_path/'.pico/policy.json').write_text(json.dumps({'deny_tools':['mcp_call']}))
+    (tmp_path/'.kernel/policy.json').write_text(json.dumps({'deny_tools':['mcp_call']}))
     assert a.execute_tool('mcp_call', args).metadata['tool_error_code'] == 'policy_hook_denied'
 
 
@@ -176,7 +176,7 @@ def test_http_serves_hub_and_requires_csrf_on_workspace_settings(tmp_path):
         req = urllib.request.Request(base+'/api/extensions',data=data,headers={'Content-Type':'application/json'})
         with pytest.raises(urllib.error.HTTPError) as error: urllib.request.urlopen(req)
         assert error.value.code == 403
-        req.add_header('X-Pico-Token',web.csrf)
+        req.add_header('X-Kernel-Token',web.csrf)
         with urllib.request.urlopen(req) as response: assert json.load(response)['revision'] == 1
         req.add_header('Origin','https://evil.example')
         with pytest.raises(urllib.error.HTTPError) as error: urllib.request.urlopen(req)
@@ -302,7 +302,7 @@ def test_new_hosted_tools_match_discovered_protocol_names():
 
 
 def test_brand_assets_are_local_packaged_and_bounded(tmp_path):
-    from pico.web import ASSETS
+    from kernel.web import ASSETS
     view=app(tmp_path).extension_hub.view()
     for row in view['plugins']+view['skills']+view['mcp']:
         assert row['icon_url'].startswith('/icons/')

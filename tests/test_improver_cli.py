@@ -2,11 +2,11 @@ import json
 import threading
 import pytest
 
-from pico.improver_cli import main
-from pico.improver import ImproverStore
-from pico.flywheel import FlywheelStore
-from pico.web import Workbench
-from pico.providers.clients import FakeModelClient
+from kernel.improver_cli import main
+from kernel.improver import ImproverStore
+from kernel.flywheel import FlywheelStore
+from kernel.web import Workbench
+from kernel.providers.clients import FakeModelClient
 
 
 def test_cli_freezes_shows_audits_and_does_not_enable_export_by_default(tmp_path,capsys):
@@ -35,8 +35,8 @@ def test_copied_improver_database_cannot_change_workspace_ownership(tmp_path):
     import shutil
     source=tmp_path/'source';target=tmp_path/'target'
     store=ImproverStore(source);store.prepare('feedback-minimization-v1')
-    (target/'.pico/improver').mkdir(parents=True)
-    shutil.copyfile(store.path,target/'.pico/improver/proposals.sqlite3')
+    (target/'.kernel/improver').mkdir(parents=True)
+    shutil.copyfile(store.path,target/'.kernel/improver/proposals.sqlite3')
     with pytest.raises(ValueError,match='another workspace'):ImproverStore(target)
 
 
@@ -64,4 +64,4 @@ def test_offline_demo_inside_a_git_parent_pins_the_selected_workspace(tmp_path):
     report=json.loads((output/'report.json').read_text('utf-8'))
     assert report['metrics']['runs']==3 and report['metrics']['verified_runs']==0
     assert report['external_model_calls']==0 and report['human_decision'] is None
-    assert not (tmp_path/'.pico').exists()
+    assert not (tmp_path/'.kernel').exists()

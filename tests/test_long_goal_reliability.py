@@ -4,12 +4,12 @@ from unittest.mock import patch
 
 import pytest
 
-from pico.goals import GoalStore,GoalError
-from pico.continuity import select_events
-from pico.retrieval import RepositoryIndex
-from pico.evolution import EvolutionStore
-from pico.native_context import NativeContextBudget,protocol_groups
-from pico.providers.native_tools import NativeToolConversation
+from kernel.goals import GoalStore,GoalError
+from kernel.continuity import select_events
+from kernel.retrieval import RepositoryIndex
+from kernel.evolution import EvolutionStore
+from kernel.native_context import NativeContextBudget,protocol_groups
+from kernel.providers.native_tools import NativeToolConversation
 
 
 def setup(root):
@@ -89,7 +89,7 @@ def test_dependency_becoming_active_during_run_cannot_be_reported_as_accepted(tm
 
 
 def test_current_contract_cannot_be_silently_cut_when_mandatory_context_is_too_large(tmp_path):
-    from pico.native_context import ContextBudgetExceeded
+    from kernel.native_context import ContextBudgetExceeded
     store,goal,first,second=setup(tmp_path);accept(store,first)
     edit(store,second,constraints='不可删除的用户限制。'*150)
     context=store.context(store.binding(goal['id'],second['id'],'execute'))
@@ -101,11 +101,11 @@ def test_current_contract_cannot_be_silently_cut_when_mandatory_context_is_too_l
 
 def test_compacted_history_exposes_exact_pointer_omissions_under_small_remaining_budget():
     from test_long_task_context import turn
-    from pico.tools import BASE_TOOL_SPECS
+    from kernel.tools import BASE_TOOL_SPECS
     conversation=NativeToolConversation(BASE_TOOL_SPECS,'rules','do not modify tests',None)
     conversation.context_state={'verification':{'status':'failed'}}
     for index in range(12):turn(conversation,index,'line evidence '*600)
-    from pico.native_context import encoded_size
+    from kernel.native_context import encoded_size
     payload={'max_tokens':1024,**conversation.payload()}
     base={**payload,'messages':payload['messages'][:3]+payload['messages'][-2:]}
     conversation.context_budget=NativeContextBudget(encoded_size(base)+500,65536)
@@ -146,8 +146,8 @@ def test_compaction_preserves_early_relevant_evidence_instead_of_recent_noise():
 
 def test_last_mile_context_reduction_keeps_early_critical_read_pointer():
     from test_long_task_context import turn
-    from pico.native_context import encoded_size
-    from pico.tools import BASE_TOOL_SPECS
+    from kernel.native_context import encoded_size
+    from kernel.tools import BASE_TOOL_SPECS
     conversation=NativeToolConversation(BASE_TOOL_SPECS,'rules','inspect file0.py receipt',None)
     conversation.context_state={'verification':{'status':'failed'}}
     for i in range(12):turn(conversation,i,'line evidence '*600+f'\nEvidence ID: ev_{i:032x}')
@@ -162,10 +162,10 @@ def test_last_mile_context_reduction_keeps_early_critical_read_pointer():
 
 
 def test_invalid_unbound_planning_is_rejected_before_collaboration_approval(tmp_path):
-    from pico.providers.clients import FakeModelClient
-    from pico.runtime import Pico,SessionStore
-    from pico.workspace import WorkspaceContext
-    agent=Pico(FakeModelClient([]),WorkspaceContext.build(tmp_path),SessionStore(tmp_path/'.pico/sessions'),
+    from kernel.providers.clients import FakeModelClient
+    from kernel.runtime import Kernel,SessionStore
+    from kernel.workspace import WorkspaceContext
+    agent=Kernel(FakeModelClient([]),WorkspaceContext.build(tmp_path),SessionStore(tmp_path/'.kernel/sessions'),
                harness_profile='workbench',approval_policy='ask')
     agent.goal_binding={'mode':'assistant','goal_id':''}
     agent.goal_planner=lambda steps:pytest.fail('invalid planning must not mutate state')
@@ -176,7 +176,7 @@ def test_invalid_unbound_planning_is_rejected_before_collaboration_approval(tmp_
 
 
 def test_incremental_index_reuses_parsing_but_detects_same_size_content_and_revoked_paths(tmp_path):
-    from pico import retrieval
+    from kernel import retrieval
     source=tmp_path/'a.py';source.write_text('def old(): return 1')
     allowed=[True];index=RepositoryIndex(tmp_path,path_filter=lambda p:allowed[0])
     with patch.object(retrieval,'chunk_file',wraps=retrieval.chunk_file) as chunk:

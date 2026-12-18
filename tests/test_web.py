@@ -5,27 +5,27 @@ import urllib.request
 
 import pytest
 
-from pico.providers.clients import FakeModelClient
-from pico.runtime import Pico, SessionStore
-from pico.web import RequestError, Workbench, make_server
-from pico.workspace import WorkspaceContext
+from kernel.providers.clients import FakeModelClient
+from kernel.runtime import Kernel, SessionStore
+from kernel.web import RequestError, Workbench, make_server
+from kernel.workspace import WorkspaceContext
 
 
 @pytest.fixture
 def make_app(tmp_path, monkeypatch):
     workspace = WorkspaceContext(str(tmp_path), str(tmp_path), "main", "main", "clean", [], {})
     monkeypatch.setattr(WorkspaceContext, "build", lambda *args, **kwargs: workspace)
-    monkeypatch.setenv("PICO_PROVIDER", "openai")
-    monkeypatch.setenv("PICO_OPENAI_API_KEY", "web-test-private-key")
+    monkeypatch.setenv("KERNEL_PROVIDER", "openai")
+    monkeypatch.setenv("KERNEL_OPENAI_API_KEY", "web-test-private-key")
 
     def create(outputs):
         def factory(session_id, policy, max_steps):
             options = dict(
                 model_client=FakeModelClient(list(outputs)), workspace=workspace,
-                session_store=SessionStore(tmp_path / ".pico/sessions"),
+                session_store=SessionStore(tmp_path / ".kernel/sessions"),
                 approval_policy=policy, max_steps=max_steps, read_only=policy == "never",
             )
-            return Pico.from_session(session_id=session_id, **options) if session_id else Pico(**options)
+            return Kernel.from_session(session_id=session_id, **options) if session_id else Kernel(**options)
         return Workbench(tmp_path, factory=factory)
     return create
 
@@ -37,9 +37,9 @@ def finish(task):
 
 
 def test_model_output_budget_can_be_configured_without_a_key_in_browser(tmp_path,monkeypatch):
-    monkeypatch.setenv('PICO_PROVIDER','openai')
-    monkeypatch.setenv('PICO_MAX_NEW_TOKENS','8192')
-    monkeypatch.setenv('PICO_OPENAI_API_KEY','local-web-fake-key')
+    monkeypatch.setenv('KERNEL_PROVIDER','openai')
+    monkeypatch.setenv('KERNEL_MAX_NEW_TOKENS','8192')
+    monkeypatch.setenv('KERNEL_OPENAI_API_KEY','local-web-fake-key')
     app=Workbench(tmp_path)
     assert app.config()['max_new_tokens']==8192
     assert app._build_agent(None,'never',2).max_new_tokens==8192
@@ -199,12 +199,12 @@ def test_http_assets_and_mutation_protection(make_app):
         for path in ("/.env", "/api/sessions/..%2fsecret"):
             with pytest.raises(urllib.error.HTTPError):
                 opener.open(url + path)
-        for headers in ({}, {"X-Pico-Token": config["csrf"], "Origin": "https://untrusted.example"}):
+        for headers in ({}, {"X-Kernel-Token": config["csrf"], "Origin": "https://untrusted.example"}):
             request = urllib.request.Request(url + "/api/tasks", data=b'{"prompt":"test"}', headers=headers)
             with pytest.raises(urllib.error.HTTPError) as exc:
                 opener.open(request)
             assert exc.value.code == 403
-        request = urllib.request.Request(url + "/api/tasks", data=b'{"prompt":"test"}', headers={"X-Pico-Token": config["csrf"]})
+        request = urllib.request.Request(url + "/api/tasks", data=b'{"prompt":"test"}', headers={"X-Kernel-Token": config["csrf"]})
         result = json.loads(opener.open(request).read())
         assert finish(app.task(result["id"]))["status"] == "completed"
     finally:

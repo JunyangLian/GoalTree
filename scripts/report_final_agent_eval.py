@@ -13,8 +13,8 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
-from pico.evaluation.repair_suite import load_json,write_json,digest,inventory,verify_pristine,utcnow
-from pico.evaluation.seven_dimensions import run_metrics,aggregate_metrics
+from kernel.evaluation.repair_suite import load_json,write_json,digest,inventory,verify_pristine,utcnow
+from kernel.evaluation.seven_dimensions import run_metrics,aggregate_metrics
 from scripts.run_final_agent_eval import DEFAULT as BATCH,ASSETS,CONFIG,MODEL,check,events
 
 PUBLIC=ROOT/'benchmarks/results/final-agent-90-2026-10-25'
@@ -223,7 +223,7 @@ def write_report(report,per_task):
 
 def export_evidence(report):
     import os
-    from pico.config import _parse_env_line
+    from kernel.config import _parse_env_line
     secrets={v.encode() for k,v in os.environ.items() if any(w in k.upper() for w in ('API_KEY','TOKEN','SECRET','PASSWORD')) and len(v)>=8}
     for project in (ROOT,):
         for p in project.glob('.env*'):

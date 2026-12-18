@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from pico.retail_flow import (FAMILY, RetailFlowError, compile_retail_flow, execute_retail_flow,
+from kernel.retail_flow import (FAMILY, RetailFlowError, compile_retail_flow, execute_retail_flow,
                               policy_digest, rules_digest)
 
 RULES = {

@@ -1,5 +1,5 @@
 """Failure classification is deterministic and only reads host trace events."""
-from pico.failure_analysis import classify_trace
+from kernel.failure_analysis import classify_trace
 
 
 def test_model_failure_is_infrastructure():

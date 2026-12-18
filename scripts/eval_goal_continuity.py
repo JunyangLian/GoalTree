@@ -11,12 +11,12 @@ import time
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from pico.goals import GoalStore
-from pico.evolution import EvolutionStore
-from pico.retrieval import RepositoryIndex
-from pico.native_context import NativeContextBudget
-from pico.security import redact_text
-from pico.persistence import write_json_atomic
+from kernel.goals import GoalStore
+from kernel.evolution import EvolutionStore
+from kernel.retrieval import RepositoryIndex
+from kernel.native_context import NativeContextBudget
+from kernel.security import redact_text
+from kernel.persistence import write_json_atomic
 
 ASSETS=ROOT/'benchmarks/goal_continuity_v1'
 
@@ -27,7 +27,7 @@ def dump(path,value):
 
 
 def frozen_sources():
-    files=[p for folder in ('pico','goaltree','scripts','benchmarks/goal_continuity_v1') for p in (ROOT/folder).rglob('*')
+    files=[p for folder in ('kernel','goaltree','scripts','benchmarks/goal_continuity_v1') for p in (ROOT/folder).rglob('*')
            if p.is_file() and '__pycache__' not in p.parts and p.suffix in {'.py','.json','.svg','.png','.ico','.html','.css','.js'}]
     return {p.relative_to(ROOT).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(files)}
 
@@ -144,7 +144,7 @@ def main(argv=None):
         # Known usage is reported separately; one unknown response stops dispatch.
         if known_tokens+len(prompt.encode())+protocol['max_output_tokens']>protocol['known_token_limit']:
             slot['status']='budget_unstarted';dump(args.output/'slots.json',slots);break
-        from pico.providers.clients import OpenAICompatibleModelClient
+        from kernel.providers.clients import OpenAICompatibleModelClient
         client=OpenAICompatibleModelClient(protocol['model'],protocol['base_url'],key,protocol['temperature'],protocol['timeout_seconds'],'chat_completions')
         client.top_p=protocol['top_p'];client.network_route='direct';client.max_transport_attempts=1
         client.request_options={'thinking':protocol['thinking'],'reasoning_effort':protocol['reasoning_effort'],'response_format':{'type':'json_object'}}

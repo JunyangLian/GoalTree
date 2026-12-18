@@ -1,6 +1,6 @@
 import json
 from unittest.mock import patch
-from pico.providers.clients import OpenAICompatibleModelClient
+from kernel.providers.clients import OpenAICompatibleModelClient
 
 
 def test_siliconflow_nullable_reasoning_keeps_native_ids_and_does_not_fabricate_thoughts():

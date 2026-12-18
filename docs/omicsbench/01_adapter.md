@@ -3,7 +3,7 @@
 ## 目标
 
 不重写 GoalTree Agent，仅做薄适配：把官方 Runner 的逐轮协议接到 GoalTree 的
-`Pico.start_run(execute_actions=False)` + `AgentRun.step()` 上。
+`Kernel.start_run(execute_actions=False)` + `AgentRun.step()` 上。
 
 ## 复刻的官方协议（已对 `tmp/omicsbench_upstream` 源码核对）
 

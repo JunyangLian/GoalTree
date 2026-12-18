@@ -17,10 +17,10 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from pico.persistence import write_json_atomic
-from pico.providers.clients import OpenAICompatibleModelClient
-from pico.security import redact_artifact
-from pico.web import Workbench
+from kernel.persistence import write_json_atomic
+from kernel.providers.clients import OpenAICompatibleModelClient
+from kernel.security import redact_artifact
+from kernel.web import Workbench
 from scripts.glm_live_support import Budget, BudgetExceeded, RATES
 from scripts.run_goaltree_glm import load_key
 
@@ -34,7 +34,7 @@ def dump(path, value):
 
 def sources():
     files = []
-    for folder in ('pico', 'goaltree', 'scripts', 'tests', 'benchmarks/goal_stress_v1', 'benchmarks/goal_autonomy_v1'):
+    for folder in ('kernel', 'goaltree', 'scripts', 'tests', 'benchmarks/goal_stress_v1', 'benchmarks/goal_autonomy_v1'):
         files.extend(p for p in (ROOT / folder).rglob('*') if p.is_file() and '__pycache__' not in p.parts
                      and p.suffix in {'.py', '.json', '.txt', '.js', '.cjs', '.html', '.css', '.svg'})
     return {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(files)}

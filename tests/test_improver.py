@@ -5,15 +5,15 @@ from unittest.mock import patch
 
 import pytest
 
-from pico.improvement_cases import public_packet
-from pico.improver import ImproverStore,validate_proposal,MODEL,BASE_URL
-from pico.providers.clients import FakeModelClient,OpenAICompatibleModelClient
+from kernel.improvement_cases import public_packet
+from kernel.improver import ImproverStore,validate_proposal,MODEL,BASE_URL
+from kernel.providers.clients import FakeModelClient,OpenAICompatibleModelClient
 
 
 def proposal():
     return {'title':'Minimize feedback','hypothesis':'Original prose is duplicated in learning sources.',
         'changes':['Store a generic receipt for ordinary feedback.'],
-        'targets':['pico/learning_runtime.py','pico/flywheel.py'],
+        'targets':['kernel/learning_runtime.py','kernel/flywheel.py'],
         'validation':['Use an independently generated random marker, verify it is absent from learning sources.'],
         'risks':['Historical local records still follow their original retention policy.'],
         'rollback':'Operator may revert the candidate after checking its privacy consequences.',

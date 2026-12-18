@@ -6,9 +6,9 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from pico.evaluation.process_scenario import start, advance
-from pico.evaluation.repair_suite import load_json, digest, write_json
-from pico.knowledge import KnowledgeStore
+from kernel.evaluation.process_scenario import start, advance
+from kernel.evaluation.repair_suite import load_json, digest, write_json
+from kernel.knowledge import KnowledgeStore
 
 
 def check(assets, output):

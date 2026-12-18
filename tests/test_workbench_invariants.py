@@ -6,16 +6,16 @@ import subprocess
 import sys
 import time
 
-from pico.completion import CompletionGate
-from pico.providers.clients import FakeModelClient
-from pico.providers.native_tools import NativeToolConversation
-from pico.runtime import Pico, SessionStore
-from pico.web import RequestError, Workbench, Task
-from pico.workspace import WorkspaceContext
+from kernel.completion import CompletionGate
+from kernel.providers.clients import FakeModelClient
+from kernel.providers.native_tools import NativeToolConversation
+from kernel.runtime import Kernel, SessionStore
+from kernel.web import RequestError, Workbench, Task
+from kernel.workspace import WorkspaceContext
 
 
 def make(root, **kwargs):
-    return Pico(FakeModelClient([]),WorkspaceContext.build(root,repo_root_override=root),SessionStore(root/'.pico/sessions'),
+    return Kernel(FakeModelClient([]),WorkspaceContext.build(root,repo_root_override=root),SessionStore(root/'.kernel/sessions'),
                 harness_profile='workbench',approval_policy='auto',max_depth=0,**kwargs)
 
 
@@ -27,7 +27,7 @@ def test_protected_source_never_enters_recursive_tools_or_evidence(tmp_path):
     original=a.execute_tool('read_file',{'path':'confidential.py'})
     record=a.memory.knowledge.propose(marker,'fact:private',['confidential.py'])
     a.memory.knowledge.activate(record['id'],1,reviewer='fixture_operator')
-    (tmp_path/'.pico/policy.json').write_text(json.dumps({'protected_paths':['confidential.py']}))
+    (tmp_path/'.kernel/policy.json').write_text(json.dumps({'protected_paths':['confidential.py']}))
     for name,args in [('search',{'pattern':'PRIVATE|private_contract','path':'.'}),
                       ('code_search',{'query':'private_contract'}),('symbol_info',{'name':'private_contract'}),
                       ('find_evidence',{'query':marker}),('recall_evidence',{'evidence_id':original.metadata['evidence_id']})]:
@@ -41,7 +41,7 @@ def test_document_mcp_respects_hardlink_and_current_policy(tmp_path):
     docs=tmp_path/'docs';docs.mkdir();os.link(outside,docs/'leak.md')
     (tmp_path/'README.md').write_text('PROTECTED_DOCUMENT_123')
     a=make(tmp_path)
-    (tmp_path/'.pico/policy.json').write_text(json.dumps({'protected_paths':['README.md']}))
+    (tmp_path/'.kernel/policy.json').write_text(json.dumps({'protected_paths':['README.md']}))
     assert 'OUTSIDE_CANARY' not in a.execute_tool('mcp_docs',{'query':'OUTSIDE_CANARY'}).content
     assert 'PROTECTED_DOCUMENT' not in a.execute_tool('mcp_docs',{'query':'PROTECTED_DOCUMENT'}).content
 
@@ -139,7 +139,7 @@ def test_restart_keeps_the_expired_approval_visible(tmp_path):
 def test_restart_loads_snapshot_without_resumed_by(tmp_path):
     def model():
         x=FakeModelClient([]);x.model='offline-fixture';return x
-    tasks=tmp_path/'.pico/web/tasks';tasks.mkdir(parents=True)
+    tasks=tmp_path/'.kernel/web/tasks';tasks.mkdir(parents=True)
     (tasks/'legacytask.json').write_text(json.dumps({
         'id':'legacytask','prompt':'old run','status':'running','run_id':'run-old',
         'events':[]}),encoding='utf-8')
@@ -149,7 +149,7 @@ def test_restart_loads_snapshot_without_resumed_by(tmp_path):
 
 
 def test_expire_unstarted_keeps_a_live_host_approval(tmp_path):
-    from pico.operations import OperationJournal
+    from kernel.operations import OperationJournal
     journal=OperationJournal(tmp_path)
     operation,_=journal.begin('write_file',{'path':'app.py','content':'v2'},{},'session','run')
     # This process owns the row, so a concurrent web host must not expire it.
@@ -227,9 +227,9 @@ def test_native_resume_request_carries_change_evidence_under_prefix_pressure(tmp
     notes = tmp_path / 'notes.md'
     notes.write_text('# 笔记\n\n状态：草稿\n', encoding='utf-8')
     freshness = hashlib.sha256(notes.read_bytes()).hexdigest()
-    store = SessionStore(tmp_path / '.pico/sessions')
+    store = SessionStore(tmp_path / '.kernel/sessions')
     workspace = WorkspaceContext.build(tmp_path, repo_root_override=tmp_path)
-    agent = Pico(FakeModelClient([]), workspace, store, harness_profile='workbench',
+    agent = Kernel(FakeModelClient([]), workspace, store, harness_profile='workbench',
                  approval_policy='auto', max_depth=0)
     agent.session['checkpoints'] = {
         'current_id': 'ckpt_native',
@@ -259,7 +259,7 @@ def test_native_resume_request_carries_change_evidence_under_prefix_pressure(tmp
                 {'choices': [{'message': {'content': 'done'}}]}, {})
 
     client = NativeFixture()
-    resumed = Pico.from_session(model_client=client, workspace=workspace,
+    resumed = Kernel.from_session(model_client=client, workspace=workspace,
                                 session_store=store, session_id=agent.session['id'],
                                 approval_policy='auto', harness_profile='workbench',
                                 max_depth=0)
@@ -282,7 +282,7 @@ def test_native_resume_request_carries_change_evidence_under_prefix_pressure(tmp
 def test_read_only_paths_are_readable_but_not_editable(tmp_path):
     (tmp_path/'test_contract.py').write_text('protected acceptance')
     a=make(tmp_path)
-    (tmp_path/'.pico/policy.json').write_text(json.dumps({'read_only_paths':['test_contract.py']}))
+    (tmp_path/'.kernel/policy.json').write_text(json.dumps({'read_only_paths':['test_contract.py']}))
     assert a.execute_tool('read_file',{'path':'test_contract.py'}).metadata['tool_status']=='ok'
     assert a.execute_tool('write_file',{'path':'./test_contract.py','content':'changed'}).metadata['tool_error_code']=='policy_hook_denied'
 
@@ -301,7 +301,7 @@ def test_policy_revocation_stops_before_resending_context(tmp_path):
     original=a.tools['read_file']['run']
     def read(args):
         result=original(args)
-        (tmp_path/'.pico/policy.json').write_text(json.dumps({'protected_paths':['app.py']}))
+        (tmp_path/'.kernel/policy.json').write_text(json.dumps({'protected_paths':['app.py']}))
         return result
     a.tools['read_file']['run']=read
     a.ask('Inspect')
@@ -309,10 +309,10 @@ def test_policy_revocation_stops_before_resending_context(tmp_path):
 
 
 def test_sandbox_snapshot_uses_same_read_policy(tmp_path):
-    from pico.windows_sandbox import snapshot
+    from kernel.windows_sandbox import snapshot
     source=tmp_path/'source';source.mkdir();(source/'public.py').write_text('x=1');(source/'private.py').write_text('private')
     a=make(source)
-    (source/'.pico/policy.json').write_text(json.dumps({'protected_paths':['private.py']}))
+    (source/'.kernel/policy.json').write_text(json.dumps({'protected_paths':['private.py']}))
     destination=tmp_path/'copy'
     snapshot(source,destination,path_filter=a.capabilities.allowed_path)
     assert (destination/'public.py').exists() and not (destination/'private.py').exists()
@@ -321,7 +321,7 @@ def test_sandbox_snapshot_uses_same_read_policy(tmp_path):
 def test_memory_candidate_cannot_hash_forbidden_source(tmp_path):
     (tmp_path/'private.py').write_text('protected fixture')
     a=make(tmp_path)
-    (tmp_path/'.pico/policy.json').write_text(json.dumps({'protected_paths':['private.py']}))
+    (tmp_path/'.kernel/policy.json').write_text(json.dumps({'protected_paths':['private.py']}))
     result=a.execute_tool('memory_propose',{'text':'Candidate','key':'private','evidence_paths':json.dumps(['private.py'])})
     assert result.metadata['tool_status']=='error'
     with a.memory.knowledge.connect() as db:

@@ -1,7 +1,7 @@
 import json
 
 import pytest
-from pico.providers.deepseek_protocol import normalize_dsml_call
+from kernel.providers.deepseek_protocol import normalize_dsml_call
 
 
 def call(parameters,name='read_file',marker='｜｜DSML｜｜',wrapper='calls'):
@@ -60,7 +60,7 @@ def test_existing_tool_and_final_protocols_are_left_for_the_original_parser():
 @pytest.mark.parametrize('api_format',['anthropic','chat_completions'])
 def test_official_provider_normalizes_visible_calls_and_preserves_original_text(api_format):
     from unittest.mock import patch
-    from pico.providers.clients import AnthropicCompatibleModelClient,OpenAICompatibleModelClient
+    from kernel.providers.clients import AnthropicCompatibleModelClient,OpenAICompatibleModelClient
     text=call(parameter('path','a.py')+parameter('start','1',False))
     class Response:
         headers={'Content-Type':'application/json'}
@@ -79,7 +79,7 @@ def test_official_provider_normalizes_visible_calls_and_preserves_original_text(
 
 
 def test_other_provider_hosts_do_not_receive_deepseek_specific_conversion():
-    from pico.providers.clients import _normalize_provider_text
+    from kernel.providers.clients import _normalize_provider_text
     class Client:
         base_url='https://example.com/anthropic/v1'
         last_completion_metadata={}
@@ -88,11 +88,11 @@ def test_other_provider_hosts_do_not_receive_deepseek_specific_conversion():
 
 
 def test_normalized_call_still_goes_through_workspace_governance(tmp_path):
-    from pico import Pico,SessionStore,WorkspaceContext
-    from pico.providers.clients import FakeModelClient
+    from kernel import Kernel,SessionStore,WorkspaceContext
+    from kernel.providers.clients import FakeModelClient
     raw=call(parameter('path','../outside.py'))
     client=FakeModelClient([normalize_dsml_call(raw),'<final>Path was rejected</final>'])
-    agent=Pico(client,WorkspaceContext.build(tmp_path,repo_root_override=tmp_path),SessionStore(tmp_path/'.pico/sessions'))
+    agent=Kernel(client,WorkspaceContext.build(tmp_path,repo_root_override=tmp_path),SessionStore(tmp_path/'.kernel/sessions'))
     agent.ask('Read requested file')
     assert agent.current_task_state.tool_steps==1
     trace=agent.run_store.trace_path(agent.current_task_state).read_text(encoding='utf-8')

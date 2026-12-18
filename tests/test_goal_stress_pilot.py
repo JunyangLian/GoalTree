@@ -8,8 +8,8 @@ import pytest
 from scripts import eval_goal_stress as runner
 from scripts.verify_goal_stress import answer_object, evaluate_fields, verify
 from scripts.glm_live_support import BudgetExceeded
-from pico.providers.clients import FakeModelClient
-from pico.web import Workbench
+from kernel.providers.clients import FakeModelClient
+from kernel.web import Workbench
 
 
 def test_oracle_rejects_wrong_types_missing_fields_and_prose_success():
@@ -123,7 +123,7 @@ def test_real_workbench_turn_keeps_original_conversation_binding(tmp_path):
 
 @pytest.mark.parametrize('value', ['1', True, None])
 def test_wrong_revision_type_reports_parameter_error_without_mutating_state(tmp_path, value):
-    from pico.goals import GoalStore, GoalError
+    from kernel.goals import GoalStore, GoalError
     store = GoalStore(tmp_path)
     goal = store.action({'action': 'create_goal', 'title': 'version check'})
     before = store.read()
@@ -134,7 +134,7 @@ def test_wrong_revision_type_reports_parameter_error_without_mutating_state(tmp_
 
 
 def test_stale_integer_revision_still_keeps_cas_boundary(tmp_path):
-    from pico.goals import GoalStore, GoalError
+    from kernel.goals import GoalStore, GoalError
     store = GoalStore(tmp_path)
     goal = store.action({'action': 'create_goal', 'title': 'version check'})
     with pytest.raises(GoalError) as caught:

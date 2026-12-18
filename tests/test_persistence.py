@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 from unittest.mock import patch
 import pytest
-from pico.persistence import write_json_atomic, REPLACE_DELAYS
+from kernel.persistence import write_json_atomic, REPLACE_DELAYS
 
 
 def locked():
@@ -20,7 +20,7 @@ def test_transient_failure_recovers_without_deleting_target_or_exposing_state(tm
             assert target.read_text() == '{"old":true}'
             raise locked()
         return original(source, destination)
-    with patch.object(Path, 'replace', replace), patch('pico.persistence.time.sleep') as sleep:
+    with patch.object(Path, 'replace', replace), patch('kernel.persistence.time.sleep') as sleep:
         write_json_atomic(target, {'private': 'never log payload'})
     assert json.loads(target.read_text()) == {'private': 'never log payload'}
     events = [json.loads(l) for l in (tmp_path/'persistence.jsonl').read_text().splitlines()]
@@ -31,7 +31,7 @@ def test_transient_failure_recovers_without_deleting_target_or_exposing_state(tm
 
 def test_exhaustion_keeps_old_target_failed_temp_and_all_attempts(tmp_path):
     target = tmp_path/'state.json';target.write_text('original')
-    with patch.object(Path, 'replace', side_effect=locked()) as replace, patch('pico.persistence.time.sleep'):
+    with patch.object(Path, 'replace', side_effect=locked()) as replace, patch('kernel.persistence.time.sleep'):
         with pytest.raises(PermissionError):write_json_atomic(target, {'new':True})
     assert replace.call_count == len(REPLACE_DELAYS)+1
     assert target.read_text() == 'original'

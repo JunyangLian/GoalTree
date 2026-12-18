@@ -8,7 +8,7 @@ import re
 import sys
 
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
-from pico.evaluation.repair_suite import digest,load_json,write_json,utcnow
+from kernel.evaluation.repair_suite import digest,load_json,write_json,utcnow
 
 BATCHES=['deepseek-validation-2026-10-25','deepseek-validation-dsml-2026-10-25','deepseek-validation-thinking-2026-10-25']
 

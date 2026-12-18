@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from pico.inventory_flow import FAMILY, OUTPUTS, InventoryFlowError, compile_inventory_flow, execute_inventory_flow, policy_digest
+from kernel.inventory_flow import FAMILY, OUTPUTS, InventoryFlowError, compile_inventory_flow, execute_inventory_flow, policy_digest
 
 
 POLICY = "Verified replenishment rules"

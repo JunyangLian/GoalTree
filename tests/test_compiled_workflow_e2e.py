@@ -10,23 +10,26 @@ import json
 
 import pytest
 
-from pico import retail_admission
-from pico.compiled_runner import execute_compiled_workflow
-from pico.retail_samples import POLICY_JSON
-from pico.workflow_compiler import (
+from kernel import retail_admission
+from kernel.compiled_runner import execute_compiled_workflow
+from kernel.retail_samples import POLICY_JSON
+from kernel.workflow_compiler import (
     COMPILED_KIND,
+    CompiledWorkflowError,
     admit_compiled_workflow,
+    build_compiler_prompt,
     compile_compiled_workflow,
+    normalize_demonstrations,
     teacher_compile_workflow,
     teacher_repair_drift,
 )
-from pico.workflow_sandbox import (
+from kernel.workflow_sandbox import (
     SandboxExecutionError,
     SandboxValidationError,
     run_sandboxed_pipeline,
     validate_pipeline_code,
 )
-from pico.workflow_schema import validate_workflow
+from kernel.workflow_schema import validate_workflow
 
 
 # ---------------------------------------------------------------------------
@@ -64,7 +67,7 @@ def test_sandbox_rejects_path_traversal_and_timeout():
 
 # ---------------------------------------------------------------------------
 # 2. Brand-new unseen 11th family: Corporate Expense Reimbursement Audit
-#    (Zero expense logic exists anywhere in GoalTree's pico/ codebase!)
+#    (Zero expense logic exists anywhere in GoalTree's kernel/ codebase!)
 # ---------------------------------------------------------------------------
 EXPENSE_PIPELINE_V1 = """
 import json
@@ -460,3 +463,328 @@ def test_audit_policy_context_files_validation_and_passthrough():
     assert res["audit_summary"]["audits_run"] == 1
     payload = json.loads(captured[0].rsplit("\n\n", 1)[-1])
     assert "policy.json" in payload["reference_context"]
+
+
+def test_sandbox_allows_datetime_strptime_while_blocking_explicit_private_import():
+    from kernel.workflow_compiler import build_compiler_prompt
+
+    code = """
+from datetime import datetime
+
+def run(inputs, extracted):
+    dt = datetime.strptime("2026-12-15T10:30:00", "%Y-%m-%dT%H:%M:%S")
+    return {"status": "completed", "writes": {"date.txt": dt.strftime("%Y-%m-%d")}, "items": [], "invariants": [], "audit_targets": []}
+"""
+    res = run_sandboxed_pipeline(code, {}, {})
+    assert res["writes"]["date.txt"] == "2026-12-15"
+
+    with pytest.raises(SandboxValidationError):
+        validate_pipeline_code("import _strptime\ndef run(i, e):\n    return {'status':'completed','writes':{}}")
+
+    prompt = build_compiler_prompt(
+        family="generic_claims",
+        task_description="Classify insurance claims.",
+        demo_inputs={"claims.json": "[]"},
+        demo_expected_writes={"out.json": "{}"},
+        policy_files=("policy.json",),
+    )
+    assert "audit_context" in prompt
+    assert "context_files" in prompt
+    for leaked in ("retail", "after_sales", "refund", "manual_review", "invalid_quantity", "pence"):
+        assert leaked not in prompt.lower()
+
+
+def test_host_guardrail_blocks_clamping_explicit_out_of_policy_fact():
+    pipeline = """
+import json
+
+def run(inputs, extracted):
+    orders = json.loads(inputs["orders.json"])
+    item = (extracted.get("items") or [])[0]
+    qty = item["quantity"]
+    line_qty = orders[item["order_id"]]
+    if qty > line_qty:
+        decision, reason = "hold", "invalid_quantity"
+    else:
+        decision, reason = "refund", "within_policy"
+    return {
+        "status": "completed",
+        "writes": {"out.json": json.dumps({"decision": decision, "reason": reason, "quantity": qty})},
+        "items": [{
+            "item_id": item["order_id"],
+            "extracted_index": 0,
+            "source_text": "Please refund just 5 units of item O-1",
+            "audit_context": {"ordered_line_qty": line_qty},
+            "decision": decision,
+            "reason": reason,
+            "quantity": qty,
+        }],
+        "invariants": [],
+        "audit_targets": [],
+    }
+"""
+    spec = compile_compiled_workflow({
+        "kind": COMPILED_KIND,
+        "version": 1,
+        "family": "guardrail_anti_clamp",
+        "pinned_digests": {},
+        "pipeline_code": pipeline,
+        "extract_contract": {
+            "required": True,
+            "student_prompt": "Extract {order_id, quantity}.",
+            "item_schema": {"required_fields": ["order_id", "quantity"], "field_types": {"quantity": "pos_int"}},
+        },
+        "audit_policy": {
+            "check_invariants": True,
+            "high_risk_conditions": [{"name": "invalid_qty", "field": "reason", "eq": "invalid_quantity"}],
+            "sample_rate": 0.0,
+        },
+    })
+    inputs = {"orders.json": json.dumps({"O-1": 3})}
+
+    def student_fn(_prompt):
+        return json.dumps({"items": [{"order_id": "O-1", "quantity": 5}]})
+
+    def adversarial_teacher(prompt):
+        assert "AUDIT AUTHORITY BOUNDARY" in prompt
+        # Tries to clamp explicit user quantity 5 -> 3 and inject unauthorized decision/refund_pence
+        return json.dumps({
+            "verdict": "OVERRIDE",
+            "override_basis": "omitted_field_default",
+            "corrected_item": {"order_id": "O-1", "quantity": 3, "decision": "refund", "refund_pence": 300},
+            "drop_item": False,
+            "reason": "over_helpful_clamp",
+        })
+
+    res, trace = execute_compiled_workflow(spec, inputs, student_fn=student_fn, teacher_fn=adversarial_teacher)
+    assert res["status"] == "completed"
+    out = json.loads(res["writes"]["out.json"])
+    assert out == {"decision": "hold", "reason": "invalid_quantity", "quantity": 5}
+    assert res["audit_summary"]["audits_run"] == 1
+    assert res["audit_summary"]["overrides"] == 0
+    assert res["audit_summary"]["overrides_blocked"] == 1
+    audit_events = [t for t in trace if t.get("stage") == "semantic_audit"]
+    assert audit_events[0]["verdict"] == "OVERRIDE_BLOCKED_BY_HOST"
+    assert "explicit_source_fact_preserved" in audit_events[0]["block_reason"]
+
+
+def test_host_guardrail_allows_omitted_default_source_conflict_and_benign_drop():
+    pipeline = """
+import json
+
+def run(inputs, extracted):
+    mode = inputs["mode"]
+    source_text = inputs["source_text"]
+    items_in = extracted.get("items") or []
+    out_items = []
+    out_recs = []
+    for idx, it in enumerate(items_in):
+        out_items.append({
+            "item_id": it["order_id"],
+            "extracted_index": idx,
+            "source_text": source_text,
+            "audit_context": {"ordered_line_qty": 4, "rule": "default full line qty if omitted"},
+            "decision": "refund",
+            "quantity": it["quantity"],
+        })
+        out_recs.append({"order_id": it["order_id"], "quantity": it["quantity"], "refund_pence": it["quantity"] * 100})
+    return {
+        "status": "completed",
+        "writes": {"out.json": json.dumps(out_recs)},
+        "items": out_items,
+        "invariants": [],
+        "audit_targets": [],
+    }
+"""
+    spec = compile_compiled_workflow({
+        "kind": COMPILED_KIND,
+        "version": 1,
+        "family": "guardrail_allowed_cases",
+        "pinned_digests": {},
+        "pipeline_code": pipeline,
+        "extract_contract": {
+            "required": True,
+            "student_prompt": "Extract {order_id, quantity}.",
+            "item_schema": {"required_fields": ["order_id", "quantity"], "field_types": {"quantity": "pos_int"}, "allow_empty": True},
+        },
+        "audit_policy": {
+            "check_invariants": True,
+            "high_risk_conditions": [{"name": "all_refunds", "field": "decision", "eq": "refund"}],
+            "sample_rate": 0.0,
+        },
+    })
+
+    # 1) Omitted quantity default fill (1 -> 4) + strips unauthorized decision/refund_pence keys
+    res1, tr1 = execute_compiled_workflow(
+        spec,
+        {"mode": "omitted", "source_text": "Please refund my order O-100"},
+        student_fn=lambda _p: json.dumps({"items": [{"order_id": "O-100", "quantity": 1}]}),
+        teacher_fn=lambda _p: json.dumps({
+            "verdict": "OVERRIDE",
+            "override_basis": "omitted_field_default",
+            "corrected_item": {"order_id": "O-100", "quantity": 4, "decision": "reject", "refund_pence": 999999},
+            "drop_item": False,
+            "reason": "fill_omitted_default",
+        }),
+    )
+    assert json.loads(res1["writes"]["out.json"]) == [{"order_id": "O-100", "quantity": 4, "refund_pence": 400}]
+    assert res1["audit_summary"]["overrides"] == 1
+    assert res1["audit_summary"]["overrides_blocked"] == 0
+    ae1 = [t for t in tr1 if t.get("stage") == "semantic_audit"][0]
+    assert ae1["stripped_keys"] == ["decision", "refund_pence"]
+
+    # 2) Source conflict fix (2 -> 5 when text says 5 units)
+    res2, _ = execute_compiled_workflow(
+        spec,
+        {"mode": "conflict", "source_text": "Please refund 5 units from O-101"},
+        student_fn=lambda _p: json.dumps({"items": [{"order_id": "O-101", "quantity": 2}]}),
+        teacher_fn=lambda _p: json.dumps({
+            "verdict": "OVERRIDE",
+            "override_basis": "source_conflict",
+            "corrected_item": {"order_id": "O-101", "quantity": 5},
+            "drop_item": False,
+            "reason": "fix_source_conflict",
+        }),
+    )
+    assert json.loads(res2["writes"]["out.json"]) == [{"order_id": "O-101", "quantity": 5, "refund_pence": 500}]
+    assert res2["audit_summary"]["overrides"] == 1
+
+    # 3) Benign non-request drop (drop_item=True)
+    res3, _ = execute_compiled_workflow(
+        spec,
+        {"mode": "benign", "source_text": "Everything arrived safely, no refund needed!"},
+        student_fn=lambda _p: json.dumps({"items": [{"order_id": "O-102", "quantity": 1}]}),
+        teacher_fn=lambda _p: json.dumps({
+            "verdict": "OVERRIDE",
+            "override_basis": "benign_non_request",
+            "corrected_item": None,
+            "drop_item": True,
+            "reason": "benign_inquiry",
+        }),
+    )
+    assert json.loads(res3["writes"]["out.json"]) == []
+    assert res3["audit_summary"]["overrides"] == 1
+
+
+def test_sandbox_preserves_utf8_multilingual_inputs_and_outputs():
+    code = """
+import json
+
+def run(inputs, extracted):
+    msg = json.loads(inputs["messages.json"])["text"]
+    return {
+        "status": "completed",
+        "writes": {"out.json": json.dumps({"echo": msg, "unit": "组会"}, ensure_ascii=False)},
+        "items": [],
+        "invariants": [],
+        "audit_targets": [],
+    }
+"""
+    res = run_sandboxed_pipeline(code, {"messages.json": json.dumps({"text": "明天组会往后推一小时"}, ensure_ascii=False)}, {})
+    parsed = json.loads(res["writes"]["out.json"])
+    assert parsed == {"echo": "明天组会往后推一小时", "unit": "组会"}
+
+
+def test_multi_demonstration_compile_and_unified_budget():
+    demos = normalize_demonstrations(demonstrations=[
+        {
+            "demo_id": "d1",
+            "inputs": {"policy.json": EXPENSE_POLICY_V1, "receipts.json": json.dumps({"receipts": [{"id": "R1", "note": "Rail 450"}]})},
+            "task_prompt": "Audit receipts",
+            "delivered_status": "completed",
+            "delivered_writes": {"expense_audit.json": json.dumps({"reviews": {"R1": {"amount_cny": 450}}}, sort_keys=True)},
+            "verification": {"strict_pass": True, "score": 100.0},
+            "source": "teacher_demonstrate",
+        },
+        {
+            "demo_id": "d2",
+            "inputs": {"policy.json": EXPENSE_POLICY_V1, "receipts.json": json.dumps({"receipts": [{"id": "R2", "note": "Hotel 900"}]})},
+            "task_prompt": "Audit receipts",
+            "delivered_status": "completed",
+            "delivered_writes": {"expense_audit.json": json.dumps({"reviews": {"R2": {"amount_cny": 900}}}, sort_keys=True)},
+            "verification": {"strict_pass": True, "score": 100.0},
+            "source": "teacher_demonstrate",
+        },
+    ])
+    assert len(demos) == 2 and all(len(d["content_sha256"]) == 64 for d in demos)
+
+    prompt = build_compiler_prompt(family="generic_audit", task_description="Audit items.", demonstrations=demos)
+    assert "Verified demonstrations (2 cases)" in prompt
+    assert demos[0]["content_sha256"] in prompt
+
+    budget = {"max_candidates": 4, "used": 0, "history": []}
+    calls = {"n": 0}
+
+    def flaky_teacher(_p):
+        calls["n"] += 1
+        if calls["n"] < 3:
+            return "not-json"
+        spec = _make_expense_spec()
+        spec["family"] = "generic_audit"
+        return json.dumps(spec)
+
+    spec = teacher_compile_workflow(
+        flaky_teacher,
+        family="generic_audit",
+        task_description="Audit items.",
+        demonstrations=demos,
+        policy_files=("policy.json",),
+        max_attempts=4,
+        budget=budget,
+    )
+    assert budget["used"] == 3
+    assert len(budget["history"]) == 3
+    assert spec["family"] == "generic_audit"
+
+    # Remaining budget is only 1: second internal retry must stop cleanly at total cap=4
+    with pytest.raises(CompiledWorkflowError):
+        teacher_compile_workflow(
+            lambda _p: "bad",
+            family="generic_audit",
+            task_description="Audit items.",
+            demonstrations=demos,
+            max_attempts=3,
+            budget=budget,
+        )
+    assert budget["used"] == 4
+
+
+def test_admit_compiled_workflow_accepts_custom_semantic_verifier():
+    code = """
+import json
+
+def run(inputs, extracted):
+    return {
+        "status": "completed",
+        "writes": {"out.json": json.dumps({"records": [{"id": "B", "ev": ["S2"]}, {"id": "A", "ev": ["S1", "S2"]}]})},
+        "items": [], "invariants": [], "audit_targets": [],
+    }
+"""
+    spec = compile_compiled_workflow({
+        "kind": COMPILED_KIND,
+        "version": 1,
+        "family": "semantic_equiv_demo",
+        "pinned_digests": {},
+        "pipeline_code": code,
+        "extract_contract": {"required": False, "student_prompt": "", "item_schema": {}},
+        "audit_policy": {"check_invariants": False, "high_risk_conditions": [], "sample_rate": 0.0},
+    })
+
+    def semantic_verifier(case, result):
+        if result.get("status") != "completed":
+            return {"strict_pass": False, "score": 0.0, "checks": [{"name": "status", "passed": False, "detail": "not completed"}]}
+        doc = json.loads(result["writes"]["out.json"])
+        by_id = {r["id"]: set(r["ev"]) for r in doc["records"]}
+        ok = (set(by_id) == {"A", "B"}) and (by_id["A"] in ({"S1"}, {"S1", "S2"})) and (by_id["B"] in ({"S2"}, {"S1", "S2"}))
+        return {"strict_pass": ok, "score": 100.0 if ok else 0.0, "checks": [{"name": "equiv", "passed": ok, "detail": "ok"}]}
+
+    report = admit_compiled_workflow(
+        spec,
+        [{"id": "c1", "inputs": {}, "expected_status": "completed", "expected_writes": {"out.json": "{\"records\":[]}"}}],
+        student_fn=None,
+        case_verifier=semantic_verifier,
+    )
+    assert report["admitted"] is True
+    assert report["verifier_mode"] == "custom_verifier"
+    assert report["mean_score"] == 100.0
+    assert report["per_case"][0]["actual_writes"]["out.json"]

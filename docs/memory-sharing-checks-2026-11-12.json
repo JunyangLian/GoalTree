@@ -71,7 +71,7 @@
     "exit_code": 0,
     "elapsed_seconds": 804.26,
     "source_changes": [
-      "pico/web_assets/style.css"
+      "kernel/web_assets/style.css"
     ],
     "frozen_files": 325,
     "total": 930,
@@ -81,7 +81,7 @@
     "passed": 930
   },
   "line_ending_normalization": {
-    "path": "pico/web_assets/style.css",
+    "path": "kernel/web_assets/style.css",
     "before_bytes": 13788,
     "after_bytes": 13762,
     "difference_is_only_CRLF_to_LF": true,

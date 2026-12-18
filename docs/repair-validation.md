@@ -59,7 +59,7 @@
 在项目根目录启动其中一个：
 
 ```powershell
-python -X utf8 -m pico.web --cwd examples/repair-demo-pagination_boundaries --port 8767 --model-timeout 120 --verify-command "python -B -m unittest discover -v"
+python -X utf8 -m kernel.web --cwd examples/repair-demo-pagination_boundaries --port 8767 --model-timeout 120 --verify-command "python -B -m unittest discover -v"
 ```
 
 打开本机 8767 端口，将该案例 README 中的任务复制到输入框，选择逐步确认，预算可设 10。跨文件案例将 `--cwd` 换为对应目录。输入框的通用建议不会自动识别这两个新案例，应使用 README 中的准确任务。

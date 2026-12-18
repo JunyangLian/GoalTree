@@ -11,7 +11,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from pico.evaluation.repair_suite import digest, load_json, write_json, utcnow
+from kernel.evaluation.repair_suite import digest, load_json, write_json, utcnow
 
 
 def export(output):
@@ -65,8 +65,8 @@ def export(output):
         assert actual == expected
         history[name] = actual
     write_json(output/'historical-evidence-check.json', history, exclusive=True)
-    sources = [ROOT/'pico/providers/clients.py', ROOT/'tests/test_benchmark_program.py',
-        *[ROOT/'pico/evaluation'/n for n in ('public_benchmark.py', 'process_trace.py',
+    sources = [ROOT/'kernel/providers/clients.py', ROOT/'tests/test_benchmark_program.py',
+        *[ROOT/'kernel/evaluation'/n for n in ('public_benchmark.py', 'process_trace.py',
                                           'process_observer.py', 'process_scenario.py')],
         *[ROOT/'scripts'/n for n in ('prepare_public_benchmark.py', 'build_processbench_assets.py',
             'validate_processbench.py', 'export_processbench_dataset.py', 'bigmodel_benchmark_adapter.py',

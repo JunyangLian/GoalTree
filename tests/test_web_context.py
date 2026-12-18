@@ -3,9 +3,9 @@ import json
 import shutil
 import time
 import pytest
-from pico.web import Workbench
-from pico.providers.clients import FakeModelClient
-from pico.web_context import WebBudget, WebBudgetExceeded, TTL
+from kernel.web import Workbench
+from kernel.providers.clients import FakeModelClient
+from kernel.web_context import WebBudget, WebBudgetExceeded, TTL
 
 
 def agent(root, session='web-session'):
@@ -55,7 +55,7 @@ def test_cache_survives_next_turn_but_not_another_session(tmp_path,monkeypatch):
 def test_copied_database_cannot_authorize_web_evidence_in_another_workspace(tmp_path,monkeypatch):
     one,two=tmp_path/'one',tmp_path/'two';one.mkdir();two.mkdir()
     a=agent(one);transport(a,monkeypatch);page=json.loads(a.web_context.read(url='https://example.org/docs'))
-    (two/'.pico').mkdir();shutil.copyfile(one/'.pico/evidence.sqlite3',two/'.pico/evidence.sqlite3')
+    (two/'.kernel').mkdir();shutil.copyfile(one/'.kernel/evidence.sqlite3',two/'.kernel/evidence.sqlite3')
     b=agent(two)
     with pytest.raises(ValueError):b.web_context.read(page_id=page['page_id'])
     with pytest.raises(ValueError):b.evidence.get(page['page_id'],b.session['id'])
@@ -68,7 +68,7 @@ def test_refresh_and_expiry_preserve_the_old_snapshot_quote(tmp_path,monkeypatch
     two=json.loads(b.web_context.read(url='https://example.org/docs',refresh=1))
     assert two['page_id']!=one['page_id']
     assert json.loads(b.web_context.read(page_id=one['page_id']))['lines'][0]['text']=='Version one'
-    future=time.time()+TTL+1;monkeypatch.setattr('pico.web_context.time.time',lambda:future)
+    future=time.time()+TTL+1;monkeypatch.setattr('kernel.web_context.time.time',lambda:future)
     assert json.loads(b.web_context.read(page_id=one['page_id']))['stale']
     expired=json.loads(b.web_context.read(url='https://example.org/docs'))
     assert expired['cache']=='miss' and expired['page_id']!=two['page_id']
@@ -203,12 +203,12 @@ def test_web_followup_pointers_are_bounded_session_owned_and_not_page_bodies(tmp
     assert len(refs)==3 and refs[0]['page_id']==pages[-1]['page_id']
     assert 'BODY_NOT_FOR_AUTOMATIC_REPLAY' not in json.dumps(refs)
     assert agent(tmp_path,'other-session').web_context.references()==[]
-    future=time.time()+TTL+1;monkeypatch.setattr('pico.web_context.time.time',lambda:future)
+    future=time.time()+TTL+1;monkeypatch.setattr('kernel.web_context.time.time',lambda:future)
     assert agent(tmp_path).web_context.references()[0]['stale']
 
 
 def test_native_run_carries_verified_web_pointers_without_prior_assistant_claims(tmp_path,monkeypatch):
-    from pico.providers.native_tools import NativeToolConversation
+    from kernel.providers.native_tools import NativeToolConversation
     class Capture(FakeModelClient):
         supports_native_tools=True
         def begin_native_run(self,tools,context,request,verification_command):

@@ -7,8 +7,8 @@ import subprocess
 import sys
 
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
-from pico.windows_sandbox import run_verification,VERIFY
-from pico.evaluation.repair_suite import write_json,digest,utcnow
+from kernel.windows_sandbox import run_verification,VERIFY
+from kernel.evaluation.repair_suite import write_json,digest,utcnow
 
 
 def main():

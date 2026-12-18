@@ -8,7 +8,7 @@ from unittest.mock import patch
 import urllib.request
 
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
-from pico import web
+from kernel import web
 from scripts.run_final_agent_eval import client,CONFIG
 
 
@@ -19,7 +19,7 @@ def main():
     args=parser.parse_args()
     if not os.environ.get('SILICONFLOW_API_KEY'):parser.error('Set SILICONFLOW_API_KEY in the local process environment; no fallback key or model.')
     urllib.request.urlopen=urllib.request.build_opener(urllib.request.ProxyHandler({})).open
-    with patch('pico.web.load_project_env',return_value={}),patch('pico.web._build_model_client',side_effect=lambda args:client()),patch.dict(os.environ,{'PICO_SECRET_ENV_NAMES':'SILICONFLOW_API_KEY'}):
+    with patch('kernel.web.load_project_env',return_value={}),patch('kernel.web._build_model_client',side_effect=lambda args:client()),patch.dict(os.environ,{'KERNEL_SECRET_ENV_NAMES':'SILICONFLOW_API_KEY'}):
         app=web.Workbench(ROOT/'examples/final-eval-demo',verification_command=CONFIG['verification_command'],model_timeout=180,max_new_tokens=4096,shell_backend='host' if args.host_shell else 'appcontainer')
         server=web.make_server(app,0 if args.check else args.port)
         if args.check:

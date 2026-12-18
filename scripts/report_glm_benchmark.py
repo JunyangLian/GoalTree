@@ -13,9 +13,9 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from pico.evaluation.repair_suite import load_json, write_json, digest, utcnow
-from pico.evaluation.cross_agent import snapshot
-from pico.evaluation.process_trace import efficiency
+from kernel.evaluation.repair_suite import load_json, write_json, digest, utcnow
+from kernel.evaluation.cross_agent import snapshot
+from kernel.evaluation.process_trace import efficiency
 from scripts.run_glm_live_pilot import check
 from scripts.run_glm_benchmark import report
 from scripts.glm_live_support import Budget

@@ -9,7 +9,7 @@
     "zip_sha256": "7DCC820601E80E4E7CCD3C14040D3539C139CDD5E128E9E241E533F3485BF8E1",
     "zip_entries": 1280,
     "zip_top_level": ["GoalTree.exe", "_internal"],
-    "zip_excludes": [".env", ".pico", "results", "artifacts", "benchmarks", "tests", "docs", "scripts", "logs"]
+    "zip_excludes": [".env", ".kernel", "results", "artifacts", "benchmarks", "tests", "docs", "scripts", "logs"]
   },
   "environment": {
     "os": "Windows 10.0.22000",

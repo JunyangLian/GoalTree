@@ -11,9 +11,9 @@ import uuid
 import webbrowser
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from pico.providers.clients import OpenAICompatibleModelClient
-from pico.web import Workbench, make_server
-from pico.windows_sandbox import VERIFY
+from kernel.providers.clients import OpenAICompatibleModelClient
+from kernel.web import Workbench, make_server
+from kernel.windows_sandbox import VERIFY
 from workbench_demo_support import ScriptedRepairClient
 
 
@@ -22,7 +22,7 @@ def prepare(destination):
     if destination.exists():
         raise ValueError('Demo output must be a new directory; historical workspaces are never overwritten')
     shutil.copytree(Path(__file__).resolve().parents[1]/'examples/evolving-repo', destination)
-    internal = destination / '.pico'; internal.mkdir()
+    internal = destination / '.kernel'; internal.mkdir()
     (internal/'demo.json').write_text(json.dumps({'type':'codetrail-evolving-demo', 'workspace':str(destination),
         'acceptance_sha256':hashlib.sha256((destination/'test_directory.py').read_bytes()).hexdigest()}), encoding='utf-8')
     (internal/'policy.json').write_text(json.dumps({'read_only_paths':['test_directory.py','users.py','AGENTS.md','README.md','.codetrail']}), encoding='utf-8')
@@ -42,7 +42,7 @@ def main():
     args=parser.parse_args()
     if args.reuse_workspace:
         root=Path(args.output).resolve()
-        marker=json.loads((root/'.pico/demo.json').read_text('utf-8'))
+        marker=json.loads((root/'.kernel/demo.json').read_text('utf-8'))
         if (marker.get('type')!='codetrail-evolving-demo' or marker.get('workspace')!=str(root) or
                 hashlib.sha256((root/'test_directory.py').read_bytes()).hexdigest()!=marker['acceptance_sha256']):
             raise ValueError('Demo identity/acceptance changed; refusing implicit reset')

@@ -89,7 +89,7 @@
 | offline-final-replay/ | 最终代码的固定资产离线上下文重放，无额外模型调用 |
 | full-tests.log、full-test-summary.json | 为修复真实发现问题而中止的旧版全量回归，不计作通过 |
 | final-source-freeze.json、final-tests.log、final-tests.xml、final-test-summary.json | 最终版全量回归与源文件一致性 |
-| browser-workspace/.pico/runs/、web-before-rename.json | 真实网页模型轨迹及改名前状态 |
+| browser-workspace/.kernel/runs/、web-before-rename.json | 真实网页模型轨迹及改名前状态 |
 | web-state-checks.json、web-after-rename.json、web-renamed.png | 独立状态核对与实际截图 |
 | checks.json、wheels/、package-check.json | 本轮汇总及最终安装包/资源检查 |
 
@@ -103,4 +103,4 @@ python -X utf8 scripts/run_goaltree_glm.py --workspace artifacts/my-goaltree --p
 
 原批次的精确复现应使用其冻结源码与旧压缩器，而非后续修复后的当前源码。方法补充见[专项协议说明](goal-continuity-benchmark.md)。本轮没有推送GitHub，没有调整原有代码修复Benchmark成绩。
 
-旧压缩器与仓库提交`8ac141cba1b19d6fcf3ffbb77f8c6b91a592e6f2`的`pico/native_context.py`在统一换行后相同，可据此取得参考实现；精确字节哈希仍以本轮冻结副本为准。当前版可重放机制；旧批次所有模型输入已单独保存，不需要猜测或重构历史prompt。
+旧压缩器与仓库提交`8ac141cba1b19d6fcf3ffbb77f8c6b91a592e6f2`的`kernel/native_context.py`在统一换行后相同，可据此取得参考实现；精确字节哈希仍以本轮冻结副本为准。当前版可重放机制；旧批次所有模型输入已单独保存，不需要猜测或重构历史prompt。

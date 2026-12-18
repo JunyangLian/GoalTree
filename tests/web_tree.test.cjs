@@ -15,7 +15,7 @@ function harness(){
     setPointerCapture(){}
   }
   const elements=new Map(),timers=[];const sandbox={document:{getElementById(id){if(!elements.has(id))elements.set(id,new Element());return elements.get(id);},createElement:tag=>new Element(tag),createElementNS:(_,tag)=>new Element(tag)},setTimeout(fn){timers.push(fn);},fetch(){throw Error('Read-only visualization must not send requests');}};
-  vm.createContext(sandbox);vm.runInContext(fs.readFileSync(path.join(__dirname,'../pico/web_assets/tree.js'),'utf8'),sandbox);
+  vm.createContext(sandbox);vm.runInContext(fs.readFileSync(path.join(__dirname,'../kernel/web_assets/tree.js'),'utf8'),sandbox);
   return {view:sandbox.GoalTreeView,elements,timers,Element};
 }
 function node(id,parent,status='planned',extra={}){return {id,parent_id:parent,title:id,status,validity:status==='completed'?'fresh':'unknown',depends_on:[],...extra};}

@@ -5,8 +5,8 @@ import sys
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from pico.evaluation.repair_suite import SUITE,digest,install,load_json,verify_pristine,write_json
-from pico.evaluation.baseline_assets import verify_baseline_assets
+from kernel.evaluation.repair_suite import SUITE,digest,install,load_json,verify_pristine,write_json
+from kernel.evaluation.baseline_assets import verify_baseline_assets
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)

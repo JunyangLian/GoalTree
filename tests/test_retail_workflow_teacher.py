@@ -2,12 +2,12 @@ import json
 
 import pytest
 
-from pico.repeatable import RepeatableRunner, WorkflowStore
-from pico.retail_flow import (DEFAULT_RULES, FAMILY, compile_retail_flow,
+from kernel.repeatable import RepeatableRunner, WorkflowStore
+from kernel.retail_flow import (DEFAULT_RULES, FAMILY, compile_retail_flow,
                               execute_retail_flow, policy_digest, rules_digest)
-from pico.retail_samples import (DEMO_INPUTS, DEMO_ITEMS, DEMO_REVIEW,
+from kernel.retail_samples import (DEMO_INPUTS, DEMO_ITEMS, DEMO_REVIEW,
                                  NEW_INPUTS, NEW_ITEMS, TEACHER_RULES)
-from pico.workflow_schema import validate_workflow
+from kernel.workflow_schema import validate_workflow
 
 CUSTOM_RULE = "Always cite the source order line number when the same SKU repeats."
 

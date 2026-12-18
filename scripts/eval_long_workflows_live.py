@@ -13,7 +13,7 @@ from scripts.eval_goal_stress import Observer, dump, sources
 from scripts.eval_context_sharing_live import make_app, goal, consent
 from scripts.glm_live_support import RATES
 from scripts.run_goaltree_glm import load_key
-from pico.context_tokens import GLMTokenCounter
+from kernel.context_tokens import GLMTokenCounter
 
 PROTOCOL={'schema':'long-workflows-real-glm-v1','model':'glm-5.3-flash','base_url':'https://open.bigmodel.cn/api/paas/v4',
     'temperature':1,'top_p':.95,'native_wire_options':{'thinking':{'type':'enabled','clear_thinking':False},'reasoning_effort':'low'},

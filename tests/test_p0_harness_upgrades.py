@@ -5,15 +5,15 @@ import time
 
 import pytest
 
-from pico.context_tokens import GLMTokenCounter
-from pico.native_context import encoded_size
-from pico.providers.clients import FakeModelClient, OpenAICompatibleModelClient
-from pico.providers.native_tools import NativeToolConversation
-from pico.providers.streaming import read_chat_stream
-from pico.runtime import Pico, SessionStore
-from pico.tools import BASE_TOOL_SPECS
-from pico.workbench import Capabilities
-from pico.workspace import IGNORED_PATH_NAMES, WorkspaceContext
+from kernel.context_tokens import GLMTokenCounter
+from kernel.native_context import encoded_size
+from kernel.providers.clients import FakeModelClient, OpenAICompatibleModelClient
+from kernel.providers.native_tools import NativeToolConversation
+from kernel.providers.streaming import read_chat_stream
+from kernel.runtime import Kernel, SessionStore
+from kernel.tools import BASE_TOOL_SPECS
+from kernel.workbench import Capabilities
+from kernel.workspace import IGNORED_PATH_NAMES, WorkspaceContext
 
 
 def test_kv_cache_prefix_is_strictly_monotonic_across_five_turns():
@@ -87,8 +87,8 @@ def test_streaming_accepts_more_than_8_tool_calls_for_graceful_accept_retry():
 def test_native_mode_bypasses_legacy_12k_char_prompt_limit(tmp_path):
     model = FakeModelClient([])
     model.supports_native_tools = True
-    agent = Pico(model, WorkspaceContext.build(tmp_path, repo_root_override=tmp_path),
-                 SessionStore(tmp_path / '.pico/sessions'), max_steps=2)
+    agent = Kernel(model, WorkspaceContext.build(tmp_path, repo_root_override=tmp_path),
+                 SessionStore(tmp_path / '.kernel/sessions'), max_steps=2)
     long_prompt = '中文长需求描述' * 2200  # ~15,400 chars > legacy 12,000 char budget
     prompt, metadata = agent._build_prompt_and_metadata(long_prompt, native=True)
     assert len(prompt) > 12000
@@ -102,8 +102,8 @@ def test_snapshot_prunes_node_modules_and_uses_stat_cache(tmp_path):
     for i in range(50):
         (nm / f'dep_{i}.js').write_text('x' * 1000, encoding='utf-8')
     (tmp_path / 'app.py').write_text('print(1)\n', encoding='utf-8')
-    agent = Pico(FakeModelClient([]), WorkspaceContext.build(tmp_path, repo_root_override=tmp_path),
-                 SessionStore(tmp_path / '.pico/sessions'))
+    agent = Kernel(FakeModelClient([]), WorkspaceContext.build(tmp_path, repo_root_override=tmp_path),
+                 SessionStore(tmp_path / '.kernel/sessions'))
     snap1 = agent.capture_workspace_snapshot()
     assert list(snap1.keys()) == ['app.py']
     started = time.perf_counter()
@@ -116,16 +116,16 @@ def test_snapshot_prunes_node_modules_and_uses_stat_cache(tmp_path):
 def test_legacy_edit_preserves_crlf_line_endings(tmp_path):
     target = tmp_path / 'win.txt'
     target.write_bytes(b'line1\r\nold_val\r\nline3\r\n')
-    agent = Pico(FakeModelClient([]), WorkspaceContext.build(tmp_path, repo_root_override=tmp_path),
-                 SessionStore(tmp_path / '.pico/sessions'), approval_policy='auto')
+    agent = Kernel(FakeModelClient([]), WorkspaceContext.build(tmp_path, repo_root_override=tmp_path),
+                 SessionStore(tmp_path / '.kernel/sessions'), approval_policy='auto')
     caps = Capabilities(agent)
     caps.legacy_edit('patch_file', {'path': 'win.txt', 'old_text': 'old_val', 'new_text': 'new_val'})
     assert target.read_bytes() == b'line1\r\nnew_val\r\nline3\r\n'
 
 
 def test_repeated_tool_call_detects_ab_ab_alternating_loop(tmp_path):
-    agent = Pico(FakeModelClient([]), WorkspaceContext.build(tmp_path, repo_root_override=tmp_path),
-                 SessionStore(tmp_path / '.pico/sessions'))
+    agent = Kernel(FakeModelClient([]), WorkspaceContext.build(tmp_path, repo_root_override=tmp_path),
+                 SessionStore(tmp_path / '.kernel/sessions'))
     agent.session['history'] = [
         {'role': 'tool', 'name': 'read_file', 'args': {'path': 'a.py'}},
         {'role': 'tool', 'name': 'patch_file', 'args': {'path': 'a.py', 'old_text': 'x', 'new_text': 'y'}},

@@ -36,7 +36,7 @@ python scripts/audit_repair_regression_v2.py --output artifacts/recovery-v2-new 
 
 ```powershell
 python scripts/prepare_suite_demo.py --task boltons_isoparse --destination examples/new-recovery-demo
-python -m pico.web --cwd examples/new-recovery-demo --verify-command "python -B -m unittest discover -v" --model-timeout 180 --open
+python -m kernel.web --cwd examples/new-recovery-demo --verify-command "python -B -m unittest discover -v" --model-timeout 180 --open
 ```
 
 示例保留故障起点，准备脚本不复制参考补丁。无Key时可用 `scripts/replay_repair_demo.py` 在独立目录回放已保存的模型修复，明确标记为零次新模型运行。

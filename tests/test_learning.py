@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-from pico.evolution import EvolutionStore
-from pico.knowledge import KnowledgeStore
+from kernel.evolution import EvolutionStore
+from kernel.knowledge import KnowledgeStore
 
 
 MEMORY = {'text': '报告先确认听众和时长，再编写提纲。', 'conditions': '汇报准备任务；已有信息不重复询问。'}
@@ -133,7 +133,7 @@ def test_invalid_payload_secrets_and_internal_evidence_are_rejected(tmp_path):
     with pytest.raises(ValueError):
         observation(s, name='escape', evidence_paths=['../outside'])
     with pytest.raises(ValueError, match='Sensitive'):
-        observation(s, name='internal', evidence_paths=['.pico/memory/knowledge.sqlite3'])
+        observation(s, name='internal', evidence_paths=['.kernel/memory/knowledge.sqlite3'])
 
 
 def test_audit_detects_corruption_and_usage_is_idempotent(tmp_path):
@@ -152,14 +152,14 @@ def test_audit_detects_corruption_and_usage_is_idempotent(tmp_path):
 
 
 def test_runtime_recalls_scoped_memory_without_extra_model_calls(tmp_path):
-    from pico.providers.clients import FakeModelClient
-    from pico.runtime import Pico, SessionStore
-    from pico.workspace import WorkspaceContext
+    from kernel.providers.clients import FakeModelClient
+    from kernel.runtime import Kernel, SessionStore
+    from kernel.workspace import WorkspaceContext
     s = EvolutionStore(tmp_path)
     item = propose(s, observation(s))
     s.activate(item['id'], 1, reviewer='operator')
     model = FakeModelClient(['<final>已提供汇报提纲。</final>'])
-    agent = Pico(model, WorkspaceContext.build(tmp_path), SessionStore(tmp_path/'.pico/sessions'),
+    agent = Kernel(model, WorkspaceContext.build(tmp_path), SessionStore(tmp_path/'.kernel/sessions'),
                  harness_profile='workbench', max_depth=0)
     agent.goal_binding = {'goal_id': 'goal', 'task_id': 'task_c'}
     assert agent.ask('准备报告提纲') == '已提供汇报提纲。'
@@ -173,11 +173,11 @@ def test_runtime_recalls_scoped_memory_without_extra_model_calls(tmp_path):
 
 
 def test_real_glm_argument_failures_have_actionable_repair_and_no_side_effect(tmp_path):
-    from pico.providers.clients import FakeModelClient
-    from pico.providers.native_tools import NativeToolConversation
-    from pico.runtime import Pico, SessionStore
-    from pico.workspace import WorkspaceContext
-    agent = Pico(FakeModelClient([]), WorkspaceContext.build(tmp_path), SessionStore(tmp_path/'.pico/sessions'),
+    from kernel.providers.clients import FakeModelClient
+    from kernel.providers.native_tools import NativeToolConversation
+    from kernel.runtime import Kernel, SessionStore
+    from kernel.workspace import WorkspaceContext
+    agent = Kernel(FakeModelClient([]), WorkspaceContext.build(tmp_path), SessionStore(tmp_path/'.kernel/sessions'),
                  harness_profile='workbench', approval_policy='auto', max_depth=0)
     store = agent.capabilities.learning.store
     source = store.observe('actual-user', category='feedback', session_id=agent.session['id'],
@@ -203,12 +203,12 @@ def test_real_glm_argument_failures_have_actionable_repair_and_no_side_effect(tm
 
 
 def test_read_only_sources_anchor_learning_and_revocation_blocks_future_context(tmp_path):
-    from pico.providers.clients import FakeModelClient
-    from pico.runtime import Pico, SessionStore
-    from pico.workspace import WorkspaceContext
+    from kernel.providers.clients import FakeModelClient
+    from kernel.runtime import Kernel, SessionStore
+    from kernel.workspace import WorkspaceContext
     (tmp_path/'notes.txt').write_text('REPORT_UNIQUE_PRIVATE_FACT', encoding='utf-8')
-    agent = Pico(FakeModelClient(['<tool>{"name":"read_file","args":{"path":"notes.txt"}}</tool>', '<final>已读取。</final>']),
-                 WorkspaceContext.build(tmp_path), SessionStore(tmp_path/'.pico/sessions'), harness_profile='workbench',
+    agent = Kernel(FakeModelClient(['<tool>{"name":"read_file","args":{"path":"notes.txt"}}</tool>', '<final>已读取。</final>']),
+                 WorkspaceContext.build(tmp_path), SessionStore(tmp_path/'.kernel/sessions'), harness_profile='workbench',
                  approval_policy='auto', max_depth=0)
     agent.ask('查看报告资料')
     store = agent.capabilities.learning.store
@@ -217,7 +217,7 @@ def test_read_only_sources_anchor_learning_and_revocation_blocks_future_context(
     item = store.propose('memory', 'report', {'text': 'REPORT_UNIQUE_PRIVATE_FACT', 'conditions': '报告准备'},
                          [source['id']], scope='session', session_id=agent.session['id'])
     store.activate(item['id'], 1, reviewer='operator')
-    (tmp_path/'.pico/policy.json').write_text(json.dumps({'protected_paths': ['notes.txt']}), encoding='utf-8')
+    (tmp_path/'.kernel/policy.json').write_text(json.dumps({'protected_paths': ['notes.txt']}), encoding='utf-8')
     agent.model_client = FakeModelClient(['<final>当前资料访问受限。</final>'])
     agent.ask('报告准备')
     assert agent.session['working_state']['learning']['memories'] == []

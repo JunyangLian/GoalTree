@@ -6,12 +6,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from pico import search_mcp as mcp
-from pico.web import Workbench
-from pico.web_context import WebBudgetExceeded
-from pico.web_search import SearchUnavailable
-from pico.providers.clients import FakeModelClient
-from pico.workspace_manager import WorkspaceManager
+from kernel import search_mcp as mcp
+from kernel.web import Workbench
+from kernel.web_context import WebBudgetExceeded
+from kernel.web_search import SearchUnavailable
+from kernel.providers.clients import FakeModelClient
+from kernel.workspace_manager import WorkspaceManager
 
 
 SCHEMA={'type':'object','properties':{'query':{'type':'string'},'numResults':{'type':'number'},'objective':{'type':'string'}},'required':['query','objective'],'additionalProperties':False}

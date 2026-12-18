@@ -6,10 +6,10 @@ import urllib.error
 
 import pytest
 
-from pico.web import Workbench, RequestError, make_server
-from pico.providers.clients import FakeModelClient
-from pico.shared_memory import SharedMemoryRuntime, SharedMemoryStore
-from pico.extensions import PolicyChanged
+from kernel.web import Workbench, RequestError, make_server
+from kernel.providers.clients import FakeModelClient
+from kernel.shared_memory import SharedMemoryRuntime, SharedMemoryStore
+from kernel.extensions import PolicyChanged
 
 
 def setup(root, **kwargs):
@@ -155,7 +155,7 @@ def test_large_entries_are_omitted_whole_and_no_remote_embedding_is_used(tmp_pat
 
 
 def test_native_request_contains_shared_advisory_but_not_foreign_contracts(tmp_path):
-    from pico.providers.native_tools import NativeToolConversation
+    from kernel.providers.native_tools import NativeToolConversation
     class Native(FakeModelClient):
         supports_native_tools=True
         def __init__(self):super().__init__([]);self.sent=[]
@@ -185,7 +185,7 @@ def test_http_settings_require_csrf_and_bound_owner(tmp_path):
     opener=urllib.request.build_opener(urllib.request.ProxyHandler({}));url=f'http://127.0.0.1:{server.server_port}'
     data={'goal_id':a['id'],'session_id':a['chat_session_id'],'enabled':True,'revision':0}
     def post(token):
-        return opener.open(urllib.request.Request(url+'/api/memory-sharing',data=json.dumps(data).encode(),headers={'Content-Type':'application/json','X-Pico-Token':token}),timeout=5)
+        return opener.open(urllib.request.Request(url+'/api/memory-sharing',data=json.dumps(data).encode(),headers={'Content-Type':'application/json','X-Kernel-Token':token}),timeout=5)
     try:
         with pytest.raises(urllib.error.HTTPError) as denied:post('wrong')
         assert denied.value.code==403

@@ -9,8 +9,8 @@ import sys
 import zipfile
 
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
-from pico.evaluation.repair_suite import load_json,write_json,digest,utcnow
-from pico.evaluation.seven_dimensions import ratio
+from kernel.evaluation.repair_suite import load_json,write_json,digest,utcnow
+from kernel.evaluation.seven_dimensions import ratio
 from scripts.run_final_agent_eval import DEFAULT as BATCH,ASSETS,check,events
 from scripts.report_final_agent_eval import PUBLIC
 

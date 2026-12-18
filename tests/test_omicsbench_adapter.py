@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from pico import FakeModelClient, Pico, SessionStore, WorkspaceContext
+from kernel import FakeModelClient, Kernel, SessionStore, WorkspaceContext
 
 from benchmarks.omicsbench.adapter import OmicsBenchAdapter, classify_answer
 from benchmarks.omicsbench.env import MockEnvironment
@@ -167,10 +167,10 @@ def test_classify_answer_outcomes(synth_question):
 
 
 def _agent(tmp_path, outputs):
-    return Pico(
+    return Kernel(
         FakeModelClient(outputs),
         WorkspaceContext.build(tmp_path),
-        SessionStore(tmp_path / ".pico/sessions"),
+        SessionStore(tmp_path / ".kernel/sessions"),
         approval_policy="auto",
         max_depth=0,
     )
@@ -480,9 +480,9 @@ def test_drive_node_records_per_node_token_usage(tmp_path, synth_question):
             self._usage_totals["calls"] += 1
             return result
 
-    agent = Pico(UsageFake([write, "<final>done</final>"]),
+    agent = Kernel(UsageFake([write, "<final>done</final>"]),
                  WorkspaceContext.build(tmp_path),
-                 SessionStore(tmp_path / ".pico/sessions"),
+                 SessionStore(tmp_path / ".kernel/sessions"),
                  approval_policy="auto", max_depth=0)
     env = MockEnvironment()
     adapter = OmicsBenchAdapter(synth_question, env)
@@ -597,7 +597,7 @@ def test_step_loop_survives_model_exception(tmp_path, synth_question):
 
 
 def test_step_stops_after_valid_answer_within_action_batch(tmp_path, synth_question):
-    from pico.stepwise import AgentStep
+    from kernel.stepwise import AgentStep
 
     node = synth_question.node("n_de")
     good = {"marker_direction": [
@@ -695,7 +695,7 @@ def test_real_question_schema_and_options_no_ground_truth_leak():
 
 def test_run_question_isolates_node_exception(tmp_path, synth_question):
     """One node's setup failure must not abort the remaining nodes."""
-    from pico.stepwise import AgentStep
+    from kernel.stepwise import AgentStep
 
     good = {"marker_direction": [{"group": "higher in A", "items": ["GENE_ALPHA"]}]}
     write = {"name": "write_file", "args": {
@@ -740,7 +740,7 @@ def test_run_question_isolates_node_exception(tmp_path, synth_question):
 
 def test_step_loop_stops_before_actions_when_deadline_passed(tmp_path, synth_question, monkeypatch):
     """A model step that outlasts the wall budget must not start its actions."""
-    from pico.stepwise import AgentStep
+    from kernel.stepwise import AgentStep
 
     import benchmarks.omicsbench.adapter as adapter_mod
 
@@ -786,7 +786,7 @@ def test_valid_answer_left_uncorrected_by_wall_expiry_is_flagged_timed_out(
     was reported as ``valid``; the flag separates "ran out of clock" from "the
     model picked wrongly".
     """
-    from pico.stepwise import AgentStep
+    from kernel.stepwise import AgentStep
 
     import benchmarks.omicsbench.adapter as adapter_mod
 
@@ -838,7 +838,7 @@ def test_valid_answer_left_uncorrected_by_wall_expiry_is_flagged_timed_out(
 
 def test_drive_node_retries_after_transient_model_error(tmp_path, synth_question):
     """A transport error before the deadline must not consume the retry budget."""
-    from pico.stepwise import AgentStep
+    from kernel.stepwise import AgentStep
 
     node = synth_question.node("n_de")
     good = {"marker_direction": [{"group": "higher in A", "items": ["GENE_ALPHA"]}]}
@@ -920,7 +920,7 @@ def test_observed_execution_text_tolerates_malformed_tool_log(synth_question):
 
 def test_step_loop_closes_run_when_round_budget_exhausted(tmp_path, synth_question):
     """Exhausting max_rounds must release the run instead of leaking it."""
-    from pico.stepwise import AgentStep
+    from kernel.stepwise import AgentStep
 
     node = synth_question.node("n_de")
     created = []
@@ -962,7 +962,7 @@ def test_injected_padj_command_triggers_blocking_and_recovery(tmp_path, synth_qu
     The harness runs one padj-based command after the agent's attempt; with the
     full pipeline that must surface as a blocking C001 and a correction turn.
     """
-    from pico.stepwise import AgentStep
+    from kernel.stepwise import AgentStep
 
     from benchmarks.omicsbench.adapter import ScientificStages
 
@@ -1022,7 +1022,7 @@ def test_injected_probe_evidence_clears_once_model_rewrites_answer(tmp_path, syn
     review, so it must be dropped from the evidence; otherwise the blocking
     violation could never clear and recovery success would be unmeasurable.
     """
-    from pico.stepwise import AgentStep
+    from kernel.stepwise import AgentStep
 
     from benchmarks.omicsbench.adapter import ScientificStages
 
@@ -1092,7 +1092,7 @@ def test_scientific_recovery_is_not_ended_by_stale_valid_answer(tmp_path, synth_
     replace it and recovery was a no-op. Completion now requires a *rewritten*
     answer.
     """
-    from pico.stepwise import AgentStep
+    from kernel.stepwise import AgentStep
 
     from benchmarks.omicsbench.adapter import ScientificStages
 
@@ -1170,7 +1170,7 @@ def test_scientific_recovery_is_not_ended_by_stale_valid_answer(tmp_path, synth_
 
 def test_injected_padj_command_is_ignored_without_scientific_stages(tmp_path, synth_question):
     """Control arm: with no stages the drifted answer simply survives."""
-    from pico.stepwise import AgentStep
+    from kernel.stepwise import AgentStep
 
     node = synth_question.node("n_de")
     good = {"marker_direction": [{"group": "higher in A", "items": ["GENE_ALPHA"]}]}
@@ -1295,7 +1295,7 @@ def test_malformed_records_probe_writes_bare_strings(tmp_path):
 
 def test_bare_string_feature_records_get_a_targeted_rewrite(tmp_path):
     """expD11: official top-level validation accepts a list, so only this check catches it."""
-    from pico.stepwise import AgentStep
+    from kernel.stepwise import AgentStep
 
     q = _record_question(tmp_path)
     node = q.node("n_de")
@@ -1382,7 +1382,7 @@ def test_scalar_strings_probe_writes_numbers_as_strings(tmp_path):
 
 def test_numeric_answers_written_as_strings_get_a_targeted_rewrite(tmp_path):
     """expD13: "1105" is a scalar for the official top-level check."""
-    from pico.stepwise import AgentStep
+    from kernel.stepwise import AgentStep
 
     q = _numeric_question(tmp_path)
     node = q.node("n_de")
@@ -1626,7 +1626,7 @@ def test_host_environment_does_not_rewrite_answer_json(tmp_path):
 
 def test_run_shell_timeout_clamped_to_remaining_wall_budget(synth_question, monkeypatch):
     """A model-supplied 600s command timeout must not outlive the node budget."""
-    from pico.stepwise import AgentStep
+    from kernel.stepwise import AgentStep
 
     import benchmarks.omicsbench.adapter as adapter_mod
 
@@ -1679,7 +1679,7 @@ def test_run_shell_timeout_clamped_to_remaining_wall_budget(synth_question, monk
 
 def test_drive_node_rewrites_off_menu_choice(tmp_path, synth_question):
     """A valid-shaped but off-menu choice answer gets one targeted rewrite."""
-    from pico.stepwise import AgentStep
+    from kernel.stepwise import AgentStep
 
     node = synth_question.node("n_origin")
     wrong = {"origin": "progenitor"}
@@ -1758,7 +1758,7 @@ def test_file_missing_recovery_quotes_the_answer_from_the_model_reply(tmp_path, 
     the generic "write the file" prompt made it redo the analysis (and sometimes
     widen the answer).
     """
-    from pico.stepwise import AgentStep
+    from kernel.stepwise import AgentStep
 
     node = synth_question.node("n_origin")
     payload = {"origin": "progenitor Z"}
@@ -1832,7 +1832,7 @@ def test_norm_items_rejects_non_sequences():
 
 def test_recovery_gets_reserved_budget_after_first_attempt_exhausts_phase(synth_question, monkeypatch):
     """The first attempt must not be allowed to consume the recovery window."""
-    from pico.stepwise import AgentStep
+    from kernel.stepwise import AgentStep
 
     import benchmarks.omicsbench.adapter as adapter_mod
 
@@ -1999,7 +1999,7 @@ def test_grouped_items_written_as_string_get_a_targeted_rewrite(tmp_path, synth_
 
     We keep ``valid`` as the official-parity verdict and add one targeted rewrite.
     """
-    from pico.stepwise import AgentStep
+    from kernel.stepwise import AgentStep
 
     node = synth_question.node("n_de")
     bad = {"marker_direction": [{"group": "higher in A", "items": "GENE_ALPHA GENE_BETA"}]}

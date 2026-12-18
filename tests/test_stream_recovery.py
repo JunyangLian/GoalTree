@@ -5,12 +5,12 @@ from unittest.mock import patch
 
 import pytest
 
-from pico.control import Cancellation,Cancelled
-from pico.providers.clients import OpenAICompatibleModelClient
-from pico.providers.streaming import IncompleteSSEError,read_chat_stream
-from pico.runtime import Pico,SessionStore
-from pico.workspace import WorkspaceContext
-from pico.web_status import model_failure,usage_summary
+from kernel.control import Cancellation,Cancelled
+from kernel.providers.clients import OpenAICompatibleModelClient
+from kernel.providers.streaming import IncompleteSSEError,read_chat_stream
+from kernel.runtime import Kernel,SessionStore
+from kernel.workspace import WorkspaceContext
+from kernel.web_status import model_failure,usage_summary
 
 
 def stream(events,done=True):
@@ -71,14 +71,14 @@ def test_one_recovery_never_executes_partial_tool_or_replays_previous_write(tmp_
     payloads=[]
     def respond(request,**kwargs):
         payloads.append(request.data);return frames.pop(0)
-    a=Pico(c,WorkspaceContext.build(tmp_path,repo_root_override=tmp_path),SessionStore(tmp_path/'.pico/sessions'),
+    a=Kernel(c,WorkspaceContext.build(tmp_path,repo_root_override=tmp_path),SessionStore(tmp_path/'.kernel/sessions'),
            harness_profile='workbench',max_steps=5,max_depth=0)
     approvals=[];a.approve=lambda name,args:approvals.append(name) or True
     events=[];original=a.emit_trace
     def emit(state,event,payload=None):
         events.append({'event':event,**(payload or {})});return original(state,event,payload)
     a.emit_trace=emit
-    with patch('urllib.request.urlopen',side_effect=respond),patch('pico.providers.clients.time.sleep'):
+    with patch('urllib.request.urlopen',side_effect=respond),patch('kernel.providers.clients.time.sleep'):
         assert a.ask('Write good.txt')=='Saved once.'
     assert (tmp_path/'good.txt').read_text()=='actual written text' and not (tmp_path/'bad.txt').exists()
     assert approvals==['write_file'] and payloads[1]==payloads[2]
@@ -97,7 +97,7 @@ def test_repeated_eof_stops_at_budget_with_unknown_usage_and_no_conversation_mut
     c=client();c.begin_native_run({},'context','request',None)
     before=json.dumps(c.native_conversation.messages)
     def respond(*args,**kwargs):return response([{'choices':[{'delta':{'content':'partial'}}]}],False)
-    with patch('urllib.request.urlopen',side_effect=respond) as send,patch('pico.providers.clients.time.sleep'):
+    with patch('urllib.request.urlopen',side_effect=respond) as send,patch('kernel.providers.clients.time.sleep'):
         with pytest.raises(IncompleteSSEError):c.complete('ignored',500)
     assert send.call_count==2 and c.active_response is None
     assert json.dumps(c.native_conversation.messages)==before and c.native_conversation.pending is None

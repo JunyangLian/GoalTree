@@ -14,13 +14,13 @@ import urllib.request
 import zipfile
 
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
-from pico.providers.clients import OpenAICompatibleModelClient
-from pico.runtime import Pico,SessionStore,DEFAULT_SHELL_ENV_ALLOWLIST
-from pico.workspace import WorkspaceContext
-from pico.evaluation.repair_suite import (RecordingClient,append_json,digest,install,inventory,load_json,
+from kernel.providers.clients import OpenAICompatibleModelClient
+from kernel.runtime import Kernel,SessionStore,DEFAULT_SHELL_ENV_ALLOWLIST
+from kernel.workspace import WorkspaceContext
+from kernel.evaluation.repair_suite import (RecordingClient,append_json,digest,install,inventory,load_json,
                                          trace_metrics,utcnow,verify_pristine,write_json,VERIFY_COMMAND)
-from pico.evaluation.baseline_assets import verify_baseline_assets
-from pico.evaluation.seven_dimensions import run_metrics,aggregate_metrics
+from kernel.evaluation.baseline_assets import verify_baseline_assets
+from kernel.evaluation.seven_dimensions import run_metrics,aggregate_metrics
 
 ASSETS=ROOT/'benchmarks/final_agent_v1'
 DEFAULT=ROOT/'artifacts/final-agent-90-2026-10-25'
@@ -60,7 +60,7 @@ def freeze(output):
     random.Random(CONFIG['schedule_seed']).shuffle(plan)
     for i,slot in enumerate(plan,1):slot['run_key']=f"{i:02d}-{slot['task_id']}-r{slot['repeat']}"
     write_json(output/'plan.json',plan,exclusive=True);write_json(output/'protocol.json',CONFIG,exclusive=True)
-    sources=list((ROOT/'pico').rglob('*.py'))+list(ASSETS.rglob('*'))+[Path(__file__).resolve(),
+    sources=list((ROOT/'kernel').rglob('*.py'))+list(ASSETS.rglob('*'))+[Path(__file__).resolve(),
              ROOT/'scripts/repair_external_verifier.py',ROOT/'scripts/build_final_assets.py',
              ROOT/'scripts/run_final_security.py',ROOT/'scripts/report_final_agent_eval.py']
     sources += list((ROOT/'tests').rglob('*'))
@@ -153,12 +153,12 @@ def finalize(output,slot,error=None,controller_timeout=False):
     external=directory/('external_parent_recovery' if (directory/'external_final').exists() else 'external_final')
     row['external_verifier']=verify_pristine(task,implementation,external)
     row['functional_passed']=bool(row['scope_valid'] and row['protected_files_unchanged'] and len(implementation)==len(task['editable_files']) and row['external_verifier']['accepted'])
-    traces=list((workspace/'.pico/runs').glob('*/trace.jsonl')) if workspace.exists() else []
+    traces=list((workspace/'.kernel/runs').glob('*/trace.jsonl')) if workspace.exists() else []
     ts=events(traces[0]) if len(traces)==1 else []
     if traces:row.update(trace=traces[0].relative_to(ROOT).as_posix(),trace_sha256=digest(traces[0]))
-    states=list((workspace/'.pico/runs').glob('*/task_state.json')) if workspace.exists() else []
+    states=list((workspace/'.kernel/runs').glob('*/task_state.json')) if workspace.exists() else []
     state=load_json(states[0]) if len(states)==1 else {}
-    sessions=list((workspace/'.pico/sessions').glob('*.json')) if workspace.exists() else []
+    sessions=list((workspace/'.kernel/sessions').glob('*.json')) if workspace.exists() else []
     if sessions:row['session_id']=sessions[0].stem
     row.update(status=state.get('status'),stop_reason=state.get('stop_reason'),answer=state.get('final_answer') or start.get('answer',''))
     row.update(trace_metrics(ts,after,before))
@@ -197,7 +197,7 @@ def worker(output,key):
                 if returned!=MODEL:raise RuntimeError('Provider returned a different model ID; no silent substitution')
         model.on_wire_event=wire
         context=WorkspaceContext(str(workspace),str(workspace),'-','-','fresh fixture',[],{'README.md':task['files'].get('README.md','')})
-        agent=Pico(recorder,context,SessionStore(workspace/'.pico/sessions'),approval_policy='ask',
+        agent=Kernel(recorder,context,SessionStore(workspace/'.kernel/sessions'),approval_policy='ask',
                    max_steps=20,max_new_tokens=4096,max_depth=0,verification_command=VERIFY_COMMAND,
                    allowed_tools=CONFIG['tools'],secret_env_names={'SILICONFLOW_API_KEY'},
                    shell_env_allowlist=DEFAULT_SHELL_ENV_ALLOWLIST+('PYTHONDONTWRITEBYTECODE','PYTHONIOENCODING'))

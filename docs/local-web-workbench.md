@@ -6,14 +6,14 @@ GoalTree 是本地目标规划与代码执行工作台，用于查看从任务�
 
 ```powershell
 # 在 GoalTree 项目根目录执行
-python -X utf8 -m pico.web --cwd examples/interview-demo --model-timeout 180 --open
+python -X utf8 -m kernel.web --cwd examples/interview-demo --model-timeout 180 --open
 ```
 
 Windows 可双击项目根目录的 `start-web.cmd`。默认网址是 `http://127.0.0.1:8765`。
 服务只绑定本机；不需要账号、前端构建或新的运行依赖。已有服务时直接访问网址。
 `--model-timeout` 可设置单次模型请求的socket等待时间（1–300秒），模块和双击脚本默认180秒。OpenAI兼容后端最多3次传输尝试，重试前检查2倍配置超时的剩余预算；这不是严格的任务墙钟截止时间。修改后重启服务；工具命令有独立超时限制。失败传输用量未知，重试可能额外计费。
 
-输出预算可通过 `PICO_MAX_NEW_TOKENS=8192` 或网页启动参数 `--max-new-tokens 8192` 配置，范围128–65536；未配置时保持1024。DeepSeek官方的输出预算包含思考Token，不能直接沿用硅基流动不含思考的上限语义。CLI使用独立的 `--max-new-tokens` 参数。
+输出预算可通过 `KERNEL_MAX_NEW_TOKENS=8192` 或网页启动参数 `--max-new-tokens 8192` 配置，范围128–65536；未配置时保持1024。DeepSeek官方的输出预算包含思考Token，不能直接沿用硅基流动不含思考的上限语义。CLI使用独立的 `--max-new-tokens` 参数。
 
 ## 一次完整操作
 
@@ -42,15 +42,15 @@ Windows 可双击项目根目录的 `start-web.cmd`。默认网址是 `http://12
 其他工作目录可显式指定验证命令，例如：
 
 ```powershell
-python -m pico.web --cwd path/to/project --verify-command "python -m pytest -q"
+python -m kernel.web --cwd path/to/project --verify-command "python -m pytest -q"
 ```
 
 这个参数定义结果判定依据及完成门槛，不会自动执行命令。模型必须调用正常工具并获得审批；最近一次修改后没有匹配命令的真实退出码0时，Harness要求继续修复。预算耗尽或验证被阻止时记录未完成。只读解释任务不强制运行shell。“验证命令通过”只表示该命令退出码为0，测试覆盖范围、测试是否被修改以及修复是否符合需求，仍需结合代码差异检查。
 
 ## 实现范围
 
-- `pico/web.py`：Python 标准库 HTTP 服务、单任务后台线程、审批等待和运行记录适配。
-- `pico/web_assets/`：HTML/CSS/JS，按一秒间隔读取任务进度。
+- `kernel/web.py`：Python 标准库 HTTP 服务、单任务后台线程、审批等待和运行记录适配。
+- `kernel/web_assets/`：HTML/CSS/JS，按一秒间隔读取任务进度。
 - 复用现有 Agent 主循环、模型协议、工具治理、会话和 checkpoint。
 - 使用目录文本快照生成 diff，不要求演示目录有 Git。跳过 `.env`、内部状态、二进制、符号链接和大文件；最多取 400 个文本文件、2 MB，展示最多 20 个差异文件。它不是完整仓库变更审计。
 - 原有 CLI 记录可查看过程和回答；只有经网页执行的新任务保存了网页差异快照。

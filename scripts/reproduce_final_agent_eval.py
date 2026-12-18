@@ -6,7 +6,7 @@ import sys
 
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 from scripts.run_final_agent_eval import DEFAULT,check,run
-from pico.evaluation.repair_suite import write_json,digest,utcnow
+from kernel.evaluation.repair_suite import write_json,digest,utcnow
 
 
 def main():

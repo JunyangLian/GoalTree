@@ -2,7 +2,7 @@
 import hashlib
 import json
 
-from pico.goal_orchestrator import (
+from kernel.goal_orchestrator import (
     TIER_STUDENT,
     TIER_STUDENT_TO_TEACHER,
     TIER_TEACHER_TO_USER,

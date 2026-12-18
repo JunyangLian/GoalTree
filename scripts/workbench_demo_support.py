@@ -1,7 +1,7 @@
 """Explicit scripted fixture; no model intelligence or token usage is simulated."""
 import json
 
-from pico.windows_sandbox import VERIFY
+from kernel.windows_sandbox import VERIFY
 
 
 class ScriptedRepairClient:

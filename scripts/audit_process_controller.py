@@ -10,9 +10,9 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from pico.evaluation.cross_agent import snapshot, scope_valid
-from pico.evaluation.isolated_execution import IsolatedExecutor, verify
-from pico.evaluation.repair_suite import load_json, digest, write_json, utcnow
+from kernel.evaluation.cross_agent import snapshot, scope_valid
+from kernel.evaluation.isolated_execution import IsolatedExecutor, verify
+from kernel.evaluation.repair_suite import load_json, digest, write_json, utcnow
 
 
 def jsonl(path):
@@ -75,7 +75,7 @@ def audit(batch, output, reverify=False):
                 'patch_failures': patch_failures, 'evidence': load_json(sd/'process/metrics.json'),
                 'baseline_observed': session['baseline_test_observed'],
                 'final_test_observed': session['final_test_observed']})
-        memory = final_workspace/'.pico/memory/knowledge.sqlite3'
+        memory = final_workspace/'.kernel/memory/knowledge.sqlite3'
         memory_events = None
         if memory.exists():
             with sqlite3.connect(memory.as_uri()+'?mode=ro', uri=True) as db:

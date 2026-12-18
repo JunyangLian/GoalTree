@@ -13,9 +13,9 @@ import tempfile
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from pico.repeatable import RepeatableRunner
-from pico.retail_flow import RULES_VERSION, rules_digest
-from pico.retail_samples import (DEMO_INPUTS, DEMO_REVIEW, NEW_INPUTS,
+from kernel.repeatable import RepeatableRunner
+from kernel.retail_flow import RULES_VERSION, rules_digest
+from kernel.retail_samples import (DEMO_INPUTS, DEMO_REVIEW, NEW_INPUTS,
                                  TEACHER_RULES)
 from retail_workflow_demo_support import RetailWorkflowDemoClient
 

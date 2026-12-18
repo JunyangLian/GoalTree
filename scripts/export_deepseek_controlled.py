@@ -8,8 +8,8 @@ import sys
 import zipfile
 
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
-from pico.config import _parse_env_line
-from pico.evaluation.repair_suite import digest,load_json
+from kernel.config import _parse_env_line
+from kernel.evaluation.repair_suite import digest,load_json
 
 NAME='deepseek-controlled-2026-10-25'
 DEST=ROOT/'benchmarks/results'/NAME
@@ -37,7 +37,7 @@ def main():
                 assert path.name not in {'evidence.zip','evidence.sha256'},'Do not overwrite existing evidence'
                 files[path.relative_to(ROOT).as_posix()]=path
     for path in (ROOT/'artifacts').glob('native-*.xml'):files[path.relative_to(ROOT).as_posix()]=path
-    for name in ['README.md','tests/test_native_tools.py','tests/test_pico.py','scripts/run_deepseek_controlled.py',
+    for name in ['README.md','tests/test_native_tools.py','tests/test_kernel.py','scripts/run_deepseek_controlled.py',
                  'scripts/analyze_deepseek_traces.py','scripts/audit_deepseek_controlled.py',
                  'scripts/audit_deepseek_validation.py',
                  'scripts/export_deepseek_controlled.py','artifacts/deepseek-root-causes-before-2026-10-25.json']:

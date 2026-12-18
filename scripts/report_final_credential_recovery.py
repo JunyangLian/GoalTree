@@ -8,8 +8,8 @@ ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 from scripts.run_final_agent_eval import DEFAULT,ASSETS,CONFIG,check,events
 from scripts.run_final_credential_recovery import OUTPUT,SAFETY
 from scripts.report_final_agent_eval import PUBLIC,AUDIT,audit_wire,csv_file,rate,pct
-from pico.evaluation.repair_suite import load_json,write_json,digest,inventory,verify_pristine,utcnow
-from pico.evaluation.seven_dimensions import run_metrics,aggregate_metrics,ratio
+from kernel.evaluation.repair_suite import load_json,write_json,digest,inventory,verify_pristine,utcnow
+from kernel.evaluation.seven_dimensions import run_metrics,aggregate_metrics,ratio
 
 
 def attribution(row,directory):

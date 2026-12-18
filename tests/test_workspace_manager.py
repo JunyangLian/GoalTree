@@ -11,9 +11,9 @@ import urllib.error
 
 import pytest
 
-from pico.web import Workbench,make_server,RequestError
-from pico.workspace_manager import WorkspaceManager,workspace_id
-from pico.providers.clients import FakeModelClient,OpenAICompatibleModelClient
+from kernel.web import Workbench,make_server,RequestError
+from kernel.workspace_manager import WorkspaceManager,workspace_id
+from kernel.providers.clients import FakeModelClient,OpenAICompatibleModelClient
 
 
 def app(root):
@@ -28,7 +28,7 @@ def server(initial,manager):
     def request(path,root=None,data=None,token=None):
         headers={}
         if root:headers['X-GoalTree-Workspace']=root
-        if token:headers['X-Pico-Token']=token
+        if token:headers['X-Kernel-Token']=token
         return json.load(opener.open(urllib.request.Request(f'http://127.0.0.1:{http.server_port}'+path,
             data=json.dumps(data).encode() if data is not None else None,headers=headers)))
     try:yield request
@@ -64,17 +64,17 @@ def test_http_workspace_selection_is_pinned_and_data_stays_in_its_folder(tmp_pat
         assert error.value.code==403
         # Reading B did not change the header-less default nor another tab's A.
         assert request('/api/config')['workspace_id']==a_id
-    assert (a/'.pico/goaltree.sqlite3').is_file() and (b/'.pico/goaltree.sqlite3').is_file()
+    assert (a/'.kernel/goaltree.sqlite3').is_file() and (b/'.kernel/goaltree.sqlite3').is_file()
 
 
 def test_registry_reopens_canonical_folders_without_loading_their_env(tmp_path,monkeypatch):
     a,b=tmp_path/'a',tmp_path/'b';a.mkdir();b.mkdir()
-    monkeypatch.setenv('PICO_OPENAI_MODEL','host-selected-model')
-    (b/'.env').write_text('PICO_OPENAI_MODEL=untrusted-workspace-model\n',encoding='utf-8')
+    monkeypatch.setenv('KERNEL_OPENAI_MODEL','host-selected-model')
+    (b/'.env').write_text('KERNEL_OPENAI_MODEL=untrusted-workspace-model\n',encoding='utf-8')
     initial=app(a);manager=WorkspaceManager(initial)
     b_id=manager.open(str(b))
     assert manager.open(str(b/'..'/'b'))==b_id
-    assert os.environ['PICO_OPENAI_MODEL']=='host-selected-model'
+    assert os.environ['KERNEL_OPENAI_MODEL']=='host-selected-model'
     restored=WorkspaceManager(initial)
     assert restored.get(b_id).root==b.resolve()
     assert len(restored.folders())==2
@@ -123,7 +123,7 @@ def test_new_goal_planning_uses_low_effort_without_injecting_workspace_docs(tmp_
         def __exit__(self,*args):pass
         def read(self):return json.dumps({'model':'glm-5.3-flash','choices':[{'message':{'content':'What is the report topic and audience?','reasoning_content':''},'finish_reason':'stop'}],'usage':{'prompt_tokens':10,'completion_tokens':5}}).encode()
     def respond(request,**kwargs):payloads.append(json.loads(request.data));return Response()
-    with patch('urllib.request.urlopen',side_effect=respond),patch('pico.workspace.subprocess.run') as git:
+    with patch('urllib.request.urlopen',side_effect=respond),patch('kernel.workspace.subprocess.run') as git:
         task=initial.task(initial.submit({'mode':'assistant','prompt':'准备开会，我准备做一个报告文档，帮我规划一下'})['id'])
         with task.condition:assert task.condition.wait_for(lambda:task.finished is not None,30)
         git.assert_not_called()

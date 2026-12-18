@@ -4,10 +4,10 @@ from pathlib import Path
 import subprocess
 import time
 
-from pico.evaluation.cross_agent import clean_environment
-from pico.evaluation.isolated_execution import IsolatedExecutor, ExecutionUnavailable
-from pico.evaluation.repair_suite import digest, write_json
-from pico.windows_sandbox import VERIFY, snapshot as filtered_snapshot
+from kernel.evaluation.cross_agent import clean_environment
+from kernel.evaluation.isolated_execution import IsolatedExecutor, ExecutionUnavailable
+from kernel.evaluation.repair_suite import digest, write_json
+from kernel.windows_sandbox import VERIFY, snapshot as filtered_snapshot
 
 ROOT = Path(__file__).resolve().parents[1]
 

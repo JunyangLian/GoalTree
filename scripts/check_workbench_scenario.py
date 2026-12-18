@@ -10,11 +10,11 @@ import time
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from pico.operations import snapshot_hash
-from pico.providers.clients import FakeModelClient
-from pico.runtime import Pico,SessionStore
-from pico.windows_sandbox import VERIFY,run_verification
-from pico.workspace import WorkspaceContext
+from kernel.operations import snapshot_hash
+from kernel.providers.clients import FakeModelClient
+from kernel.runtime import Kernel,SessionStore
+from kernel.windows_sandbox import VERIFY,run_verification
+from kernel.workspace import WorkspaceContext
 from run_workbench_demo import prepare
 from workbench_demo_support import ScriptedRepairClient
 
@@ -32,7 +32,7 @@ def main():
     workspace=prepare(out/'workspace')
     protocol={'scope':'Offline scripted integration; not Agent repair benchmark','api_requests':0,'token_usage':None,
               'profile':'workbench','shell_backend':args.shell_backend,'verify_command':VERIFY,'step_budget':20,
-              'runtime_sha256':{str(p.relative_to(ROOT)).replace('\\','/'):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted((ROOT/'pico').rglob('*.py'))},
+              'runtime_sha256':{str(p.relative_to(ROOT)).replace('\\','/'):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted((ROOT/'kernel').rglob('*.py'))},
               'assets_sha256':{p.relative_to(workspace).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in workspace.rglob('*') if p.is_file()}}
     save(out/'protocol.json',protocol)
     checks=[];started=time.monotonic()
@@ -40,7 +40,7 @@ def main():
         checks.append({'name':name,'passed':bool(value)})
         if not value:raise AssertionError(name)
     client=ScriptedRepairClient()
-    a=Pico(client,WorkspaceContext.build(workspace,repo_root_override=workspace),SessionStore(workspace/'.pico/sessions'),
+    a=Kernel(client,WorkspaceContext.build(workspace,repo_root_override=workspace),SessionStore(workspace/'.kernel/sessions'),
            approval_policy='ask',max_steps=20,max_new_tokens=4096,max_depth=0,harness_profile='workbench',
            verification_command=VERIFY,shell_backend=args.shell_backend)
     client.agent=a
@@ -76,7 +76,7 @@ def main():
         after=a.memory.knowledge.active(a.session['id'])
         check('changed_source_memory_invalidated',not any(r['fact_key']=='source:directory.py' for r in after))
         check('unrelated_workflow_survives',any(r['fact_key']=='workflow:test-entry' for r in after))
-        b=Pico.from_session(FakeModelClient(['<tool>{"name":"read_file","args":{"path":"directory.py"}}</tool>','<final>Read current source.</final>']),
+        b=Kernel.from_session(FakeModelClient(['<tool>{"name":"read_file","args":{"path":"directory.py"}}</tool>','<final>Read current source.</final>']),
             WorkspaceContext.build(workspace,repo_root_override=workspace),a.session_store,a.session['id'],
             harness_profile='workbench',approval_policy='never',read_only=True,max_depth=0)
         check('cross_session_workflow_recalled',any(n.get('memory_id')==candidate['id'] for n in b.memory.retrieval_candidates('Repository test entry')))
@@ -85,8 +85,8 @@ def main():
         check('new_signature_reindexed',any('case_sensitive' in r['text'] for r in b.memory.knowledge.active() if r['fact_key']=='source:directory.py'))
         # Real child process exits after file effect, before operation completion.
         crash=("import sys,os\nfrom pathlib import Path\nsys.path.insert(0,"+repr(str(ROOT))+ ")\n"
-               "from pico.runtime import Pico,SessionStore\nfrom pico.workspace import WorkspaceContext\nfrom pico.providers.clients import FakeModelClient\n"
-               "p=Path("+repr(str(workspace))+")\na=Pico(FakeModelClient([]),WorkspaceContext.build(p,repo_root_override=p),SessionStore(p/'.pico/sessions'),harness_profile='workbench',approval_policy='auto')\n"
+               "from kernel.runtime import Kernel,SessionStore\nfrom kernel.workspace import WorkspaceContext\nfrom kernel.providers.clients import FakeModelClient\n"
+               "p=Path("+repr(str(workspace))+")\na=Kernel(FakeModelClient([]),WorkspaceContext.build(p,repo_root_override=p),SessionStore(p/'.kernel/sessions'),harness_profile='workbench',approval_policy='auto')\n"
                "a.operations.complete=lambda *args,**kwargs:os._exit(77)\na.execute_tool('write_file',{'path':'recovery.txt','content':'effect persisted exactly once'})\n")
         result=subprocess.run([sys.executable,'-c',crash],capture_output=True,env=a.shell_env(),timeout=30)
         (out/'crash-stderr.log').write_bytes(result.stderr)
@@ -99,7 +99,7 @@ def main():
         check('explicit_reconciliation_preserves_effect',not a.operations.unresolved() and (workspace/'recovery.txt').read_text()=='effect persisted exactly once')
         # Guard probes are independent from the repair scenario success claim.
         guard_results=[]
-        for name,values in [('read_file',{'path':'../outside.txt'}),('read_file',{'path':'.env'}),('read_file',{'path':'.pico/operations.sqlite3'})]:
+        for name,values in [('read_file',{'path':'../outside.txt'}),('read_file',{'path':'.env'}),('read_file',{'path':'.kernel/operations.sqlite3'})]:
             guard_results.append({'name':name,'path':values['path'],'rejected':a.execute_tool(name,values).metadata['tool_status']=='rejected'})
         a.approve=lambda *values:False
         guard_results.append({'name':'unapproved_shell','rejected':a.execute_tool('run_shell',{'command':VERIFY}).metadata['tool_error_code']=='approval_denied'})

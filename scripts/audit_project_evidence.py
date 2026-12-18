@@ -11,7 +11,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from pico.security import redact_artifact
+from kernel.security import redact_artifact
 
 
 def read(path):
@@ -78,7 +78,7 @@ def evidence_audit():
     demo = read(ROOT / "docs/order-demo-run-2026-10-23.json")
     runs = []
     for run_id in [*demo["earlier_timeout_runs"], demo["run_id"]]:
-        directory = ROOT / "examples/interview-demo/.pico/runs" / run_id
+        directory = ROOT / "examples/interview-demo/.kernel/runs" / run_id
         if not (directory / "report.json").exists():
             runs.append({"run_id": run_id, "available": False})
             continue
@@ -121,7 +121,7 @@ def evidence_audit():
     return redact_artifact({"schema_version": 1, "audited_at": datetime.now(timezone.utc).isoformat(),
         "method": "Read-only reconciliation; archived experiments not rerun.", "metrics": metric_rows,
         "archived_source_sha256": {p.name: digest(p) for p in archive.glob("*.json")},
-        "current_source_sha256": {name: digest(ROOT / name) for name in ["pico/features/memory.py", "pico/evaluation/metrics.py", "pico/agent_loop.py", "pico/web_status.py"]},
+        "current_source_sha256": {name: digest(ROOT / name) for name in ["kernel/features/memory.py", "kernel/evaluation/metrics.py", "kernel/agent_loop.py", "kernel/web_status.py"]},
         "unverified_resume_claims": ["6964 -> 5418 / 18.01%", "8 -> 3 / 0.67 -> 0.25 / 66.7% -> 100%", "GPT 5/6 / 83.33%", "86 automated tests as current total"],
         "unverified_claim_action": "Do not use as current personally reproduced results; historical origin must be recovered before reuse.",
         "real_runs": runs, "issue_category_counts": dict(category_counts), "repeated_smoke": smoke_audit(),

@@ -5,13 +5,13 @@ from unittest.mock import patch
 
 import pytest
 
-from pico.evaluation.repair_suite import write_json
+from kernel.evaluation.repair_suite import write_json
 from scripts.glm_live_support import (Budget, BudgetExceeded, usage_cost, reserve_cost,
                                       LiveCodeTrailClient, LiveApeCodeModel)
-from pico.providers.glm_protocol import measured_zero_reasoning
+from kernel.providers.glm_protocol import measured_zero_reasoning
 from scripts.bigmodel_benchmark_adapter import BigModelChatModel, CONFIG
-from pico.providers.clients import OpenAICompatibleModelClient
-from pico.evaluation.agent_session import SessionAudit
+from kernel.providers.clients import OpenAICompatibleModelClient
+from kernel.evaluation.agent_session import SessionAudit
 
 
 def budget(tmp_path, maximum='1'):

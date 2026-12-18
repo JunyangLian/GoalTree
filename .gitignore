@@ -22,7 +22,7 @@ build/
 dist/
 
 # Private sessions, generated workspaces and raw model traces
-.pico/
+.kernel/
 artifacts/
 tmp/
 .worktrees/

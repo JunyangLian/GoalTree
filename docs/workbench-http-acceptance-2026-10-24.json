@@ -16,8 +16,8 @@
   ],
   "browser_click_qa": "Separate acceptance; see workbench-browser-acceptance-2026-10-24.json",
   "source_sha256": {
-    "pico/web.py": "d71f3a6d79c43c52af3a22bd3277b7bb21cd4aeda5baa7a48965e34099d154a1",
-    "pico/web_assets/app.js": "582dcdd22fe2f74b39a18a4e377b631edb2803114687cd67bff9bf89d7fc7ff0",
-    "pico/web_assets/index.html": "85671afea8aaba89892ef04c533d0234970d935132ef2d26d781909ab4df30f6"
+    "kernel/web.py": "d71f3a6d79c43c52af3a22bd3277b7bb21cd4aeda5baa7a48965e34099d154a1",
+    "kernel/web_assets/app.js": "582dcdd22fe2f74b39a18a4e377b631edb2803114687cd67bff9bf89d7fc7ff0",
+    "kernel/web_assets/index.html": "85671afea8aaba89892ef04c533d0234970d935132ef2d26d781909ab4df30f6"
   }
 }

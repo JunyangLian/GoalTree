@@ -14,8 +14,8 @@ def test_demo_reset_backs_up_changes_and_preserves_tests(tmp_path):
     result = subprocess.run([sys.executable, str(tmp_path / "demo.py"), "reset"], capture_output=True)
     assert result.returncode == 0, result.stderr
     assert (tmp_path / "order_pricing.py").read_bytes() == (tmp_path / "order_pricing.buggy.txt").read_bytes()
-    backups = list((tmp_path / ".pico/demo-backups").glob("*.py"))
+    backups = list((tmp_path / ".kernel/demo-backups").glob("*.py"))
     assert len(backups) == 1 and backups[0].read_bytes() == implementation
     assert (tmp_path / "test_order_pricing.py").read_bytes() == tests
     subprocess.run([sys.executable, str(tmp_path / "demo.py"), "reset"], check=True, capture_output=True)
-    assert len(list((tmp_path / ".pico/demo-backups").glob("*.py"))) == 1
+    assert len(list((tmp_path / ".kernel/demo-backups").glob("*.py"))) == 1

@@ -7,9 +7,9 @@ import urllib.error
 
 import pytest
 
-from pico.evaluation.cross_agent import (check_tool_permission, clean_environment,
+from kernel.evaluation.cross_agent import (check_tool_permission, clean_environment,
     process_metrics, scope_valid, snapshot, summarize, unittest_result, verify_candidate)
-from pico.windows_sandbox import VERIFY
+from kernel.windows_sandbox import VERIFY
 from scripts.apecode_pilot_adapter import SiliconFlowChatModel
 from scripts.run_cross_agent_pilot import MODEL, PROTOCOL, report
 
@@ -35,7 +35,7 @@ def test_source_scope_detects_test_tampering_extra_files_and_missing_code(tmp_pa
     t=task()
     for n,v in t['files'].items():(tmp_path/n).write_text(v,encoding='utf-8',newline='\n')
     assert scope_valid(t,snapshot(tmp_path))
-    (tmp_path/'.pico').mkdir();(tmp_path/'.pico/state.json').write_text('{}')
+    (tmp_path/'.kernel').mkdir();(tmp_path/'.kernel/state.json').write_text('{}')
     assert scope_valid(t,snapshot(tmp_path))
     (tmp_path/'extra.py').write_text('x=1')
     assert not scope_valid(t,snapshot(tmp_path))
@@ -50,7 +50,7 @@ def test_policy_never_runs_host_shell_or_edits_frozen_tests(tmp_path):
     assert not check_tool_permission(tmp_path,['code.py'],'exec_command',{'command':VERIFY+'; echo bypass'})
     assert not check_tool_permission(tmp_path,['code.py'],'write_file',{'path':'test_acceptance.py'})
     assert not check_tool_permission(tmp_path,['code.py'],'replace_in_file',{'path':'../code.py'})
-    assert not check_tool_permission(tmp_path,['code.py'],'read_file',{'path':'.pico/state.json'})
+    assert not check_tool_permission(tmp_path,['code.py'],'read_file',{'path':'.kernel/state.json'})
     assert check_tool_permission(tmp_path,['code.py'],'read_file',{'path':'test_acceptance.py'})
     assert not check_tool_permission(tmp_path,['code.py'],'apply_changes',{'changes':'[{"path":"test_acceptance.py"}]'})
     assert check_tool_permission(tmp_path,['code.py'],'apply_changes',{'changes':'[{"path":"code.py"}]'})
@@ -91,7 +91,7 @@ def test_external_verifier_restores_tests_and_rejects_mutation(tmp_path):
         assert (root/'test_acceptance.py').read_text()==t['files']['test_acceptance.py']
         (root/'code.py').write_text('changed during verification')
         return {'returncode':0,'output':'Ran 2 tests in 0.01s\n\nOK\n'}
-    with patch('pico.evaluation.cross_agent.run_verification',side_effect=mutate):
+    with patch('kernel.evaluation.cross_agent.run_verification',side_effect=mutate):
         result=verify_candidate(t,{'code.py':b'value=2\n'},destination)
     assert not result['accepted'] and not result['workspace_unchanged_during_test']
     assert result['host_fallback'] is False

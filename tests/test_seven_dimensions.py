@@ -1,4 +1,4 @@
-from pico.evaluation.seven_dimensions import run_metrics,ratio,percentile
+from kernel.evaluation.seven_dimensions import run_metrics,ratio,percentile
 import json
 
 

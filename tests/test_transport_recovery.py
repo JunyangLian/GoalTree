@@ -4,7 +4,7 @@ import urllib.error
 from unittest.mock import patch
 
 import pytest
-from pico.providers.clients import OpenAICompatibleModelClient
+from kernel.providers.clients import OpenAICompatibleModelClient
 
 class Response:
     headers={'Content-Type':'application/json','x-request-id':'public-request-id'}
@@ -74,9 +74,9 @@ def test_elapsed_retry_budget_prevents_a_second_full_timeout():
     assert c.last_completion_metadata['transport_attempts']==2
 
 def test_runtime_records_each_transport_attempt_and_restores_existing_observer(tmp_path):
-    from pico import Pico,SessionStore,WorkspaceContext
+    from kernel import Kernel,SessionStore,WorkspaceContext
     c=client();external=[];observer=external.append;c.on_transport_event=observer
-    a=Pico(c,WorkspaceContext.build(tmp_path,repo_root_override=tmp_path),SessionStore(tmp_path/'.pico/sessions'))
+    a=Kernel(c,WorkspaceContext.build(tmp_path,repo_root_override=tmp_path),SessionStore(tmp_path/'.kernel/sessions'))
     with patch('urllib.request.urlopen',side_effect=[TimeoutError('timeout'),Response()]),patch('time.sleep'):
         assert a.ask('Reply')=='<final>ok</final>'
     trace=[json.loads(l) for l in a.run_store.trace_path(a.current_task_state).read_text(encoding='utf-8').splitlines()]

@@ -3,10 +3,10 @@ import json
 
 import pytest
 
-from pico.providers.clients import FakeModelClient
-from pico.web import Workbench
-from pico.web_context import WebBudget,WebBudgetExceeded
-from pico.workspace_manager import WorkspaceManager
+from kernel.providers.clients import FakeModelClient
+from kernel.web import Workbench
+from kernel.web_context import WebBudget,WebBudgetExceeded
+from kernel.workspace_manager import WorkspaceManager
 
 
 def app(root):

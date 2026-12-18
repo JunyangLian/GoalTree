@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from pico.ledger_flow import (LedgerError, PolicyRevalidationRequired,
+from kernel.ledger_flow import (LedgerError, PolicyRevalidationRequired,
                               compile_ledger_flow, execute_ledger_flow)
 
 SPEC = {

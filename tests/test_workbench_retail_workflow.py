@@ -2,12 +2,12 @@ import hashlib
 import json
 from pathlib import Path
 
-from pico.repeatable import WorkflowStore
-from pico.retail_flow import DEFAULT_RULES, FAMILY, rules_digest
-from pico.retail_samples import (DEMO_INPUTS, DEMO_ITEMS, DEMO_REVIEW,
+from kernel.repeatable import WorkflowStore
+from kernel.retail_flow import DEFAULT_RULES, FAMILY, rules_digest
+from kernel.retail_samples import (DEMO_INPUTS, DEMO_ITEMS, DEMO_REVIEW,
                                  NEW_INPUTS, NEW_ITEMS, TEACHER_RULES)
-from pico.web import Workbench
-from pico.workflow_schema import validate_workflow
+from kernel.web import Workbench
+from kernel.workflow_schema import validate_workflow
 
 
 class DemoModel:

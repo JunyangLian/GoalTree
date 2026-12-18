@@ -4,9 +4,9 @@ from pathlib import Path
 import sys
 from unittest.mock import patch
 import pytest
-from pico.evaluation.isolated_execution import ExecutionUnavailable
-from pico.evaluation.repair_suite import digest
-from pico.windows_sandbox import VERIFY
+from kernel.evaluation.isolated_execution import ExecutionUnavailable
+from kernel.evaluation.repair_suite import digest
+from kernel.windows_sandbox import VERIFY
 from scripts.glm_test_executor import PinnedTestExecutor
 
 

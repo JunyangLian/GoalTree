@@ -10,7 +10,7 @@ import urllib.request
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from pico.providers.clients import OpenAICompatibleModelClient
+from kernel.providers.clients import OpenAICompatibleModelClient
 
 
 @contextmanager

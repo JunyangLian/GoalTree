@@ -49,7 +49,7 @@ flowchart TD
 ### 记忆生命周期
 
 - 工作状态保存在 session，记录当前目标、已修改文件、最近失败及验证结果；不自动当作长期知识。
-- 仓库知识保存在 `.pico/memory/knowledge.sqlite3`，绑定工作区身份；数据库拷到其他仓库时拒绝使用。
+- 仓库知识保存在 `.kernel/memory/knowledge.sqlite3`，绑定工作区身份；数据库拷到其他仓库时拒绝使用。
 - 支持 `repository` 和 `session` 两种作用域。记录包含 ID、fact key、版本、证据文件 SHA256、创建时间、可选 TTL、确认来源及状态。
 - 自然语言通过 `candidate → 操作者确认 → active`；没有确认的候选不进入新知识召回。源码结构可以在 AST 机械复验一致后激活，但它只是结构索引，**不是理解了函数全部业务语义**。
 - 相同 fact key 的新版本激活会将旧记录标为 `superseded`，并以事务和乐观版本检查防止覆盖。文件变化/TTL 到期分别标为 `stale`/`expired`；可显式 `retracted`，不会恢复被替换的旧值。
@@ -80,14 +80,14 @@ python -X utf8 scripts/demo_long_task.py --output artifacts/my-long-task-demo
 候选、确认和撤销均是宿主操作，未加入 Agent 工具白名单：
 
 ```powershell
-python -m pico.knowledge_cli --workspace path/to/repo propose --key test-command --text "本仓库使用固定测试命令" --evidence pyproject.toml --ttl 86400
-python -m pico.knowledge_cli --workspace path/to/repo show <memory-id>
-python -m pico.knowledge_cli --workspace path/to/repo confirm <memory-id> --version 1
-python -m pico.knowledge_cli --workspace path/to/repo retract <memory-id> --version 2
+python -m kernel.knowledge_cli --workspace path/to/repo propose --key test-command --text "本仓库使用固定测试命令" --evidence pyproject.toml --ttl 86400
+python -m kernel.knowledge_cli --workspace path/to/repo show <memory-id>
+python -m kernel.knowledge_cli --workspace path/to/repo confirm <memory-id> --version 1
+python -m kernel.knowledge_cli --workspace path/to/repo retract <memory-id> --version 2
 
-python -m pico.operation_cli --workspace path/to/repo
+python -m kernel.operation_cli --workspace path/to/repo
 # 核对真实文件和可能的外部副作用后，使用上一条返回的当前哈希：
-python -m pico.operation_cli --workspace path/to/repo --abandon <operation-id> --inspected-hash <hash> --reason "已核对现场，结束旧操作且不重放"
+python -m kernel.operation_cli --workspace path/to/repo --abandon <operation-id> --inspected-hash <hash> --reason "已核对现场，结束旧操作且不重放"
 ```
 
 运行机制测试与全部回归：

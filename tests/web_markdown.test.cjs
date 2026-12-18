@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const assets = path.join(__dirname, '../pico/web_assets');
+const assets = path.join(__dirname, '../kernel/web_assets');
 const sandbox = {};
 vm.createContext(sandbox);
 for (const name of ['markdown-it.min.js', 'markdown.js']) {

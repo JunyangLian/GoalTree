@@ -3,10 +3,10 @@ from datetime import datetime, timezone
 
 import pytest
 
-from pico import Clock, EnvironmentProfile, SimulatedClock, SystemClock
-from pico.providers.native_tools import NativeToolConversation
-from pico.prompt_prefix import build_prompt_prefix
-from pico.workspace import WorkspaceContext
+from kernel import Clock, EnvironmentProfile, SimulatedClock, SystemClock
+from kernel.providers.native_tools import NativeToolConversation
+from kernel.prompt_prefix import build_prompt_prefix
+from kernel.workspace import WorkspaceContext
 
 EPOCH = 1728975600.0  # 2024-10-15 07:00 UTC
 

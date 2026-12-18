@@ -6,7 +6,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from pico.evaluation.public_benchmark import prepare, docker_preflight, verifier_handoff
+from kernel.evaluation.public_benchmark import prepare, docker_preflight, verifier_handoff
 
 
 if __name__ == '__main__':

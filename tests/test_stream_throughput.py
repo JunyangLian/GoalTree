@@ -5,11 +5,11 @@ import json
 
 import pytest
 
-from pico.web import Task
+from kernel.web import Task
 
 
 def test_task_snapshot_redaction_does_not_block_new_delta_and_keeps_snapshot_consistent(monkeypatch):
-    from pico import web
+    from kernel import web
     task=Task('prompt','session','never',20)
     original={'event':'model_delta','text':'first','created_at':'fixture'}
     task.events=[original]
@@ -34,7 +34,7 @@ def test_task_snapshot_redaction_does_not_block_new_delta_and_keeps_snapshot_con
 
 
 def test_stream_diagnostics_separate_local_callback_time_from_read_wait(monkeypatch):
-    from pico.providers import streaming
+    from kernel.providers import streaming
     ticks=[0.0]
     monkeypatch.setattr(streaming.time,'perf_counter',lambda:ticks[0])
     raw=b'data: '+json.dumps({'choices':[{'delta':{'content':'visible'},'finish_reason':'stop'}]}).encode()+b'\n\ndata: [DONE]\n\n'
@@ -51,7 +51,7 @@ def test_stream_diagnostics_separate_local_callback_time_from_read_wait(monkeypa
 
 
 def test_continuously_trickling_stream_cannot_evade_elapsed_budget(monkeypatch):
-    from pico.providers import streaming
+    from kernel.providers import streaming
     ticks=[0.0]
     monkeypatch.setattr(streaming.time,'perf_counter',lambda:ticks[0])
     class Trickle:

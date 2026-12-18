@@ -10,7 +10,7 @@ import urllib.request
 
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 from scripts.run_deepseek_validation import credentials
-from pico.evaluation.repair_suite import load_json,write_json,append_json,digest,utcnow
+from kernel.evaluation.repair_suite import load_json,write_json,append_json,digest,utcnow
 
 DEFAULT_OUTPUT='artifacts/deepseek-latency-2026-10-25'
 
@@ -58,7 +58,7 @@ def worker(output,key):
         append_json(directory/'events.jsonl',{'event':name,'at':utcnow(),'elapsed_ms':row['elapsed_ms'],**values})
         write_json(directory/'progress.json',row)
     request=urllib.request.Request('https://api.deepseek.com/v1/chat/completions',data=json.dumps(spec['payload']).encode(),
-        headers={'Authorization':'Bearer '+cfg['PICO_DEEPSEEK_API_KEY'],'Content-Type':'application/json','User-Agent':'CodeTrail-transport-diagnostic'},method='POST')
+        headers={'Authorization':'Bearer '+cfg['KERNEL_DEEPSEEK_API_KEY'],'Content-Type':'application/json','User-Agent':'CodeTrail-transport-diagnostic'},method='POST')
     assert urllib.request.proxy_bypass('api.deepseek.com')
     try:
         row['phase']='headers';event('request_started')

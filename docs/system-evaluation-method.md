@@ -24,7 +24,7 @@
 
 [36项机器可读定义](../benchmarks/system_metrics_v2.json)包含公式、分母、证据、来源和可用性：11项复用已有结果，16项可从既有轨迹新增计算，9项需要进一步金标、同配置重复、攻击对照、标注或时间戳。不是36项都已有有效成绩；零机会的0/0为未评估，缺失不填零。
 
-新计算器为 [system_diagnostics.py](../pico/evaluation/system_diagnostics.py)，新报告入口为 [report_system_comparison.py](../scripts/report_system_comparison.py)。复用既有 ProcessObserver 的版本化源码片段、实际出站请求、工具快照及外部验收，不重新请求模型。
+新计算器为 [system_diagnostics.py](../kernel/evaluation/system_diagnostics.py)，新报告入口为 [report_system_comparison.py](../scripts/report_system_comparison.py)。复用既有 ProcessObserver 的版本化源码片段、实际出站请求、工具快照及外部验收，不重新请求模型。
 
 - 最终测试通过比例只表示验收用例覆盖，不等于修复成功或净进展。测试可能原本就通过；没有独立基线逐测试匹配时，不倒推出回归保留率。
 - 接口准入率只检查记录到的拒绝/参数错误，不证明工具选得正确。预期修改前失败测试仍是合法调用。

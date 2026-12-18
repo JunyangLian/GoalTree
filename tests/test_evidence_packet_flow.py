@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from pico.evidence_packet_flow import (
+from kernel.evidence_packet_flow import (
     FAMILY, OUTPUTS, EvidencePacketError, compile_packet_flow, execute_packet_flow, policy_digest,
 )
 

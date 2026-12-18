@@ -9,7 +9,7 @@ function harness(){
   const sandbox={URL,location:{href:'http://127.0.0.1:8773/'},history:{replaceState(...args){historyCalls.push(args);}},
     document:{getElementById(id){if(!elements.has(id))elements.set(id,new Element());return elements.get(id);},createElement:()=>new Element(),createDocumentFragment:()=>new Element()},
     setTimeout(){},clearTimeout(){},calls,notices,fetch:async(url,options)=>{calls.push({url,options});return {ok:true,json:async()=>({ok:true})};}};
-  vm.createContext(sandbox);const source=fs.readFileSync(path.join(__dirname,'../pico/web_assets/app.js'),'utf8');
+  vm.createContext(sandbox);const source=fs.readFileSync(path.join(__dirname,'../kernel/web_assets/app.js'),'utf8');
   vm.runInContext(source.slice(0,source.lastIndexOf('init();'))+`
     state.workspaceId='ws-a';state.sessionId='session-a';state.goalId='goal-a';
     state.config={workspace_id:'ws-a',workspace:'A',workspace_name:'A',csrf:'token-a',workspace_switching:true,attachments:{}};
@@ -22,7 +22,7 @@ test('requests pin the selected workspace and CSRF token even if selection chang
   const h=harness(),pending=h.subject.api('/api/tree',{action:'select'});
   h.subject.state.workspaceId='ws-b';h.subject.state.config.csrf='token-b';await pending;
   assert.equal(h.calls[0].options.headers['X-GoalTree-Workspace'],'ws-a');
-  assert.equal(h.calls[0].options.headers['X-Pico-Token'],'token-a');
+  assert.equal(h.calls[0].options.headers['X-Kernel-Token'],'token-a');
   await h.subject.api('/api/tree',undefined,{workspaceId:'ws-a'});
   assert.equal(h.calls[1].options.headers['X-GoalTree-Workspace'],'ws-a');
 });
@@ -59,6 +59,6 @@ test('initial loading prevents folder retargeting before the first context has a
   await h.subject.switchWorkspace('ws-b');
   assert.equal(h.calls.length,0);assert.equal(h.subject.state.workspaceId,'ws-a');
   assert.equal(h.subject.state.sessionId,'session-a');
-  const html=fs.readFileSync(path.join(__dirname,'../pico/web_assets/index.html'),'utf8');
+  const html=fs.readFileSync(path.join(__dirname,'../kernel/web_assets/index.html'),'utf8');
   assert.match(html,/<select[^>]*id="workspace-select"[^>]*disabled/);
 });

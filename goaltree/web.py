@@ -1,5 +1,5 @@
 """GoalTree web entry point."""
-from pico.web import Workbench, main, make_server
+from kernel.web import Workbench, main, make_server
 
 __all__ = ['Workbench', 'make_server', 'main']
 

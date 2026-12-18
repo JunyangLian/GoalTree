@@ -10,7 +10,7 @@ function harness(){
   const get=id=>{if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id);};
   const state={workspaceId:'A',goalId:'g-a',sessionId:'s-a',csrf:'token-a',busy:false};let responder=async()=>catalog();
   const sandbox={URL,URLSearchParams,document:{getElementById:get,createElement:()=>new Element(),querySelectorAll:()=>tabs}};
-  vm.createContext(sandbox);vm.runInContext(fs.readFileSync(path.join(__dirname,'../pico/web_assets/hub.js'),'utf8'),sandbox);
+  vm.createContext(sandbox);vm.runInContext(fs.readFileSync(path.join(__dirname,'../kernel/web_assets/hub.js'),'utf8'),sandbox);
   const subject=sandbox.GoalTreeExtensions.install({scope:()=>state,api:(path,body,pin)=>{calls.push({path,body,pin});return responder(path,body,pin);}});
   return {nodes,get,tabs,state,calls,subject,library:sandbox.GoalTreeExtensions,setResponder:f=>responder=f};
 }

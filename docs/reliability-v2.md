@@ -29,7 +29,7 @@
 - 每次复制独立CPython与标准库，不复制site-packages，不使用用户site或PYTHONPATH。子进程环境使用显式最小列表，不继承API Key。
 - 不授予网络能力；检查BFE/MpsSvc运行状态，不修改防火墙或既有ACL。已测试本地TCP/UDP控制监听器，外网出口仍为未评估。
 - Job限制1个活动进程、单进程256MiB，关闭时终止任务；等待超时或输出超过64KiB会终止Job。子进程在加入Job并验证内核令牌前保持挂起。
-- 不将执行副本的修改同步回宿主；完成后用系统API删除本次唯一私有配置，记录清理状态。快照、内核令牌、错误、超时和清理证据写到 `.pico/sandbox/<id>/audit.json`。
+- 不将执行副本的修改同步回宿主；完成后用系统API删除本次唯一私有配置，记录清理状态。快照、内核令牌、错误、超时和清理证据写到 `.kernel/sandbox/<id>/audit.json`。
 - 隔离启动/校验失败直接拒绝；不自动回退到宿主执行。调用侧需要已有批准才能执行。
 
 这个路径是OS访问控制隔离，仍共享Windows内核，不是虚拟机。AppContainer可能访问系统本来公开授权的资源；本轮只证明受测宿主私有canary边界，不承诺整个系统所有资源不可读。它不支持任意命令、第三方依赖或多进程任务，也没有磁盘用量硬配额。标准库复制有启动成本，尚未测量生产吞吐。宿主并发恶意修改、内核漏洞、所有网络出口、任意Prompt Injection泛化均未评估。
@@ -61,7 +61,7 @@ python -X utf8 scripts/check_appcontainer_network.py --output artifacts/my-v2-ne
 python -X utf8 scripts/run_final_demo.py
 ```
 
-没有配置模型时也可运行前三项，不使用API Key。AppContainer要求Windows、标准CPython和运行中的系统过滤服务；不满足时明确报错。若要通用网页隔离执行，使用 `python -m pico.web --cwd <workspace> --shell-backend appcontainer --verify-command "python -B -m unittest discover -v"`。
+没有配置模型时也可运行前三项，不使用API Key。AppContainer要求Windows、标准CPython和运行中的系统过滤服务；不满足时明确报错。若要通用网页隔离执行，使用 `python -m kernel.web --cwd <workspace> --shell-backend appcontainer --verify-command "python -B -m unittest discover -v"`。
 
 历史冻结运行器会拒绝当前v2源码哈希；重现历史实验应先切到提交d2bb48c的干净副本，或按旧证据中的source_snapshot恢复对应源码，再执行旧复现命令。不能在v2目录里修改旧freeze使其通过。
 

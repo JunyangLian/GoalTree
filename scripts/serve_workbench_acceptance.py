@@ -8,10 +8,10 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from pico.providers.clients import FakeModelClient
-from pico.runtime import Pico, SessionStore
-from pico.web import Workbench, make_server
-from pico.workspace import WorkspaceContext
+from kernel.providers.clients import FakeModelClient
+from kernel.runtime import Kernel, SessionStore
+from kernel.web import Workbench, make_server
+from kernel.workspace import WorkspaceContext
 
 
 def main():
@@ -49,9 +49,9 @@ def main():
             else:
                 client = FakeModelClient(['<final>Continued existing session.</final>'])
             options = dict(model_client=client, workspace=WorkspaceContext.build(root, repo_root_override=root),
-                           session_store=SessionStore(root / ".pico/sessions"), approval_policy=policy,
+                           session_store=SessionStore(root / ".kernel/sessions"), approval_policy=policy,
                            read_only=policy == "never", max_steps=max_steps)
-            return Pico.from_session(session_id=session_id, **options) if session_id else Pico(**options)
+            return Kernel.from_session(session_id=session_id, **options) if session_id else Kernel(**options)
 
         app = Workbench(root, factory=factory, verification_command="python -B -m unittest discover -v")
         app.model = FakeModelClient([])

@@ -7,13 +7,13 @@ import sys
 
 import pytest
 
-from pico import FakeModelClient, Pico, SessionStore, WorkspaceContext
-from pico.operations import OperationJournal, RecoveryRequired, snapshot_hash
+from kernel import FakeModelClient, Kernel, SessionStore, WorkspaceContext
+from kernel.operations import OperationJournal, RecoveryRequired, snapshot_hash
 
 
 def agent_at(path):
-    return Pico(FakeModelClient([]), WorkspaceContext.build(path, repo_root_override=path),
-                SessionStore(path / '.pico/sessions'), approval_policy='auto')
+    return Kernel(FakeModelClient([]), WorkspaceContext.build(path, repo_root_override=path),
+                SessionStore(path / '.kernel/sessions'), approval_policy='auto')
 
 
 def test_crash_after_file_effect_blocks_replay_until_explicit_operator_reconciliation(tmp_path):
@@ -122,9 +122,9 @@ def test_actual_process_exit_after_effect_leaves_durable_unresolved_operation(tm
     code = '''import os,sys
 from pathlib import Path
 sys.path.insert(0, ROOT)
-from pico import Pico,FakeModelClient,SessionStore,WorkspaceContext
+from kernel import Kernel,FakeModelClient,SessionStore,WorkspaceContext
 p=Path(WORKSPACE)
-a=Pico(FakeModelClient([]),WorkspaceContext.build(p,repo_root_override=p),SessionStore(p/'.pico/sessions'),approval_policy='auto')
+a=Kernel(FakeModelClient([]),WorkspaceContext.build(p,repo_root_override=p),SessionStore(p/'.kernel/sessions'),approval_policy='auto')
 def crash(args):
  (p/'result.txt').write_text('effect before exit')
  os._exit(77)

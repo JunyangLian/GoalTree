@@ -9,7 +9,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from pico.evaluation.repair_suite import (SUITE, PROTOCOL, aggregate, check_freeze, digest,
+from kernel.evaluation.repair_suite import (SUITE, PROTOCOL, aggregate, check_freeze, digest,
     execute_run, freeze_suite, inventory, load_json, utcnow, write_json)
 
 def controller(output, env_file, resume=False):

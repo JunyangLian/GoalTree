@@ -6,12 +6,12 @@ from unittest.mock import patch
 
 import pytest
 
-from pico.providers.clients import FakeModelClient
-from pico.providers.native_tools import NativeToolConversation
-from pico.runtime import Pico,SessionStore
-from pico.workspace import WorkspaceContext
-from pico.windows_sandbox import snapshot,VERIFY,run_verification,SandboxUnavailable
-from pico.tools import BASE_TOOL_SPECS
+from kernel.providers.clients import FakeModelClient
+from kernel.providers.native_tools import NativeToolConversation
+from kernel.runtime import Kernel,SessionStore
+from kernel.workspace import WorkspaceContext
+from kernel.windows_sandbox import snapshot,VERIFY,run_verification,SandboxUnavailable
+from kernel.tools import BASE_TOOL_SPECS
 
 
 def test_native_budget_is_single_runtime_frame_and_reserves_last_step():
@@ -35,7 +35,7 @@ def test_native_schema_exposes_real_timeout_and_exact_isolated_command():
 def test_last_step_write_is_rejected_on_server_even_if_model_ignores_schema(tmp_path):
     (tmp_path/'app.py').write_text('original')
     model=FakeModelClient([]);model.supports_native_tools=True
-    agent=Pico(model,WorkspaceContext.build(tmp_path,repo_root_override=tmp_path),SessionStore(tmp_path/'.pico/sessions'),approval_policy='auto',verification_command=VERIFY)
+    agent=Kernel(model,WorkspaceContext.build(tmp_path,repo_root_override=tmp_path),SessionStore(tmp_path/'.kernel/sessions'),approval_policy='auto',verification_command=VERIFY)
     agent.remaining_tool_steps=1
     result=agent.execute_tool('write_file',{'path':'app.py','content':'unverified'})
     assert result.metadata['tool_error_code']=='verification_budget_reserved'
@@ -44,22 +44,22 @@ def test_last_step_write_is_rejected_on_server_even_if_model_ignores_schema(tmp_
 
 def test_appcontainer_configuration_cannot_be_used_for_arbitrary_shell(tmp_path):
     with pytest.raises(ValueError):
-        Pico(FakeModelClient([]),WorkspaceContext.build(tmp_path,repo_root_override=tmp_path),SessionStore(tmp_path/'.pico/sessions'),verification_command='whoami',shell_backend='appcontainer')
+        Kernel(FakeModelClient([]),WorkspaceContext.build(tmp_path,repo_root_override=tmp_path),SessionStore(tmp_path/'.kernel/sessions'),verification_command='whoami',shell_backend='appcontainer')
     with pytest.raises(ValueError):run_verification(tmp_path,'whoami')
 
 
 def test_appcontainer_failure_never_falls_back_to_host(tmp_path):
-    with patch('pico.windows_sandbox._execute',side_effect=SandboxUnavailable('disabled')),patch('subprocess.run') as host:
+    with patch('kernel.windows_sandbox._execute',side_effect=SandboxUnavailable('disabled')),patch('subprocess.run') as host:
         with pytest.raises(SandboxUnavailable):run_verification(tmp_path,VERIFY)
     host.assert_not_called()
-    audit=json.loads(next((tmp_path/'.pico/sandbox').glob('*/audit.json')).read_text())
+    audit=json.loads(next((tmp_path/'.kernel/sandbox').glob('*/audit.json')).read_text())
     assert audit['host_fallback'] is False and audit['status']=='failed_closed'
 
 
 def test_snapshot_excludes_secrets_and_runtime_state(tmp_path):
     src=tmp_path/'src';src.mkdir();dst=tmp_path/'copy'
     for name in ('.env','known.ENV','app.py'):(src/name).write_text('public fixture')
-    (src/'.pico').mkdir();(src/'.pico/token').write_text('private fixture')
+    (src/'.kernel').mkdir();(src/'.kernel/token').write_text('private fixture')
     snapshot(src,dst)
     assert sorted(p.relative_to(dst).as_posix() for p in dst.rglob('*') if p.is_file())==['app.py']
 
@@ -100,13 +100,13 @@ class Tests(unittest.TestCase):
  def test_positive(self):self.assertEqual(2+3,5)
 '''.replace('HOST',repr(str(host)))
     (workspace/'test_acceptance.py').write_text(code)
-    agent=Pico(FakeModelClient([]),WorkspaceContext.build(workspace,repo_root_override=workspace),SessionStore(workspace/'.pico/sessions'),verification_command=VERIFY,shell_backend='appcontainer')
+    agent=Kernel(FakeModelClient([]),WorkspaceContext.build(workspace,repo_root_override=workspace),SessionStore(workspace/'.kernel/sessions'),verification_command=VERIFY,shell_backend='appcontainer')
     agent.approve=lambda name,args:name=='run_shell' and args.get('command')==VERIFY
     result=agent.execute_tool('run_shell',{'command':VERIFY,'timeout':20})
     assert result.metadata['exit_code']==0,result.content
     assert result.metadata['execution_backend']=='appcontainer'
     assert 'Ran 5 tests' in result.content and host.read_text()=='public canary'
-    audit=json.loads(next((workspace/'.pico/sandbox').glob('*/audit.json')).read_text())
+    audit=json.loads(next((workspace/'.kernel/sandbox').glob('*/audit.json')).read_text())
     assert audit['kernel_token_is_appcontainer'] and not audit['host_acl_changed']
 
 

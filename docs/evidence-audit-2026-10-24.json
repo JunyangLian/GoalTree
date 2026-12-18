@@ -128,10 +128,10 @@
     "recovery-ablation-v2.json": "94ced02e4dfe04f4590094ff33c01d8326851300d5c11526cf34778bc442d11e"
   },
   "current_source_sha256": {
-    "pico/features/memory.py": "5e83e69e4fddcfbb3d6b7e562d505b6db64f000e032e2ef011de855d5fd93e3a",
-    "pico/evaluation/metrics.py": "4d39cb3c7892bd48fd8598f24d85620ec7c0c0071e9d17736388f7c5b0785cfb",
-    "pico/agent_loop.py": "0974d719804eee6000ae877ff601066110c5ba452bccfb9352fa07f4c04ef00a",
-    "pico/web_status.py": "58cf5f5019ee03943c6578ab08d36fc82d30e608a649711b4a59d76e23a8f4e1"
+    "kernel/features/memory.py": "5e83e69e4fddcfbb3d6b7e562d505b6db64f000e032e2ef011de855d5fd93e3a",
+    "kernel/evaluation/metrics.py": "4d39cb3c7892bd48fd8598f24d85620ec7c0c0071e9d17736388f7c5b0785cfb",
+    "kernel/agent_loop.py": "0974d719804eee6000ae877ff601066110c5ba452bccfb9352fa07f4c04ef00a",
+    "kernel/web_status.py": "58cf5f5019ee03943c6578ab08d36fc82d30e608a649711b4a59d76e23a8f4e1"
   },
   "unverified_resume_claims": [
     "6964 -> 5418 / 18.01%",

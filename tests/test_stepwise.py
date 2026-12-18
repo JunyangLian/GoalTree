@@ -4,8 +4,8 @@ from unittest.mock import patch
 
 import pytest
 
-from pico import AgentRun, EnvironmentProfile, FakeModelClient, Pico, SessionStore, WorkspaceContext
-from pico.providers.clients import OpenAICompatibleModelClient
+from kernel import AgentRun, EnvironmentProfile, FakeModelClient, Kernel, SessionStore, WorkspaceContext
+from kernel.providers.clients import OpenAICompatibleModelClient
 from test_native_tools import call, reply
 
 
@@ -14,8 +14,8 @@ PROFILE = EnvironmentProfile(name='external-steps', role='Operate the external e
 
 def agent(tmp_path, outputs, **kwargs):
     (tmp_path / 'README.md').write_text('demo\n', encoding='utf-8')
-    return Pico(FakeModelClient(outputs), WorkspaceContext.build(tmp_path),
-                SessionStore(tmp_path / '.pico/sessions'), environment=PROFILE,
+    return Kernel(FakeModelClient(outputs), WorkspaceContext.build(tmp_path),
+                SessionStore(tmp_path / '.kernel/sessions'), environment=PROFILE,
                 approval_policy='auto', max_depth=0, **kwargs)
 
 
@@ -105,7 +105,7 @@ def test_native_pending_call_is_closed_by_external_observation(tmp_path):
         def read(self):
             return json.dumps(outputs.pop(0)).encode()
 
-    agent = Pico(client, WorkspaceContext.build(tmp_path), SessionStore(tmp_path / '.pico/sessions'),
+    agent = Kernel(client, WorkspaceContext.build(tmp_path), SessionStore(tmp_path / '.kernel/sessions'),
                  environment=PROFILE, wire_protocol='native', approval_policy='auto', max_depth=0)
     with patch('urllib.request.urlopen', return_value=Response()):
         run = agent.start_run('Read externally', execute_actions=False)
@@ -134,7 +134,7 @@ def test_event_after_last_action_reaches_budget_finalization(tmp_path):
 
 def test_external_observation_uses_shared_redaction_and_pagination(tmp_path, monkeypatch):
     secret = 'sk-test-1234567890-1234567890-1234567890'
-    monkeypatch.setenv('PICO_OPENAI_API_KEY', secret)
+    monkeypatch.setenv('KERNEL_OPENAI_API_KEY', secret)
     raw = ('a' * 3990) + secret + ('b' * 5000)
     run = agent(tmp_path, [
         '<tool>{"name":"read_file","args":{"path":"missing.txt"}}</tool>',
@@ -176,7 +176,7 @@ def test_close_closes_native_pending_and_persists_cancelled_outcome(tmp_path):
         def read(self):
             return json.dumps(responses.pop(0)).encode()
 
-    agent = Pico(client, WorkspaceContext.build(tmp_path), SessionStore(tmp_path / '.pico/sessions'),
+    agent = Kernel(client, WorkspaceContext.build(tmp_path), SessionStore(tmp_path / '.kernel/sessions'),
                  environment=PROFILE, wire_protocol='native', approval_policy='auto', max_depth=0)
     with patch('urllib.request.urlopen', return_value=Response()):
         run = agent.start_run('Read externally', execute_actions=False)

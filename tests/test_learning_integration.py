@@ -5,9 +5,9 @@ import urllib.request
 
 import pytest
 
-from pico.evolution import EvolutionStore
-from pico.providers.clients import FakeModelClient
-from pico.web import Workbench, RequestError, make_server
+from kernel.evolution import EvolutionStore
+from kernel.providers.clients import FakeModelClient
+from kernel.web import Workbench, RequestError, make_server
 
 
 BODY = {'text': '先给报告提纲', 'conditions': '报告任务'}
@@ -53,7 +53,7 @@ def test_operator_review_is_scoped_cas_guarded_and_does_not_change_permissions(t
     with pytest.raises(RequestError, match='运行结束'):
         web.learn({**scope, 'action': 'retract', 'id': item['id'], 'version': 2})
     web.active_id = None
-    assert not (tmp_path/'.pico/policy.json').exists()
+    assert not (tmp_path/'.kernel/policy.json').exists()
 
 
 def test_trial_is_real_context_exposure_and_final_answer_is_not_validation(tmp_path):
@@ -120,7 +120,7 @@ def test_http_review_requires_csrf_and_serves_real_frontend_module(tmp_path):
         with pytest.raises(urllib.error.HTTPError) as error:
             urllib.request.urlopen(request)
         assert error.value.code == 403
-        request.add_header('X-Pico-Token', web.csrf)
+        request.add_header('X-Kernel-Token', web.csrf)
         with urllib.request.urlopen(request) as response:
             data = json.load(response)
         assert data['items'][0]['status'] == 'active' and data['audit']['valid']

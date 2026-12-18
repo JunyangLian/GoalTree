@@ -7,9 +7,9 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
-from pico import search_hybrid as hybrid
-from pico import web_search
-from pico.web_tools import WebAccessError
+from kernel import search_hybrid as hybrid
+from kernel import web_search
+from kernel.web_tools import WebAccessError
 
 
 def search(client, **kwargs):
@@ -140,8 +140,8 @@ def test_explicit_glm_launcher_cannot_be_overwritten_by_ancestor_dotenv(tmp_path
     (parent/'.env').write_text('BIGMODEL_API_KEY=\n')
     selected=tmp_path/'selected.env';selected.write_text('BIGMODEL_API_KEY=fixture-selected-key\n')
     monkeypatch.delenv('BIGMODEL_API_KEY',raising=False)
-    monkeypatch.setattr(launcher,'model_factory',lambda key,*args:lambda: __import__('pico.providers.clients',fromlist=['FakeModelClient']).FakeModelClient([]))
-    from pico import context_tokens
+    monkeypatch.setattr(launcher,'model_factory',lambda key,*args:lambda: __import__('kernel.providers.clients',fromlist=['FakeModelClient']).FakeModelClient([]))
+    from kernel import context_tokens
     monkeypatch.setattr(context_tokens,'GLMTokenCounter',lambda:type('Counter',(),{'identity':{},'counting':'offline-token-counter'})())
     captured=[]
     def serve(app,port,workspace_manager):

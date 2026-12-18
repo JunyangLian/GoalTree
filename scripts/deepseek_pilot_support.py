@@ -7,7 +7,7 @@ from pathlib import Path
 import urllib.error
 import urllib.request
 
-from pico.evaluation.repair_suite import append_json, load_json, utcnow, write_json
+from kernel.evaluation.repair_suite import append_json, load_json, utcnow, write_json
 
 MODEL = 'deepseek-flash'
 BASE_URL = 'https://api.deepseek.com/v1'

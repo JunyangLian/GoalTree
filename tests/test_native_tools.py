@@ -3,9 +3,9 @@ from unittest.mock import patch
 
 import pytest
 
-from pico.providers.clients import OpenAICompatibleModelClient
-from pico.providers.native_tools import NativeToolConversation
-from pico.tools import BASE_TOOL_SPECS
+from kernel.providers.clients import OpenAICompatibleModelClient
+from kernel.providers.native_tools import NativeToolConversation
+from kernel.tools import BASE_TOOL_SPECS
 
 
 def reply(calls=None, content=None, reasoning='private internal reasoning', finish=None):
@@ -88,8 +88,8 @@ def test_native_provider_wire_and_retry_preserve_history():
 
 
 def test_agent_patch_failure_autocorrection_and_same_safety_boundary(tmp_path):
-    from pico.runtime import Pico, SessionStore
-    from pico.workspace import WorkspaceContext
+    from kernel.runtime import Kernel, SessionStore
+    from kernel.workspace import WorkspaceContext
     (tmp_path / 'a.py').write_text('value = 1\n')
     client = OpenAICompatibleModelClient('deepseek-flash', 'https://api.deepseek.com', 'fake', .2, 30, 'chat_completions')
     outputs = [reply([call('patch_file', {'path': 'a.py', 'old_text': 'wrong', 'new_text': 'value = 2'})]),
@@ -101,8 +101,8 @@ def test_agent_patch_failure_autocorrection_and_same_safety_boundary(tmp_path):
         def __enter__(self): return self
         def __exit__(self, *args): pass
         def read(self): return json.dumps(outputs.pop(0)).encode()
-    agent = Pico(client, WorkspaceContext.build(tmp_path, repo_root_override=tmp_path),
-                 SessionStore(tmp_path / '.pico/sessions'), max_steps=6, max_depth=0)
+    agent = Kernel(client, WorkspaceContext.build(tmp_path, repo_root_override=tmp_path),
+                 SessionStore(tmp_path / '.kernel/sessions'), max_steps=6, max_depth=0)
     approvals = []
     agent.approve = lambda name, args: approvals.append(name) or True
     with patch('urllib.request.urlopen', return_value=Response()):
@@ -112,16 +112,16 @@ def test_agent_patch_failure_autocorrection_and_same_safety_boundary(tmp_path):
     messages = client.native_conversation.messages
     assert any(m['role'] == 'tool' and 'No edit was applied' in m['content'] for m in messages)
     assert any(m['role'] == 'tool' and 'path escapes workspace' in m['content'] for m in messages)
-    saved = ''.join(p.read_text('utf-8') for p in (tmp_path / '.pico').rglob('*.json*'))
+    saved = ''.join(p.read_text('utf-8') for p in (tmp_path / '.kernel').rglob('*.json*'))
     assert 'private internal reasoning' not in saved
 
 
 def test_read_pagination_exposes_missing_range_and_observes_new_content(tmp_path):
-    from pico.runtime import Pico, SessionStore
-    from pico.workspace import WorkspaceContext
-    from pico.providers.clients import FakeModelClient
+    from kernel.runtime import Kernel, SessionStore
+    from kernel.workspace import WorkspaceContext
+    from kernel.providers.clients import FakeModelClient
     (tmp_path / 'long.py').write_text('\n'.join('line' + str(i) + ' ' * 100 for i in range(100)))
-    agent = Pico(FakeModelClient([]), WorkspaceContext.build(tmp_path, repo_root_override=tmp_path), SessionStore(tmp_path / '.pico/sessions'))
+    agent = Kernel(FakeModelClient([]), WorkspaceContext.build(tmp_path, repo_root_override=tmp_path), SessionStore(tmp_path / '.kernel/sessions'))
     result = agent.execute_tool('read_file', {'path': 'long.py', 'start': 1, 'end': 100}).content
     assert '[Unread lines ' in result and len(result) < 4000
     (tmp_path / 'long.py').write_text('changed')
@@ -129,16 +129,16 @@ def test_read_pagination_exposes_missing_range_and_observes_new_content(tmp_path
 
 
 def test_mixed_dsml_and_multiple_text_calls_never_execute():
-    from pico.runtime import Pico
-    assert Pico.parse('<tool>{"name":"write_file","args":{"new_text":"</｜｜DSML｜｜ parameter>"}}</tool>')[0] == 'retry'
-    assert Pico.parse('<tool>{"name":"list_files"}</tool><tool>{"name":"read_file"}</tool>')[0] == 'retry'
+    from kernel.runtime import Kernel
+    assert Kernel.parse('<tool>{"name":"write_file","args":{"new_text":"</｜｜DSML｜｜ parameter>"}}</tool>')[0] == 'retry'
+    assert Kernel.parse('<tool>{"name":"list_files"}</tool><tool>{"name":"read_file"}</tool>')[0] == 'retry'
 
 
 def test_recorded_native_run_rejects_premature_final_and_does_not_persist_reasoning(tmp_path):
-    from pico.runtime import Pico, SessionStore
-    from pico.workspace import WorkspaceContext
-    from pico.evaluation.repair_suite import RecordingClient
-    from pico.tool_executor import ToolExecutionResult
+    from kernel.runtime import Kernel, SessionStore
+    from kernel.workspace import WorkspaceContext
+    from kernel.evaluation.repair_suite import RecordingClient
+    from kernel.tool_executor import ToolExecutionResult
     client = OpenAICompatibleModelClient('deepseek-flash', 'https://api.deepseek.com', 'fake', .2, 30, 'chat_completions')
     recorder = RecordingClient(client, tmp_path / 'recording.jsonl')
     outputs = [reply(content='Done without testing'),
@@ -150,7 +150,7 @@ def test_recorded_native_run_rejects_premature_final_and_does_not_persist_reason
         def read(self): return json.dumps(outputs.pop(0)).encode()
     workspace = tmp_path / 'workspace'
     workspace.mkdir()
-    agent = Pico(recorder, WorkspaceContext.build(workspace, repo_root_override=workspace), SessionStore(workspace / '.pico/sessions'),
+    agent = Kernel(recorder, WorkspaceContext.build(workspace, repo_root_override=workspace), SessionStore(workspace / '.kernel/sessions'),
                  max_steps=3, max_depth=0, verification_command='python -m unittest')
     agent.execute_tool = lambda *args: ToolExecutionResult('exit_code: 0', {'exit_code': 0, 'tool_status': 'ok'})
     with patch('urllib.request.urlopen', return_value=Response()):
@@ -175,8 +175,8 @@ def test_native_text_protocol_is_rejected_and_generic_hosts_use_standard_native_
 
 
 def test_read_only_delegate_does_not_overwrite_parent_tool_ids_or_reasoning(tmp_path):
-    from pico.runtime import Pico, SessionStore
-    from pico.workspace import WorkspaceContext
+    from kernel.runtime import Kernel, SessionStore
+    from kernel.workspace import WorkspaceContext
     client = OpenAICompatibleModelClient('deepseek-flash', 'https://api.deepseek.com', 'fake', .2, 30, 'chat_completions')
     outputs = [reply([call('delegate', {'task': 'inspect'}, 'parent-id')]), reply(content='Child inspected'), reply(content='Parent done')]
     class Response:
@@ -184,7 +184,7 @@ def test_read_only_delegate_does_not_overwrite_parent_tool_ids_or_reasoning(tmp_
         def __enter__(self): return self
         def __exit__(self, *args): pass
         def read(self): return json.dumps(outputs.pop(0)).encode()
-    agent = Pico(client, WorkspaceContext.build(tmp_path, repo_root_override=tmp_path), SessionStore(tmp_path / '.pico/sessions'), max_steps=2)
+    agent = Kernel(client, WorkspaceContext.build(tmp_path, repo_root_override=tmp_path), SessionStore(tmp_path / '.kernel/sessions'), max_steps=2)
     with patch('urllib.request.urlopen', return_value=Response()):
         assert agent.ask('investigate') == 'Parent done'
     messages = client.native_conversation.messages

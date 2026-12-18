@@ -5,11 +5,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from pico.goals import GoalStore
-from pico.handoff import dispatch, validate, response, HandoffError
-from pico.native_context import NativeContextBudget, ContextBudgetExceeded, protocol_groups
-from pico.session_context import start, observe, protected_view
-from pico.tool_executor import ToolExecutionResult
+from kernel.goals import GoalStore
+from kernel.handoff import dispatch, validate, response, HandoffError
+from kernel.native_context import NativeContextBudget, ContextBudgetExceeded, protocol_groups
+from kernel.session_context import start, observe, protected_view
+from kernel.tool_executor import ToolExecutionResult
 
 
 def setup(root):
@@ -118,7 +118,7 @@ def test_exact_errors_survive_restart_until_same_operation_succeeds(tmp_path):
 
 
 def test_host_rebind_allows_first_goal_but_never_other_goal_or_task(tmp_path):
-    from pico.session_context import rebind
+    from kernel.session_context import rebind
     a=agent(tmp_path);a.goal_binding={};start(a,'r1')
     a.goal_binding={'goal_id':'g','task_id':'','goal_spec_version':1,'task_spec_version':None}
     rebind(a)
@@ -136,7 +136,7 @@ def test_multimodal_mandatory_frame_is_never_treated_as_optional_memory():
 
 
 def test_missing_cache_usage_is_unknown_not_a_measured_miss():
-    from pico.providers.clients import _extract_usage_cache_details
+    from kernel.providers.clients import _extract_usage_cache_details
     assert _extract_usage_cache_details({})['observed_cache_hit'] is None
     explicit = _extract_usage_cache_details({'usage':{'prompt_tokens_details':{'cached_tokens':0}}})
     assert explicit['cache_usage_reported'] and explicit['observed_cache_hit'] is False
@@ -144,8 +144,8 @@ def test_missing_cache_usage_is_unknown_not_a_measured_miss():
 
 
 def test_soft_threshold_compacts_before_hard_limit_and_preserves_mandatory_state():
-    from pico.providers.native_tools import NativeToolConversation
-    from pico.tools import BASE_TOOL_SPECS
+    from kernel.providers.native_tools import NativeToolConversation
+    from kernel.tools import BASE_TOOL_SPECS
     c=NativeToolConversation({'read_file':BASE_TOOL_SPECS['read_file']},'workspace','CURRENT_REQUEST',None,require_reasoning=False)
     c.set_budget(10);c.context_rules='HOST_PERMISSION_BOUNDARY'
     c.context_state={'contracts':{'acceptance':'EXACT_ACCEPTANCE','ancestor':'ANCESTOR_NO_INVENTION'},
@@ -154,7 +154,7 @@ def test_soft_threshold_compacts_before_hard_limit_and_preserves_mandatory_state
         c.accept({'choices':[{'message':{'tool_calls':[{'id':str(i),'function':{'name':'read_file','arguments':'{"path":"file"}'},'type':'function'}]}}]}, {})
         c.observe('source '*350)
     payload={'max_tokens':512,**c.payload()}
-    from pico.native_context import encoded_size
+    from kernel.native_context import encoded_size
     size=encoded_size(payload);c.context_budget=NativeContextBudget(int(size*1.1),int(size*2))
     prepared=c.prepare_payload(payload);audit=c.last_context_audit
     assert size<audit['input_budget'] and size>audit['compaction_trigger']
@@ -175,9 +175,9 @@ def test_mandatory_error_overflow_stops_instead_of_silent_drop():
 
 
 def test_compaction_commits_after_complete_response_not_prepare_and_does_not_nest_summaries():
-    from pico.providers.native_tools import NativeToolConversation
-    from pico.native_context import encoded_size, group_fact
-    from pico.tools import BASE_TOOL_SPECS
+    from kernel.providers.native_tools import NativeToolConversation
+    from kernel.native_context import encoded_size, group_fact
+    from kernel.tools import BASE_TOOL_SPECS
     c=NativeToolConversation({'read_file':BASE_TOOL_SPECS['read_file']},'workspace','request',None,require_reasoning=False)
     for i in range(6):
         c.accept({'choices':[{'message':{'tool_calls':[{'id':str(i),'type':'function','function':{'name':'read_file','arguments':'{"path":"file"}'}}]}}]}, {})
@@ -196,8 +196,8 @@ def test_compaction_commits_after_complete_response_not_prepare_and_does_not_nes
 
 
 def test_real_coordinator_worker_uses_bounded_handoff_and_independent_sessions(tmp_path):
-    from pico.web import Workbench
-    from pico.providers.clients import FakeModelClient
+    from kernel.web import Workbench
+    from kernel.providers.clients import FakeModelClient
     class Model(FakeModelClient):
         def __init__(self):super().__init__([]);self.calls=0
         def complete(self,prompt,*args,**kwargs):

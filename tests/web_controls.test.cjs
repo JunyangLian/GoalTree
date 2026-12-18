@@ -21,7 +21,7 @@ function harness() {
   const sandbox={document,notices,calls,setTimeout(){},clearTimeout(){},
     FileReader:class {readAsDataURL(){this.result='data:text/plain;base64,Zm9v';this.onload();}}};
   vm.createContext(sandbox);
-  const source=fs.readFileSync(path.join(__dirname,'../pico/web_assets/app.js'),'utf8');
+  const source=fs.readFileSync(path.join(__dirname,'../kernel/web_assets/app.js'),'utf8');
   vm.runInContext(source.slice(0,source.lastIndexOf('init();'))+`
     state.config={configured:true,attachments:{max_files:4,max_bytes:5242880,image_input:true}};
     state.sessionId='session-a';state.goalId='goal-a';

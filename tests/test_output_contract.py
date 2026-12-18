@@ -5,13 +5,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from pico.evidence import EvidenceStore
-from pico.goals import GoalStore
-from pico.handoff import contracts
-from pico.native_history import goal_state_view
-from pico.output_contract import normalize, prepare, prepare_step
-from pico.providers.clients import FakeModelClient
-from pico.web import Workbench
+from kernel.evidence import EvidenceStore
+from kernel.goals import GoalStore
+from kernel.handoff import contracts
+from kernel.native_history import goal_state_view
+from kernel.output_contract import normalize, prepare, prepare_step
+from kernel.providers.clients import FakeModelClient
+from kernel.web import Workbench
 from test_dynamic_goal_tree import submit, tool
 
 

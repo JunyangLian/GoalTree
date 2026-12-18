@@ -6,7 +6,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from pico.evaluation.repair_suite import digest, load_json, write_json
+from kernel.evaluation.repair_suite import digest, load_json, write_json
 from scripts.bigmodel_benchmark_adapter import CONFIG
 
 CARD = '''---

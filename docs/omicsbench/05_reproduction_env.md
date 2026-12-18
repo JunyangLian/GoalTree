@@ -6,7 +6,7 @@
 
 - Linux（推荐 Debian 13 或 Ubuntu），**Docker** 可用。
 - **Python ≥ 3.13**（官方 Runner `pyproject.toml` 要求）。
-- 一个可用模型 API key（官方 Runner 走 Harbor 接入 Codex / Claude Code / OpenCode；用 GoalTree 接入时由本仓库 `pico.providers` 客户端承载出站调用，需显式记录网络边界差异）。
+- 一个可用模型 API key（官方 Runner 走 Harbor 接入 Codex / Claude Code / OpenCode；用 GoalTree 接入时由本仓库 `kernel.providers` 客户端承载出站调用，需显式记录网络边界差异）。
 - 磁盘：官方数据规模**待 HF 网络恢复后再确认**（本文第 4 节列出全部文件，大小暂标 TBD）。
 
 ## 2. 安装官方 Runner
@@ -56,7 +56,7 @@ grader 数据库：`gideonshaked/OmicsBench-grader-databases/grader_databases.sq
 
 ## 5. goalTree 接入路径与差距
 
-官方 Runner 以 Harbor `BaseAgent` 为 agent 集成点（`_orchestrator/harbor/agents/session_agent_base.py`）。让 GoalTree 复用官方 Runner 驱动逐轮 + 官方 grader，需实现一个 `BaseAgent`（Harbor）子类，内部调用 `Pico.start_run(execute_actions=False)`。**该 shim 尚未实现、不可测**（需 Python 3.13 + Harbor + Docker），未写为未验证代码。
+官方 Runner 以 Harbor `BaseAgent` 为 agent 集成点（`_orchestrator/harbor/agents/session_agent_base.py`）。让 GoalTree 复用官方 Runner 驱动逐轮 + 官方 grader，需实现一个 `BaseAgent`（Harbor）子类，内部调用 `Kernel.start_run(execute_actions=False)`。**该 shim 尚未实现、不可测**（需 Python 3.13 + Harbor + Docker），未写为未验证代码。
 
 本仓库已就绪、可与官方 Runner 对齐的部件：
 - `benchmarks/omicsbench/`：官方 question schema 加载 + 官方提示渲染（防泄露）+ DAG 逐轮 + 答案结构分类（不评分）。

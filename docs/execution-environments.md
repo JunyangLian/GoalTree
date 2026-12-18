@@ -7,7 +7,7 @@
 ## 角色与协议
 
 ```python
-from pico import EnvironmentProfile, Pico, SimulatedClock
+from kernel import EnvironmentProfile, Kernel, SimulatedClock
 
 profile = EnvironmentProfile(
     name="simulated-phone",
@@ -20,7 +20,7 @@ profile = EnvironmentProfile(
     clock=SimulatedClock(1728975600.0, step_seconds=60),
 )
 
-agent = Pico(
+agent = Kernel(
     client, workspace, session_store,
     environment=profile,
     wire_protocol="auto",  # auto / text / native
@@ -99,7 +99,7 @@ Goal 协调器和宿主绑定的 Goal Executor 仍优先使用既有宿主角色
 
 ## Step-wise Action / Observation 与事件队列
 
-`AgentLoop.run_steps()` 是持有原 Run 状态的生成器；旧 `ask()` 通过同一驱动自动执行到结束。classic 外部环境可用 `Pico.start_run()` 逐步驱动：
+`AgentLoop.run_steps()` 是持有原 Run 状态的生成器；旧 `ask()` 通过同一驱动自动执行到结束。classic 外部环境可用 `Kernel.start_run()` 逐步驱动：
 
 ```python
 run = agent.start_run("Complete the task", execute_actions=False)
@@ -175,4 +175,4 @@ python -X utf8 -m pytest tests/test_environment.py tests/test_output_store.py te
 
 这些测试检查实际 wire 的角色、Schema、预算说明和 typed arguments，不调用模型，也不代表真实模型任务成功率。
 
-2026-11-20 验证结果：当前源码全量 **1110/1110 通过**（992.47 秒），其中环境/wire 合同 12 项、输出存储与自主分页合同 6 项、step-wise 合同 9 项，RunOutcome 相关回归亦纳入全量套件；隐私/step-wise/Goal 联合回归 **83/83 通过**。外部评测适配器独立测试 **14/14 通过**，Exgentic 逐轮专项 **7/7 通过**。隔离 PEP 517 wheel 构建成功，并确认包含 `pico/environment.py`、`pico/output_store.py` 与 `pico/stepwise.py`。静态检查工具 ruff 在当前环境未安装，因此没有声称执行 ruff。
+2026-11-20 验证结果：当前源码全量 **1110/1110 通过**（992.47 秒），其中环境/wire 合同 12 项、输出存储与自主分页合同 6 项、step-wise 合同 9 项，RunOutcome 相关回归亦纳入全量套件；隐私/step-wise/Goal 联合回归 **83/83 通过**。外部评测适配器独立测试 **14/14 通过**，Exgentic 逐轮专项 **7/7 通过**。隔离 PEP 517 wheel 构建成功，并确认包含 `kernel/environment.py`、`kernel/output_store.py` 与 `kernel/stepwise.py`。静态检查工具 ruff 在当前环境未安装，因此没有声称执行 ruff。

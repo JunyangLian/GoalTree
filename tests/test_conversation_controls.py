@@ -6,10 +6,10 @@ import threading
 
 import pytest
 
-from pico.conversation_assets import ConversationAssets, cooperation
-from pico.cooperation import checkpoints
-from pico.providers.clients import FakeModelClient
-from pico.web import Workbench, RequestError, make_server
+from kernel.conversation_assets import ConversationAssets, cooperation
+from kernel.cooperation import checkpoints
+from kernel.providers.clients import FakeModelClient
+from kernel.web import Workbench, RequestError, make_server
 
 
 def encoded(text):
@@ -181,7 +181,7 @@ def test_http_upload_requires_csrf_and_scope(tmp_path):
         with pytest.raises(urllib.error.HTTPError) as exc:
             opener.open(urllib.request.Request(url+'/api/attachments', data=body))
         assert exc.value.code == 403
-        request = urllib.request.Request(url+'/api/attachments', data=body, headers={'X-Pico-Token':app.csrf})
+        request = urllib.request.Request(url+'/api/attachments', data=body, headers={'X-Kernel-Token':app.csrf})
         result = json.load(opener.open(request))
         assert result['name'] == 'note.txt'
     finally:

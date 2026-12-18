@@ -2,9 +2,9 @@ import json
 
 import pytest
 
-from pico.quality_flow import (FAMILY, OUTPUTS, QualityFlowError, compile_quality_flow,
+from kernel.quality_flow import (FAMILY, OUTPUTS, QualityFlowError, compile_quality_flow,
                                execute_quality_flow, policy_digest)
-from pico.repeatable import RepeatableRunner
+from kernel.repeatable import RepeatableRunner
 
 
 def lot(*readings, note='Check the package.', revision='R2'):

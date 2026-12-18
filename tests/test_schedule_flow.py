@@ -3,8 +3,8 @@ import json
 
 import pytest
 
-from pico.repeatable import RepeatableRunner
-from pico.schedule_flow import (FIELD_GROUPS, ScheduleFlowError, SearchLimit, compile_schedule_flow,
+from kernel.repeatable import RepeatableRunner
+from kernel.schedule_flow import (FIELD_GROUPS, ScheduleFlowError, SearchLimit, compile_schedule_flow,
                                 policy_digest, solve_schedule)
 
 

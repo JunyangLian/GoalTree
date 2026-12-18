@@ -13,12 +13,12 @@ import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from pico.evolution import EvolutionStore
-from pico.goals import GoalStore
-from pico.providers.clients import FakeModelClient
-from pico.runtime import Pico, SessionStore
-from pico.web import Workbench, make_server
-from pico.workspace import WorkspaceContext
+from kernel.evolution import EvolutionStore
+from kernel.goals import GoalStore
+from kernel.providers.clients import FakeModelClient
+from kernel.runtime import Kernel, SessionStore
+from kernel.web import Workbench, make_server
+from kernel.workspace import WorkspaceContext
 
 
 def tool(tool_name, **args):
@@ -27,8 +27,8 @@ def tool(tool_name, **args):
 
 def run_fixture(root, goals, goal, task, outputs, verify=None, trial=None):
     binding = goals.binding(goal['id'], task['id'], 'execute')
-    agent = Pico(FakeModelClient(outputs), WorkspaceContext.build(root, repo_root_override=root),
-                 SessionStore(root/'.pico/sessions'), session={'id': binding['session_id'], 'history': [], 'memory': {}},
+    agent = Kernel(FakeModelClient(outputs), WorkspaceContext.build(root, repo_root_override=root),
+                 SessionStore(root/'.kernel/sessions'), session={'id': binding['session_id'], 'history': [], 'memory': {}},
                  harness_profile='workbench', approval_policy='auto', verification_command=verify,
                  max_steps=8, max_depth=0)
     agent.goal_binding = binding

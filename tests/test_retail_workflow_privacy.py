@@ -3,13 +3,13 @@ import json
 
 import pytest
 
-from pico import privacy
-from pico.privacy import PrivacyDenied, PrivacyStore
-from pico.repeatable import RepeatableRunner, WorkflowStore
-from pico.retail_flow import FAMILY
-from pico.retail_samples import DEMO_INPUTS, DEMO_ITEMS, DEMO_REVIEW, TEACHER_RULES
-from pico.web import RequestError, Workbench
-from pico.workflow_schema import validate_workflow
+from kernel import privacy
+from kernel.privacy import PrivacyDenied, PrivacyStore
+from kernel.repeatable import RepeatableRunner, WorkflowStore
+from kernel.retail_flow import FAMILY
+from kernel.retail_samples import DEMO_INPUTS, DEMO_ITEMS, DEMO_REVIEW, TEACHER_RULES
+from kernel.web import RequestError, Workbench
+from kernel.workflow_schema import validate_workflow
 
 
 class GuardedFixture:

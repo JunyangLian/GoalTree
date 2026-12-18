@@ -8,7 +8,7 @@ function harness(){
   const elements=new Map(),calls=[],notices=[];
   const sandbox={calls,notices,setTimeout(){},clearTimeout(){},document:{getElementById(id){if(!elements.has(id))elements.set(id,new Element());return elements.get(id);},createElement(){return new Element();},createDocumentFragment(){return new Element();}}};
   vm.createContext(sandbox);
-  const source=fs.readFileSync(path.join(__dirname,'../pico/web_assets/app.js'),'utf8');
+  const source=fs.readFileSync(path.join(__dirname,'../kernel/web_assets/app.js'),'utf8');
   vm.runInContext(source.slice(0,source.lastIndexOf('init();'))+`
     state.config={configured:true,attachments:{},workspace_switching:true};state.workspaceId='ws-a';state.sessionId='session-a';state.goalId='goal-a';
     toast=message=>notices.push(message);api=async(path,body)=>{calls.push({path,body});return {enabled:body.enabled,revision:body.revision+1};};
@@ -48,7 +48,7 @@ test('creating a conversation locks navigation immediately and unlocks on failur
   assert.equal(h.elements.get('goals').inert,false);assert.equal(h.subject.state.switching,false);
 });
 test('the visible control explains both opt-in scope and non-retroactive withdrawal',()=>{
-  const html=fs.readFileSync(path.join(__dirname,'../pico/web_assets/index.html'),'utf8');
+  const html=fs.readFileSync(path.join(__dirname,'../kernel/web_assets/index.html'),'utf8');
   assert.match(html,/id="memory-sharing-toggle"[^>]*aria-pressed="false"/);
   assert.match(html,/其他已开启的对话/);assert.match(html,/既有产出保留/);
 });

@@ -11,8 +11,8 @@ import webbrowser
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from pico.providers.clients import FakeModelClient
-from pico.web import Workbench, make_server
+from kernel.providers.clients import FakeModelClient
+from kernel.web import Workbench, make_server
 
 
 class DemoClient(FakeModelClient):

@@ -9,7 +9,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
-from pico.evaluation.repair_suite import digest,load_json,write_json,utcnow
+from kernel.evaluation.repair_suite import digest,load_json,write_json,utcnow
 from scripts.analyze_deepseek_traces import analyze,events,BATCHES
 import scripts.audit_deepseek_validation as independent
 

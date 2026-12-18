@@ -10,10 +10,10 @@ import webbrowser
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from pico.config import _parse_env_line
-from pico.providers.clients import OpenAICompatibleModelClient
-from pico.web import Workbench, make_server
-from pico.workspace_manager import WorkspaceManager
+from kernel.config import _parse_env_line
+from kernel.providers.clients import OpenAICompatibleModelClient
+from kernel.web import Workbench, make_server
+from kernel.workspace_manager import WorkspaceManager
 
 MODEL = 'glm-5.3-flash'
 BASE_URL = 'https://open.bigmodel.cn/api/paas/v4'
@@ -62,7 +62,7 @@ def main(argv=None):
     parser.add_argument('--web-output-chars',type=int,default=120000,help='Cumulative web tool output characters per turn')
     parser.add_argument('--web-result-chars',type=int,default=12000,help='Maximum characters per web tool result')
     parser.add_argument('--web-read-lines',type=int,default=120,help='Maximum lines per cached document read')
-    parser.add_argument('--registry',type=Path,help='Private registry of host-selected folders; defaults to the initial workspace .pico directory')
+    parser.add_argument('--registry',type=Path,help='Private registry of host-selected folders; defaults to the initial workspace .kernel directory')
     parser.add_argument('--open', action='store_true')
     parser.add_argument('--no-web-access', action='store_true', help='Disable public webpage search and reading')
     parser.add_argument('--search-backend',choices=('glm-free','exa-mcp','public'),default='glm-free',help='Default: GLM search_pro + free international search; no Tavily requests')
@@ -70,7 +70,7 @@ def main(argv=None):
                         help='Explicit transport route; direct avoids inherited proxy settings and keeps TLS verification')
     parser.add_argument('--check-config', action='store_true', help='Check local configuration without a model request')
     args = parser.parse_args(argv)
-    from pico.context_tokens import GLMTokenCounter, prepare_tokenizer
+    from kernel.context_tokens import GLMTokenCounter, prepare_tokenizer
     if args.prepare_context_tokenizer:
         prepare_tokenizer()
     try:
@@ -102,7 +102,7 @@ def main(argv=None):
                     web_access=not args.no_web_access,
                     search_backend=args.search_backend if not args.no_web_access else 'public',privacy_protection=True)
     if app.search_backend=='exa-mcp' and app.search_mcp:
-        from pico.search_mcp import MCPError
+        from kernel.search_mcp import MCPError
         try:
             app.search_mcp.prepare(time.monotonic()+15)
             print(json.dumps({'search_mcp_warmup':app.search_mcp.config(),'requests':app.search_mcp.setup_requests}),flush=True)

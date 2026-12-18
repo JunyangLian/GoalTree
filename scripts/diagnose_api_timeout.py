@@ -18,7 +18,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from pico.config import load_project_env, provider_env
+from kernel.config import load_project_env, provider_env
 
 HOST = 'api.siliconflow.cn'
 MODEL = 'zai-org/GLM-5.3-Flash'
@@ -150,7 +150,7 @@ def worker(output, key):
     directory.mkdir(parents=True, exist_ok=False)
     load_project_env(ROOT)
     assert urllib.request.proxy_bypass(HOST) or not urllib.request.getproxies().get('https'), 'Direct probe would differ from application route'
-    api_key = provider_env('PICO_OPENAI_API_KEY', ('OPENAI_API_KEY',))
+    api_key = provider_env('KERNEL_OPENAI_API_KEY', ('OPENAI_API_KEY',))
     assert api_key, 'Missing API key'
     payload = json.dumps(spec['payload']).encode()
     assert sha(payload)==spec['payload_sha256']

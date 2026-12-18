@@ -3,12 +3,12 @@ from unittest.mock import patch
 
 import pytest
 
-from pico.retrieval import RepositoryIndex, SiliconFlowEmbedding, normalized
+from kernel.retrieval import RepositoryIndex, SiliconFlowEmbedding, normalized
 
 
 def test_source_index_has_methods_import_context_and_ignores_internal_assets(tmp_path):
     (tmp_path/'logic.py').write_text('import math\nclass Cart:\n    def total(self, x):\n        return math.ceil(x)\n')
-    for folder in ('.pico','benchmarks','artifacts'):
+    for folder in ('.kernel','benchmarks','artifacts'):
         (tmp_path/folder).mkdir()
         (tmp_path/folder/'gold.py').write_text('def hidden_reference(): pass')
     (tmp_path/'.env').write_text('secret=example')
@@ -56,11 +56,11 @@ def test_dense_cache_model_namespace_and_explicit_degradation(tmp_path):
 
 
 def test_memory_filters_candidates_and_source_changes_before_dense(tmp_path):
-    from pico.runtime import Pico, SessionStore
-    from pico.workspace import WorkspaceContext
-    from pico.providers.clients import FakeModelClient
+    from kernel.runtime import Kernel, SessionStore
+    from kernel.workspace import WorkspaceContext
+    from kernel.providers.clients import FakeModelClient
     (tmp_path/'a.py').write_text('def total(x): return x')
-    a=Pico(FakeModelClient([]),WorkspaceContext.build(tmp_path),SessionStore(tmp_path/'.pico/sessions'),harness_profile='workbench')
+    a=Kernel(FakeModelClient([]),WorkspaceContext.build(tmp_path),SessionStore(tmp_path/'.kernel/sessions'),harness_profile='workbench')
     store=a.memory.knowledge
     candidate=store.propose('The total contract accepts x','total-contract',['a.py'])
     assert not a.memory.retrieval_candidates('total contract')

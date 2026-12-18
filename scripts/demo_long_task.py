@@ -13,12 +13,12 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from pico import FakeModelClient, Pico, SessionStore, WorkspaceContext
-from pico.knowledge import KnowledgeStore
-from pico.native_context import NativeContextBudget, protocol_groups
-from pico.operations import snapshot_hash
-from pico.providers.native_tools import NativeToolConversation
-from pico.tools import BASE_TOOL_SPECS
+from kernel import FakeModelClient, Kernel, SessionStore, WorkspaceContext
+from kernel.knowledge import KnowledgeStore
+from kernel.native_context import NativeContextBudget, protocol_groups
+from kernel.operations import snapshot_hash
+from kernel.providers.native_tools import NativeToolConversation
+from kernel.tools import BASE_TOOL_SPECS
 
 
 def save(path, value):
@@ -26,13 +26,13 @@ def save(path, value):
 
 
 def agent(workspace):
-    return Pico(FakeModelClient([]), WorkspaceContext.build(workspace, repo_root_override=workspace),
-                SessionStore(workspace / '.pico/sessions'), approval_policy='ask')
+    return Kernel(FakeModelClient([]), WorkspaceContext.build(workspace, repo_root_override=workspace),
+                SessionStore(workspace / '.kernel/sessions'), approval_policy='ask')
 
 
 def run(output):
     output.mkdir(parents=True, exist_ok=False)
-    sources = sorted((ROOT / 'pico').rglob('*.py')) + [Path(__file__).resolve()]
+    sources = sorted((ROOT / 'kernel').rglob('*.py')) + [Path(__file__).resolve()]
     save(output / 'protocol.json', {
         'kind': 'offline mechanism validation; not model capability or benchmark score',
         'api_calls': 0, 'frozen_tasks_used': 0,

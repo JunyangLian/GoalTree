@@ -19,11 +19,11 @@ sys.path.insert(0, str(ROOT))
 from scripts.bigmodel_benchmark_adapter import BASE_URL, MODEL, OPTIONS, CONFIG
 from scripts.glm_live_support import Budget, LiveCodeTrailClient, LiveApeCodeModel, initialize_budget
 from scripts.run_cross_agent_pilot import source_info
-from pico.evaluation.repair_suite import write_json, utcnow, load_json, digest
-from pico.evaluation.agent_session import run_codetrail, run_apecode
-from pico.evaluation.cross_agent import snapshot, scope_valid, clean_environment, kill_tree
-from pico.evaluation.isolated_execution import IsolatedExecutor, verify
-from pico.evaluation.process_scenario import start
+from kernel.evaluation.repair_suite import write_json, utcnow, load_json, digest
+from kernel.evaluation.agent_session import run_codetrail, run_apecode
+from kernel.evaluation.cross_agent import snapshot, scope_valid, clean_environment, kill_tree
+from kernel.evaluation.isolated_execution import IsolatedExecutor, verify
+from kernel.evaluation.process_scenario import start
 
 WINDOW = ROOT/'artifacts/glm-budget-window-2026-11-06'
 TASK_IDS = ('dev_interval_end', 'dev_sku_contract')
@@ -90,7 +90,7 @@ def freeze(output, source, python, probe):
     if not external['version'].startswith('Python 3.13.'): raise ValueError('Unified Python3.13 required')
     for name, data in [('tasks.json', tasks), ('protocol.json', protocol), ('plan.json', plan), ('external.json', external)]:
         write_json(output/name, data, exclusive=True)
-    files = list((ROOT/'pico').rglob('*.py')) + [Path(__file__).resolve(), ROOT/'scripts/glm_live_support.py',
+    files = list((ROOT/'kernel').rglob('*.py')) + [Path(__file__).resolve(), ROOT/'scripts/glm_live_support.py',
         ROOT/'scripts/bigmodel_benchmark_adapter.py', ROOT/'scripts/run_cross_agent_pilot.py']
     hashes = {p.relative_to(ROOT).as_posix(): digest(p) for p in files}
     with zipfile.ZipFile(output/'source.zip', 'x', zipfile.ZIP_DEFLATED) as z:
@@ -120,7 +120,7 @@ def worker(output, key, executor_factory=IsolatedExecutor):
     write_json(directory/'started.json', {'at': utcnow(), **slot}, exclusive=True)
     state = start(task, Path(os.environ['LOCALAPPDATA'])/'CodeTrail/glm-live'/output.name/key, slot['agent'])
     workspace = Path(os.environ['LOCALAPPDATA'])/'CodeTrail/glm-live'/output.name/key/'workspace'
-    write_json(workspace/'.pico/policy.json', {'read_only_paths': [n for n in task['files'] if n not in task['editable_files']]})
+    write_json(workspace/'.kernel/policy.json', {'read_only_paths': [n for n in task['files'] if n not in task['editable_files']]})
     protocol, external = load_json(output/'protocol.json'), load_json(output/'external.json')
     executor, budget = executor_factory('appcontainer', directory/'execution'), Budget(Path(protocol['budget_window']))
     at = time.monotonic()

@@ -6,8 +6,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from pico.evaluation.cross_agent import verify_candidate
-from pico.evaluation.repair_suite import digest, install, load_json, write_json, utcnow
+from kernel.evaluation.cross_agent import verify_candidate
+from kernel.evaluation.repair_suite import digest, install, load_json, write_json, utcnow
 
 
 def validate(assets, output):

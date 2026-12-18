@@ -6,16 +6,16 @@ from PyInstaller.utils.hooks import collect_data_files
 
 ROOT = Path(SPECPATH).resolve()
 datas = [
-    (str(ROOT / 'pico' / 'web_assets'), 'pico/web_assets'),
-    (str(ROOT / 'pico' / 'bundled_skills'), 'pico/bundled_skills'),
+    (str(ROOT / 'kernel' / 'web_assets'), 'kernel/web_assets'),
+    (str(ROOT / 'kernel' / 'bundled_skills'), 'kernel/bundled_skills'),
     # Helper scripts spawned via sys.executable in the frozen app.
-    (str(ROOT / 'pico' / 'pdf_worker.py'), 'pico'),
-    (str(ROOT / 'pico' / 'folder_picker.py'), 'pico'),
-    (str(ROOT / 'pico' / 'mcp_docs_server.py'), 'pico'),
+    (str(ROOT / 'kernel' / 'pdf_worker.py'), 'kernel'),
+    (str(ROOT / 'kernel' / 'folder_picker.py'), 'kernel'),
+    (str(ROOT / 'kernel' / 'mcp_docs_server.py'), 'kernel'),
 ]
 # The WebView2 bridge injects these scripts at runtime.
 datas += collect_data_files('webview', includes=['js/**/*.js'])
-# The launcher imports the Workbench statically; lazy imports inside pico are
+# The launcher imports the Workbench statically; lazy imports inside kernel are
 # still picked up by bytecode analysis. Avoid collect_submodules(), which
 # drags optional evaluation/training stacks (torch, transformers, onnx) into
 # the package and makes the build fragile on developer machines.
@@ -32,7 +32,7 @@ excludes = [
     'PyQt5', 'PySide2', 'PySide6', 'traitlets', 'IPython', 'jupyter',
     'matplotlib', 'scipy', 'pandas', 'geopandas', 'pyarrow', 'sklearn',
     'datasets', 'sentence_transformers',
-    'pico.evaluation', 'pico.improver', 'pico.improver_cli',
+    'kernel.evaluation', 'kernel.improver', 'kernel.improver_cli',
     'goaltree.improver', 'goaltree.learning',
     'pytest', 'tests', 'setuptools', 'pip',
 ]
@@ -62,7 +62,7 @@ exe = EXE(
     upx=False,
     console=False,
     disable_windowed_traceback=False,
-    icon=str(ROOT / 'pico' / 'web_assets' / 'icons' / 'goaltree.ico'),
+    icon=str(ROOT / 'kernel' / 'web_assets' / 'icons' / 'goaltree.ico'),
 )
 coll = COLLECT(
     exe,

@@ -3,8 +3,8 @@ import json
 
 import pytest
 
-from pico.repeatable import RepeatableRunner
-from pico.ticket_flow import (TicketFlowError, compile_ticket_flow, execute_ticket_flow,
+from kernel.repeatable import RepeatableRunner
+from kernel.ticket_flow import (TicketFlowError, compile_ticket_flow, execute_ticket_flow,
                               policy_digest)
 
 
@@ -122,7 +122,7 @@ def test_compiler_cannot_freeze_workflow_with_wrong_demo_effect(tmp_path):
     teacher = Client([{"transitions": TRANSITIONS}, {"action": "hold", "quote": ""}])
     runner = RepeatableRunner(teacher, None, root=tmp_path, family="ticket_updates")
     assert runner.learn_ticket_contract(expected, inputs)["status"] == "needs_review"
-    assert not (tmp_path / ".pico" / "workflows").exists()
+    assert not (tmp_path / ".kernel" / "workflows").exists()
 
 
 def test_transfer_envelope_and_note_parts_preserve_order_and_effect():
@@ -172,4 +172,4 @@ def test_unapproved_policy_cannot_execute_or_start_compilation(tmp_path):
     assert runner.execute_ticket_contract(workflow, inputs) == review
     assert runner.learn_ticket_contract({}, inputs) == review
     assert not teacher.prompts
-    assert not (tmp_path / ".pico" / "workflows").exists()
+    assert not (tmp_path / ".kernel" / "workflows").exists()

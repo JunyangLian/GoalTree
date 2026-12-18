@@ -7,8 +7,8 @@ from pathlib import Path
 import sys
 
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
-from pico.evaluation.cross_agent import snapshot,scope_valid,verify_candidate
-from pico.evaluation.repair_suite import digest,load_json,write_json
+from kernel.evaluation.cross_agent import snapshot,scope_valid,verify_candidate
+from kernel.evaluation.repair_suite import digest,load_json,write_json
 
 
 def rows(output):

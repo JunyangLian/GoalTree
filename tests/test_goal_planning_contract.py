@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from pico.providers.clients import FakeModelClient
-from pico.providers.native_tools import NativeToolConversation
-from pico.web import Workbench
+from kernel.providers.clients import FakeModelClient
+from kernel.providers.native_tools import NativeToolConversation
+from kernel.web import Workbench
 from scripts.run_goaltree_demo import DemoClient
 
 
@@ -118,7 +118,7 @@ def test_offline_fixture_does_not_substitute_generic_tasks_for_new_domain(tmp_pa
 
 
 def test_coding_native_prompt_keeps_repair_instructions():
-    from pico.tools import BASE_TOOL_SPECS
+    from kernel.tools import BASE_TOOL_SPECS
     state = NativeToolConversation(BASE_TOOL_SPECS, 'source', 'repair a bug', 'python -m unittest')
     state.set_budget(3)
     assert 'Inspect implementation and actual failing assertions' in state.messages[0]['content']
@@ -155,7 +155,7 @@ def test_default_launcher_is_live_and_demo_is_explicit():
 def test_live_glm_factory_uses_explicit_standard_api_without_fallback(tmp_path, monkeypatch):
     from scripts.run_goaltree_glm import load_key, model_factory
     monkeypatch.delenv('BIGMODEL_API_KEY', raising=False)
-    monkeypatch.setenv('PICO_OPENAI_API_KEY', 'unrelated-provider-fixture')
+    monkeypatch.setenv('KERNEL_OPENAI_API_KEY', 'unrelated-provider-fixture')
     path = tmp_path / '.env.glm.local'
     path.write_text('BIGMODEL_API_KEY=local-standard-api-fixture\n', encoding='utf-8')
     key = load_key(path)
@@ -173,7 +173,7 @@ def test_live_glm_factory_uses_explicit_standard_api_without_fallback(tmp_path, 
 def test_live_entry_registers_appcontainer_verifier_without_running_it(tmp_path, monkeypatch):
     from scripts import run_goaltree_glm as entry
     monkeypatch.setenv('BIGMODEL_API_KEY', 'offline-standard-api-fixture')
-    from pico import context_tokens
+    from kernel import context_tokens
     class Counter:
         counting = 'offline-token-counter'
         identity = {'test_fixture': True}

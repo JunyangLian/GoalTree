@@ -1,6 +1,6 @@
 import pytest
 
-from pico.web_status import run_summary, verification_summary
+from kernel.web_status import run_summary, verification_summary
 
 COMMAND = "python -m unittest discover -v"
 
