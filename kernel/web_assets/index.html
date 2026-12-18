@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>GoalTree · 目标规划与执行</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/tree.css">
+  <link rel="stylesheet" href="/hub.css">
+  <link rel="stylesheet" href="/brand.css">
+  <link rel="shortcut icon" href="/icons/goaltree.ico?v=tree-20261211">
+  <link rel="icon" type="image/png" sizes="256x256" href="/icons/goaltree.png?v=tree-20261211">
+  <link rel="apple-touch-icon" href="/icons/goaltree.png?v=tree-20261211">
+  <script src="/markdown-it.min.js" defer></script>
+  <script src="/markdown.js" defer></script>
+  <script src="/tree.js" defer></script>
+  <script src="/hub.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="/" aria-label="GoalTree"><img class="brand-mark" src="/icons/goaltree.svg" alt="" width="38" height="38"><strong>GoalTree</strong></a>
+    <label class="sidebar-label" for="workspace-select">工作区</label>
+    <select id="workspace-select" aria-label="工作区选择" disabled><option>读取工作区…</option></select>
+    <button id="new-session" class="new-session" disabled>＋ 新对话</button>
+    <button id="open-repeat-hub" class="extensions-entry repeat-entry" type="button">重复任务</button>
+    <button id="open-extensions" class="extensions-entry" aria-expanded="false" aria-controls="extensions-dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h5a2 2 0 1 1 4 0h5v5a2 2 0 1 0 0 4v5h-5a2 2 0 1 0-4 0H3v-5a2 2 0 1 1 0-4Z"/></svg>插件</button>
+    <nav id="goals" aria-label="目标对话"><p class="muted small">正在读取…</p></nav>
+    <div class="sidebar-bottom"><div class="model-line"><span id="model-name"></span><button id="open-model-settings" class="model-settings-button" type="button">模型设置</button></div><small id="connection">连接中</small></div>
+  </aside>
+  <main class="conversation-panel">
+    <header class="conversation-header"><strong id="conversation-title">新对话</strong><div class="header-actions"><span id="session-badge"></span><button id="return-active" class="text-button hidden">返回当前对话</button><button id="cancel-task" class="text-button hidden">停止</button></div></header>
+    <section id="recovery" class="recovery hidden" aria-label="中断的任务" aria-live="polite">
+      <div class="recovery-head"><strong>有中断的任务可以继续</strong><small>服务重启后旧审批不会自动重放，写入类操作会重新确认。</small></div>
+      <div id="recovery-list" class="recovery-list"></div>
+    </section>
+    <section id="pending" class="recovery hidden" aria-label="待应用的新要求" aria-live="polite">
+      <div class="recovery-head"><strong>执行中提交的新要求已保留</strong><small>当前任务结束后可一步应用，不需要重新输入。</small></div>
+      <div id="pending-list" class="recovery-list"></div>
+    </section>
+    <div id="conversation" class="conversation" aria-live="polite"><div id="welcome" class="welcome">有什么想一起完成的？</div></div>
+    <div id="approval" class="approval hidden" aria-live="assertive"><strong>确认操作</strong><p id="approval-name"></p><div id="approval-summary" class="markdown-body"></div><details class="approval-raw"><summary>查看原始参数</summary><pre id="approval-args"></pre></details><div class="approval-actions"><button id="deny" class="secondary-button">拒绝</button><button id="approve" class="primary-button">允许执行</button></div></div>
+    <div id="run-error" class="run-error hidden" role="alert"></div>
+    <section id="workflow-continue" class="recovery hidden" aria-label="继续完成交付">
+      <div class="recovery-head"><strong>部分交付未完成</strong><small id="workflow-continue-text"></small></div>
+      <button id="workflow-continue-button" class="secondary-button">继续任务</button>
+    </section>
+    <div class="composer">
+      <div id="attachment-drafts" class="attachment-drafts" aria-label="待发送附件"></div>
+      <label for="prompt" class="sr-only">发送消息</label><textarea id="prompt" rows="3" placeholder="发消息，或描述你想完成的目标…" disabled></textarea>
+      <div class="composer-footer"><div class="composer-tools">
+        <button id="add-attachment" class="composer-icon" aria-label="添加文件或图片" title="添加文件或图片（单个最多5MB）" disabled>＋</button>
+        <input id="attachment-input" type="file" multiple hidden accept=".txt,.md,.csv,.tsv,.json,.yaml,.yml,.py,.r,.js,.ts,.html,.css,.toml,.log,.xml,.fasta,.fa,.vcf,.pdf,.docx,.png,.jpg,.jpeg,.webp">
+        <button id="cooperation-toggle" class="cooperation-toggle" aria-expanded="false" aria-controls="cooperation-panel" disabled>协作方式 · 适中</button>
+        <button id="memory-sharing-toggle" class="memory-sharing-toggle" aria-pressed="false" aria-describedby="memory-sharing-hint" title="与本工作区其他已开启的对话互相参考安全记忆；不共享原始聊天、附件或文件。关闭停止后续检索，既有产出保留。" disabled>记忆互联 · 关闭</button>
+        <span id="memory-sharing-hint" class="sr-only">默认关闭。开启后，与本工作区其他已开启的对话互相参考安全记忆；不共享原始聊天、附件或文件。关闭停止后续检索，既有产出保留。</span>
+      </div><span id="composer-state">Enter 发送 · Shift + Enter 换行</span><button id="send" class="primary-button" aria-label="发送消息" disabled>发送 ↑</button></div>
+      <section id="cooperation-panel" class="cooperation-panel hidden" aria-label="协作与权限">
+        <strong>协作与权限</strong>
+        <fieldset><legend>项目规划</legend>
+          <label><input type="radio" name="planning" value="step">逐步确认<small>每项任务与调整都由你确认</small></label>
+          <label><input type="radio" name="planning" value="balanced" checked>适中<small>你定方向，Agent 处理细节</small></label>
+          <label><input type="radio" name="planning" value="autonomous">自主规划<small>在目标范围内自主拆解和调整</small></label>
+        </fieldset>
+        <fieldset><legend>项目实现</legend>
+          <label><input type="radio" name="implementation" value="step">逐步确认<small>读取和具体操作逐步确认</small></label>
+          <label><input type="radio" name="implementation" value="balanced" checked>适中<small>确认任务启动，细节由 Agent 推进</small></label>
+          <label><input type="radio" name="implementation" value="autonomous">自主执行<small>已授权的目标内自主推进任务</small></label>
+        </fieldset>
+        <p>协作方式不会扩大安全权限。写入、命令与人工验收仍遵守原审批；仅规划不等于授权实现。</p>
+        <button id="save-cooperation" class="primary-button">应用到此对话</button>
+      </section>
+    </div>
+  </main>
+  <aside id="goal-workspace" class="tree-panel" aria-label="目标任务树">
+    <header class="tree-header"><div><strong>任务树</strong><span id="tree-count"></span></div><button id="expand-task-map" class="map-open-button" aria-label="展开完整任务树" title="展开完整任务树">↗</button></header>
+    <nav id="task-tree" class="task-tree" aria-label="任务层级树"><p class="muted">暂无任务</p></nav>
+    <section id="node-detail" class="node-detail hidden" aria-label="任务详情"></section>
+    <section id="repeat-detail" class="node-detail hidden" aria-label="重复流程运行"></section>
+  </aside>
+  <dialog id="task-map-dialog" class="task-map-dialog" aria-labelledby="task-map-title">
+    <header class="map-header"><div><strong id="task-map-title">完整任务树</strong><span>实线为层级关系</span></div><div class="map-toolbar">
+      <label><input id="map-dependencies" type="checkbox">显示依赖</label>
+      <button id="map-zoom-out" aria-label="缩小关系图">−</button><span id="map-zoom-level">100%</span><button id="map-zoom-in" aria-label="放大关系图">＋</button><button id="map-fit">适应画布</button><button id="close-task-map" aria-label="关闭完整任务树">×</button>
+    </div></header>
+    <div class="map-body"><div id="map-viewport" class="map-viewport" tabindex="0" aria-label="任务关系图，可滚动查看"><div id="map-space"><div id="map-stage"></div></div></div><aside id="map-detail" class="map-detail hidden" aria-label="关系图任务详情"></aside></div>
+  </dialog>
+  <div id="toast" class="toast hidden" role="alert"></div>
+  <dialog id="extensions-dialog" class="extension-hub" aria-labelledby="extensions-title">
+    <header class="hub-header"><div><h1 id="extensions-title">插件</h1><small id="hub-workspace"></small></div><button id="close-extensions" aria-label="关闭插件">×</button></header>
+    <div class="hub-navigation"><nav class="hub-tabs" role="tablist" aria-label="扩展分类"><button role="tab" data-hub-tab="plugins" aria-selected="true">插件</button><button role="tab" data-hub-tab="skills" aria-selected="false">技能</button><button role="tab" data-hub-tab="mcp" aria-selected="false">MCP</button></nav><div class="hub-search-wrap"><label for="hub-search" class="sr-only">搜索扩展</label><input id="hub-search" type="search" placeholder="搜索插件、技能或 MCP"><button id="hub-refresh">刷新</button></div></div>
+    <div class="hub-status-line"><span id="hub-status" aria-live="polite"></span><div class="hub-summary"><button id="hub-enabled-only" aria-pressed="false">仅看已启用</button><span id="hub-count"></span></div></div>
+    <div class="hub-scroll"><div id="hub-list" class="hub-grid"></div><section id="hub-detail" class="hub-detail hidden" aria-label="扩展详情"></section></div>
+  </dialog>
+  <dialog id="workspace-dialog" class="workspace-dialog" aria-labelledby="workspace-dialog-title">
+    <strong id="workspace-dialog-title">打开工作区文件夹</strong>
+    <p>目标、对话、附件与设置将保存在所选文件夹中。</p>
+    <button id="pick-workspace" class="secondary-button">选择文件夹…</button>
+    <label for="workspace-path">或粘贴文件夹的绝对路径</label>
+    <input id="workspace-path" type="text" placeholder="例如 D:\\Projects\\meeting-report" autocomplete="off">
+    <div class="workspace-dialog-actions"><button id="close-workspace-dialog" class="secondary-button">取消</button><button id="open-workspace-path" class="primary-button">打开文件夹</button></div>
+  </dialog>
+  <dialog id="repeat-hub-dialog" class="repeat-hub-dialog" aria-labelledby="repeat-hub-title">
+    <header class="repeat-hub-header"><div><strong id="repeat-hub-title">重复任务</strong><small id="repeat-hub-subtitle"></small></div><button id="close-repeat-hub" class="secondary-button" type="button" aria-label="关闭重复任务">×</button></header>
+    <div class="repeat-hub-modes" role="tablist" aria-label="重复任务模式">
+      <button id="repeat-mode-offline" type="button" role="tab">离线体验</button>
+      <button id="repeat-mode-workspace" type="button" role="tab">我的工作区</button>
+    </div>
+    <div id="repeat-hub-overview" class="repeat-hub-overview" aria-live="polite"></div>
+    <div id="repeat-hub-actions" class="repeat-hub-actions"></div>
+    <div id="repeat-hub-guidance" class="repeat-hub-guidance" role="alert"></div>
+    <div id="repeat-hub-body" class="repeat-hub-body"></div>
+  </dialog>
+  <dialog id="model-settings-dialog" class="model-settings-dialog" aria-labelledby="model-settings-title">
+    <strong id="model-settings-title">模型设置与动态角色池</strong>
+    <p class="model-settings-note">密钥仅保存在本机且不回显。普通接口地址须为 https 或本机 127.0.0.1；标注「仅公开测试」的远程 HTTP 端点仅限无认证合成探针。</p>
+    <div class="model-settings-body">
+      <section class="model-block">
+        <div class="pool-head">
+          <h3>模型池（含 6 款内置预设与自定义模型）</h3>
+          <div class="pool-head-actions">
+            <button id="pool-add-btn" class="secondary-button" type="button">＋ 添加模型</button>
+            <button id="rollback-pool-btn" class="secondary-button" type="button">回滚上一版</button>
+          </div>
+        </div>
+        <div id="pool-probe-bar" class="pool-probe-bar hidden" aria-live="polite">
+          <span id="pool-probe-text"></span>
+          <button id="pool-probe-cancel" class="secondary-button" type="button">取消探测</button>
+        </div>
+        <div id="pool-list" class="pool-list"></div>
+      </section>
+      <section id="pool-edit-panel" class="model-block hidden" aria-label="编辑或新增模型">
+        <h3 id="pool-edit-title">添加 / 编辑兼容模型</h3>
+        <div class="pool-form-grid">
+          <label for="pool-registry-id">注册 ID（留空自动生成）<input id="pool-registry-id" type="text" autocomplete="off" placeholder="例如 my-local-model"></label>
+          <label for="pool-display-name">显示名称<input id="pool-display-name" type="text" autocomplete="off" placeholder="例如 Custom Local Student"></label>
+          <label for="pool-provider-type">接口类型<select id="pool-provider-type"><option value="openai_compatible">OpenAI Compatible</option><option value="anthropic">Anthropic Compatible</option><option value="ollama">Ollama</option></select></label>
+          <label for="pool-api-format">协议格式<select id="pool-api-format"><option value="chat_completions">Chat Completions</option><option value="responses">Responses</option><option value="messages">Messages</option><option value="generate">Generate</option></select></label>
+          <label for="pool-base-url">Base URL<input id="pool-base-url" type="text" autocomplete="off" placeholder="https://api.example.com/v1 或 http://127.0.0.1:8000/v1"></label>
+          <label for="pool-model-id">真实模型 ID<input id="pool-model-id" type="text" autocomplete="off" placeholder="例如 model-v1:latest"></label>
+          <label for="pool-auth-mode">认证方式<select id="pool-auth-mode"><option value="bearer">Bearer API Key</option><option value="none">无认证 (no-auth)</option></select></label>
+          <label for="pool-api-key">API Key<input id="pool-api-key" type="password" autocomplete="off" placeholder="留空仅在同端点保持不变"></label>
+          <label for="pool-thinking-mode">思考模式<select id="pool-thinking-mode"><option value="off">关闭思考 (off)</option><option value="auto">按端点自动</option><option value="on">开启思考 (on)</option></select></label>
+          <label for="pool-thinking-style">思考参数风格<select id="pool-thinking-style"><option value="auto">自动推断</option><option value="reasoning_effort">reasoning_effort=none</option><option value="enable_thinking">enable_thinking=false</option><option value="ark_thinking">thinking.disabled</option><option value="none">不发送思考开关</option></select></label>
+          <label for="pool-deploy-loc">部署位置<select id="pool-deploy-loc"><option value="cloud">云端</option><option value="local">本机 (127.0.0.1)</option><option value="lan">局域网</option><option value="public_test_remote">公开测试远程 (仅公开探针)</option></select></label>
+          <label for="pool-privacy-scope">最高隐私级别<select id="pool-privacy-scope"><option value="general">general（常规）</option><option value="public">public（仅公开数据）</option><option value="sensitive">sensitive</option><option value="core">core（仅本机闭环）</option></select></label>
+          <label for="pool-price-in">输入单价 / 百万 Token（未知留空）<input id="pool-price-in" type="number" step="any" min="0" placeholder="null"></label>
+          <label for="pool-price-out">输出单价 / 百万 Token（未知留空）<input id="pool-price-out" type="number" step="any" min="0" placeholder="null"></label>
+          <label for="pool-price-currency">币种<input id="pool-price-currency" type="text" autocomplete="off" placeholder="CNY / USD"></label>
+          <label class="pool-checkbox-line"><input id="pool-public-only" type="checkbox"> 仅公开测试（禁止真实业务/私有任务与绑定密钥）</label>
+          <label class="pool-checkbox-line"><input id="pool-clear-key" type="checkbox"> 清除已有 API Key</label>
+        </div>
+        <div class="pool-roles-checks" id="pool-allowed-roles">
+          <span>允许角色：</span>
+          <label><input type="checkbox" value="main" checked> Main</label>
+          <label><input type="checkbox" value="teacher" checked> Teacher</label>
+          <label><input type="checkbox" value="student" checked> Student</label>
+          <label><input type="checkbox" value="reviewer" checked> Reviewer</label>
+        </div>
+        <div class="pool-form-actions">
+          <button id="pool-edit-cancel" class="secondary-button" type="button">收起</button>
+          <button id="pool-edit-save" class="primary-button" type="button">保存到模型池</button>
+        </div>
+      </section>
+      <section class="model-block">
+        <h3>角色分配与路由策略</h3>
+        <div class="pool-form-grid">
+          <label for="role-main-select">Main（通用对话）<select id="role-main-select"></select></label>
+          <label for="role-teacher-select">Teacher（示范与教学）<select id="role-teacher-select"></select></label>
+          <label for="role-student-select">Student（低成本复跑）<select id="role-student-select"></select></label>
+          <label for="role-reviewer-select">Reviewer（独立复核）<select id="role-reviewer-select"></select></label>
+          <label for="routing-strategy-select">路由策略<select id="routing-strategy-select"><option value="balanced">平衡 (balanced)</option><option value="quality_first">质量优先 (quality_first)</option><option value="cost_first">成本优先 (cost_first)</option><option value="local_first">本地优先 (local_first)</option></select></label>
+          <label class="pool-checkbox-line"><input id="routing-independent-reviewer" type="checkbox"> 强制 Reviewer 与 Student 不同实际模型（禁同模型别名自审）</label>
+        </div>
+        <div class="pool-form-actions">
+          <button id="save-role-bindings" class="primary-button" type="button">应用角色绑定</button>
+        </div>
+      </section>
+      <details class="legacy-models-details">
+        <summary>快捷兼容视图（Main / Student 基础字段）</summary>
+        <section class="model-block">
+          <h3>通用对话 / Teacher 模型</h3>
+          <label for="main-model">模型名称<input id="main-model" type="text" autocomplete="off" placeholder="例如 glm-4.5-flash"></label>
+          <label for="main-base">接口地址<input id="main-base" type="text" autocomplete="off" placeholder="例如 https://api.example.com/v1"></label>
+          <label for="main-format" id="main-format-row">接口格式<select id="main-format"><option value="chat_completions">Chat Completions</option><option value="responses">Responses</option></select></label>
+          <label for="main-key">API Key<input id="main-key" type="password" autocomplete="off" placeholder="留空保持不变"></label>
+        </section>
+        <section class="model-block">
+          <h3>Student 模型</h3>
+          <label for="student-model">模型名称<input id="student-model" type="text" autocomplete="off"></label>
+          <label for="student-base">接口地址<input id="student-base" type="text" autocomplete="off"></label>
+          <label for="student-key">API Key<input id="student-key" type="password" autocomplete="off" placeholder="留空保持不变"></label>
+        </section>
+      </details>
+      <p id="model-settings-status" class="model-settings-status" aria-live="polite"></p>
+    </div>
+    <div class="model-settings-actions"><button id="close-model-settings" class="secondary-button" type="button">关闭</button><button id="save-model-settings" class="primary-button" type="button">保存基础配置</button></div>
+  </dialog>
+</body>
+</html>

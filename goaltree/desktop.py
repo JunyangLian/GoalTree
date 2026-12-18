@@ -100,14 +100,14 @@ def default_workspace():
 
 
 def build_app(workspace):
-    from pico.web import Workbench
+    from kernel.web import Workbench
     path = Path(workspace).expanduser().resolve()
     if not path.is_dir():
         raise ValueError('工作区不存在或不可访问：%s' % path)
     remember_workspace(path)
     app = Workbench(path, harness_profile='workbench', load_env=True)
     try:
-        from pico.model_settings import apply_saved
+        from kernel.model_settings import apply_saved
         apply_saved(app)
     except Exception:
         logging.exception('saved model settings could not be applied')
@@ -115,8 +115,8 @@ def build_app(workspace):
 
 
 def bind_server(app, preferred):
-    from pico.web import make_server
-    from pico.workspace_manager import WorkspaceManager
+    from kernel.web import make_server
+    from kernel.workspace_manager import WorkspaceManager
     manager = WorkspaceManager(app)
     candidates = [preferred] + [preferred + offset for offset in range(1, 16)]
     failures = []
@@ -132,10 +132,10 @@ def bind_server(app, preferred):
     raise RuntimeError('无法启动本地服务。请关闭占用端口的程序后重试。\n' + '\n'.join(failures[-4:]))
 
 
-def _run_headless(workspace, preferred, exit_after, open_browser):
+def _run_headless(workspace, preferred, exit_after, open_browser, retail_demo=False):
     app = build_app(workspace)
     server, port = bind_server(app, preferred)
-    url = 'http://127.0.0.1:%s/' % server.server_port
+    url = 'http://127.0.0.1:%s/%s' % (server.server_port, '?retail_demo=1' if retail_demo else '')
     write_runtime(mode='workspace', url=url, port=server.server_port,
                   workspace=str(app.root), headless=True)
     logging.info('headless url=%s workspace=%s', url, app.root)
@@ -179,7 +179,7 @@ def _open_workbench(url):
     webview.start()
 
 
-def _run_app_window(workspace, preferred):
+def _run_app_window(workspace, preferred, retail_demo=False):
     try:
         app = build_app(workspace)
         server, port = bind_server(app, preferred)
@@ -191,10 +191,11 @@ def _run_app_window(workspace, preferred):
                     '2. 确认工作区可读写；\n'
                     '3. 查看日志：%s' % (exc, preferred, user_root() / 'logs' / 'launcher.log'))
         return 1
-    url = 'http://127.0.0.1:%s/' % server.server_port
+    url = 'http://127.0.0.1:%s/%s' % (server.server_port, '?retail_demo=1' if retail_demo else '')
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
-    write_runtime(mode='workspace', url=url, port=server.server_port, workspace=str(app.root))
+    write_runtime(mode='offline_demo' if retail_demo else 'workspace', url=url, port=server.server_port,
+                  workspace=str(app.root))
     logging.info('started url=%s workspace=%s', url, app.root)
     try:
         _open_workbench(url)
@@ -221,6 +222,7 @@ def main(argv=None):
     parser.add_argument('--headless', action='store_true', help='No window; for automated acceptance')
     parser.add_argument('--no-browser', action='store_true', help='Do not open the browser in headless mode')
     parser.add_argument('--exit-after', type=int, default=0, help='Headless run seconds before exit')
+    parser.add_argument('--retail-demo', action='store_true', help='Open the isolated offline retail demo on launch')
     args = parser.parse_args(argv)
     init_logging()
     logging.info('launcher start argv=%s frozen=%s', argv, getattr(sys, 'frozen', False))
@@ -229,13 +231,13 @@ def main(argv=None):
     open_browser = not args.no_browser
     if args.headless:
         try:
-            return _run_headless(workspace, preferred, args.exit_after, open_browser)
+            return _run_headless(workspace, preferred, args.exit_after, open_browser, args.retail_demo)
         except Exception as exc:  # noqa: BLE001
             logging.exception('headless startup failed')
             print('GoalTree failed: %s' % exc)
             return 1
     try:
-        return _run_app_window(workspace, preferred)
+        return _run_app_window(workspace, preferred, args.retail_demo)
     except Exception as exc:  # noqa: BLE001 - windowed exe has no console
         logging.exception('window startup failed')
         _show_error(
