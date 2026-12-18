@@ -52,7 +52,7 @@ Bing使用公开RSS，百度读取公开搜索页中可识别的结果区块，�
 # GLM入口默认开启；以下显式关闭：
 python -X utf8 scripts/run_goaltree_glm.py --workspace <目录> --no-web-access
 # 通用入口默认关闭，以下显式开启：
-python -X utf8 -m goaltree.web --cwd <目录> --harness-profile workbench --web-access
+python -X utf8 -m pauper_agent.web --cwd <目录> --harness-profile workbench --web-access
 ```
 
 功能验证见[最初记录](releases/goaltree-2026-11-10.md)与[多源接入记录](releases/goaltree-2026-11-10.md)。真实模型验证只演示搜索、阅读和来源呈现，不作为联网研究质量或代码修复成功率评测。

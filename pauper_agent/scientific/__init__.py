@@ -1,6 +1,6 @@
 """GoalTree scientific-constraint pipeline (default off).
 
-``goaltree.scientific`` introduces the Science Constraint Compiler, Evidence
+``pauper_agent.scientific`` introduces the Science Constraint Compiler, Evidence
 Verifier, and Targeted Recovery described in the OmicsBench ablation design.
 None of it runs unless explicitly imported/enabled; the ordinary coding-agent
 path is unchanged.

@@ -81,7 +81,7 @@ class ConversationAssets:
             try:
                 from PIL import Image, ImageOps
             except ImportError:
-                raise ValueError('图片解析未安装，请安装 goaltree-agent[attachments]。') from None
+                raise ValueError('图片解析未安装，请安装 pauper-agent[attachments]。') from None
             try:
                 with warnings.catch_warnings():
                     warnings.simplefilter('error', Image.DecompressionBombWarning)
@@ -122,7 +122,7 @@ class ConversationAssets:
             try:
                 from pypdf import PdfReader
             except ImportError:
-                raise ValueError('PDF解析未安装，请安装 goaltree-agent[attachments]。') from None
+                raise ValueError('PDF解析未安装，请安装 pauper-agent[attachments]。') from None
             try:
                 reader = PdfReader(io.BytesIO(data))
                 if reader.is_encrypted or len(reader.pages) > 40:

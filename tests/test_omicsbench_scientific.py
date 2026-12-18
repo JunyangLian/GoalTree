@@ -3,13 +3,13 @@ from __future__ import annotations
 
 import json
 
-from goaltree.scientific import (
+from pauper_agent.scientific import (
     compile_contract,
     plan_recovery,
     run_verifier,
     verify_criteria_drift,
 )
-from goaltree.scientific.verifier import VerificationResult
+from pauper_agent.scientific.verifier import VerificationResult
 
 
 def _contract(prompt: str, subtask_id: str = "t0") -> "object":
@@ -137,13 +137,13 @@ def test_missing_trace_is_unverified_not_violation():
 
 
 def test_empty_answer_is_a_violation_not_pass():
-    from goaltree.scientific.verifier import verify_unsupported_answer
+    from pauper_agent.scientific.verifier import verify_unsupported_answer
     r = verify_unsupported_answer("", provenance="some_trace.txt")
     assert r.status == "VIOLATION"
 
 
 def test_missing_provenance_is_unverified():
-    from goaltree.scientific.verifier import verify_unsupported_answer
+    from pauper_agent.scientific.verifier import verify_unsupported_answer
     r = verify_unsupported_answer('{"origin": "x"}', provenance=None)
     assert r.status == "UNVERIFIED"
 

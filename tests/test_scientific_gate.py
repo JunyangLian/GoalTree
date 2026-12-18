@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import pytest
 
-from goaltree.scientific.gate import ScientificGate
+from pauper_agent.scientific.gate import ScientificGate
 from kernel import FakeModelClient, Kernel, SessionStore, WorkspaceContext
 
 

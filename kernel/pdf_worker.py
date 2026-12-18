@@ -67,7 +67,7 @@ if __name__=='__main__':
     try:
         resource_limit()
         result={'ok':True,**parse(sys.stdin.buffer.read(MAX_BYTES+1))}
-    except ImportError:result={'ok':False,'error':'PDF dependency missing: install goaltree-agent[web-pdf]'}
+    except ImportError:result={'ok':False,'error':'PDF dependency missing: install pauper-agent[web-pdf]'}
     except ValueError as exc:result={'ok':False,'error':str(exc)[:300]}
     except Exception:result={'ok':False,'error':'PDF parsing failed or resource limit reached; no content accepted'}
     sys.stdout.buffer.write(json.dumps(result,ensure_ascii=False).encode('utf-8'))

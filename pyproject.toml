@@ -3,9 +3,9 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "goaltree-agent"
+name = "pauper-agent"
 version = "0.1.0"
-description = "GoalTree: local goal planning, independent task contexts and visual agent execution"
+description = "PauperAgent (formerly GoalTree): local goal planning, independent task contexts and visual agent execution"
 requires-python = ">=3.10"
 dependencies = []
 
@@ -15,9 +15,9 @@ web-pdf = ["pypdf>=6.21.1"]
 long-context = ["tokenizers>=0.22"]
 
 [project.scripts]
-goaltree = "goaltree.cli:main"
-goaltree-web = "goaltree.web:main"
-goaltree-improver = "kernel.improver_cli:main"
+pauper-agent = "pauper_agent.cli:main"
+pauper-agent-web = "pauper_agent.web:main"
+pauper-agent-improver = "kernel.improver_cli:main"
 codetrail = "kernel.cli:main"
 codetrail-web = "kernel.web:main"
 kernel = "kernel.cli:main"
@@ -30,7 +30,7 @@ dev = [
 ]
 
 [tool.setuptools.packages.find]
-include = ["kernel*", "goaltree*"]
+include = ["kernel*", "pauper_agent*"]
 
 [tool.setuptools.package-data]
 kernel = ["web_assets/*.html", "web_assets/*.css", "web_assets/*.js", "web_assets/*.md", "web_assets/*.LICENSE.txt", "web_assets/icons/*.svg", "web_assets/icons/*.png", "web_assets/icons/*.ico", "web_assets/icons/*.md", "bundled_skills/*.json", "bundled_skills/*.md", "bundled_skills/*/*.md", "bundled_skills/*/LICENSE"]

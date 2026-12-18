@@ -286,7 +286,7 @@ def test_drive_node_early_exits_once_answer_file_is_valid(tmp_path, synth_questi
 
 
 def test_drive_node_scientific_detects_method_drift(tmp_path, synth_question):
-    import goaltree.scientific as sci
+    import pauper_agent.scientific as sci
 
     node = synth_question.node("n_de")
     # The model executes a command using adjusted p (BH) -> violates "p<0.05" unadjusted.

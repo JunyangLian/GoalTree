@@ -52,12 +52,12 @@
 默认GLM网页启动器为新选文件夹初始化执行策略，不覆盖已有策略。通用CLI及历史入口在工作区存在策略时自动应用；未初始化的旧工作区不声称已经受保护。
 
 ```powershell
-python -m goaltree.privacy --workspace D:\my-workspace init --model-url https://open.bigmodel.cn/api/paas/v4 --web
-python -m goaltree.privacy --workspace D:\my-workspace label file:private-notes.txt core
-python -m goaltree.privacy --workspace D:\my-workspace label goal:goal_实际ID sensitive
-python -m goaltree.privacy --workspace D:\my-workspace allow https://learn.microsoft.com --purpose web
-python -m goaltree.privacy --workspace D:\my-workspace status
-python -m goaltree.privacy --workspace D:\my-workspace audit
+python -m pauper_agent.privacy --workspace D:\my-workspace init --model-url https://open.bigmodel.cn/api/paas/v4 --web
+python -m pauper_agent.privacy --workspace D:\my-workspace label file:private-notes.txt core
+python -m pauper_agent.privacy --workspace D:\my-workspace label goal:goal_实际ID sensitive
+python -m pauper_agent.privacy --workspace D:\my-workspace allow https://learn.microsoft.com --purpose web
+python -m pauper_agent.privacy --workspace D:\my-workspace status
+python -m pauper_agent.privacy --workspace D:\my-workspace audit
 python -X utf8 scripts/eval_privacy.py --output artifacts/my-new-privacy-evaluation
 ```
 

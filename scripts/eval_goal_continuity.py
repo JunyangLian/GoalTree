@@ -27,7 +27,7 @@ def dump(path,value):
 
 
 def frozen_sources():
-    files=[p for folder in ('kernel','goaltree','scripts','benchmarks/goal_continuity_v1') for p in (ROOT/folder).rglob('*')
+    files=[p for folder in ('kernel','pauper_agent','scripts','benchmarks/goal_continuity_v1') for p in (ROOT/folder).rglob('*')
            if p.is_file() and '__pycache__' not in p.parts and p.suffix in {'.py','.json','.svg','.png','.ico','.html','.css','.js'}]
     return {p.relative_to(ROOT).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(files)}
 

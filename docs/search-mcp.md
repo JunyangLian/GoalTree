@@ -6,7 +6,7 @@ GLM入口默认`--search-backend exa-mcp`，固定连接Exa官方`https://mcp.ex
 # 真实GLM网页入口（本地.env.glm.local中已有普通API Key）
 python -X utf8 scripts/run_goaltree_glm.py --workspace <目录> --port 8773 --search-backend exa-mcp
 # 通用入口显式启用
-python -X utf8 -m goaltree.web --cwd <目录> --harness-profile workbench --web-access --search-backend exa-mcp
+python -X utf8 -m pauper_agent.web --cwd <目录> --harness-profile workbench --web-access --search-backend exa-mcp
 # 使用旧公开搜索页适配器
 python -X utf8 scripts/run_goaltree_glm.py --workspace <目录> --search-backend public
 ```

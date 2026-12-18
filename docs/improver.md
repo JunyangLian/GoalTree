@@ -65,24 +65,24 @@ flowchart LR
 python -X utf8 scripts/run_improver_demo.py --output artifacts/my-improver-demo
 
 # 选择真实网页工作区文件夹；先查看本地信号和隐私设置
-python -m goaltree.improver --workspace <workspace> metrics
-python -m goaltree.improver --workspace <workspace> opportunities
-python -m goaltree.improver --workspace <workspace> privacy
+python -m pauper_agent.improver --workspace <workspace> metrics
+python -m pauper_agent.improver --workspace <workspace> opportunities
+python -m pauper_agent.improver --workspace <workspace> privacy
 
 # 准备并查看冻结的公共证据包，返回 imp_... ID
-python -m goaltree.improver --workspace <workspace> prepare --case feedback-minimization-v1
-python -m goaltree.improver --workspace <workspace> show <id>
-python -m goaltree.improver --workspace <workspace> request <id> --live
+python -m pauper_agent.improver --workspace <workspace> prepare --case feedback-minimization-v1
+python -m pauper_agent.improver --workspace <workspace> show <id>
+python -m pauper_agent.improver --workspace <workspace> request <id> --live
 
 # Codex/开发者在独立候选中实现；输出目录必须为新目录
-python -m goaltree.improver --workspace <workspace> verify <id> --version <version> --baseline <baseline> --candidate <candidate> --output <new-check-dir>
-python -m goaltree.improver --workspace <workspace> decide <id> --version <new-version> --decision accept --note "人工审查结论"
-python -m goaltree.improver --workspace <workspace> audit
+python -m pauper_agent.improver --workspace <workspace> verify <id> --version <version> --baseline <baseline> --candidate <candidate> --output <new-check-dir>
+python -m pauper_agent.improver --workspace <workspace> decide <id> --version <new-version> --decision accept --note "人工审查结论"
+python -m pauper_agent.improver --workspace <workspace> audit
 
 # 自愿导出汇总：先按当前revision更新设置；不会自动联网
-python -m goaltree.improver --workspace <workspace> privacy --mode aggregate --revision <revision> --days 30
-python -m goaltree.improver --workspace <workspace> export-metrics --output <new-file.json>
-python -m goaltree.improver --workspace <workspace> clear-metrics --confirm
+python -m pauper_agent.improver --workspace <workspace> privacy --mode aggregate --revision <revision> --days 30
+python -m pauper_agent.improver --workspace <workspace> export-metrics --output <new-file.json>
+python -m pauper_agent.improver --workspace <workspace> clear-metrics --confirm
 ```
 
 [本轮实现与验收](improver-validation-2026-11-11.md)。此功能不是新增公开代码修复Benchmark，保留既有实验及失败。

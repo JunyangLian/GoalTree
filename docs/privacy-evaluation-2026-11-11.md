@@ -64,8 +64,8 @@
 python -X utf8 -m pytest -q
 python -X utf8 -m pytest -q tests/test_privacy.py
 python -X utf8 scripts/eval_privacy.py --output artifacts/my-new-privacy-run
-python -m goaltree.privacy --workspace artifacts/my-workspace init --model-url https://open.bigmodel.cn/api/paas/v4 --web
-python -m goaltree.privacy --workspace artifacts/my-workspace label file:private-notes.txt core
+python -m pauper_agent.privacy --workspace artifacts/my-workspace init --model-url https://open.bigmodel.cn/api/paas/v4 --web
+python -m pauper_agent.privacy --workspace artifacts/my-workspace label file:private-notes.txt core
 python -X utf8 scripts/run_goaltree_glm.py --workspace artifacts/my-workspace --port 8785
 ```
 

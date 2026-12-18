@@ -56,7 +56,7 @@ Task标识不同只是机械门槛，不能自动证明两题语义独立。配�
 ```powershell
 python -X utf8 -m pytest tests/test_learning_automatic.py tests/test_learning.py tests/test_learning_integration.py -q
 python -X utf8 scripts/run_learning_demo.py --output artifacts/my-automatic-learning-demo
-python -m goaltree.learning --workspace artifacts/my-automatic-learning-demo/workspace audit
+python -m pauper_agent.learning --workspace artifacts/my-automatic-learning-demo/workspace audit
 ```
 
 Demo使用预设决策、真实文件修改与unittest，不用外部模型、不计入Benchmark。输出目录必须是新目录，不覆盖旧记录。数据库和运行轨迹留在忽略的私有目录；宿主CLI保留诊断和紧急恢复能力，不是用户日常学习流程。

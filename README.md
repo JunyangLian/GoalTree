@@ -20,8 +20,8 @@
 
 | 入口 | 用途 | 启动方式 |
 | --- | --- | --- |
-| **Windows 桌面版** | 便携 ZIP 双击即用；「重复任务」支持离线体验与真实模型 | 从 [Releases](https://github.com/JunyangLian/PauperAgent/releases/latest) 下载 `GoalTree-windows-x64.zip`（当前便携版沿用原名），见[快速开始](#windows-便携版) |
-| **源码工作台** | 本地 HTTP 工作台：目标树、任务树、对话、审批、隐私与断点恢复 | `python -X utf8 -m goaltree.web --cwd <工作区> --port 8765 --open`，见[从源码运行](#从源码运行) |
+| **Windows 桌面版** | 便携 ZIP 双击即用；「重复任务」支持离线体验与真实模型 | 从 [Releases](https://github.com/JunyangLian/PauperAgent/releases/latest) 下载 `PauperAgent-windows-x64.zip`，见[快速开始](#windows-便携版) |
+| **源码工作台** | 本地 HTTP 工作台：目标树、任务树、对话、审批、隐私与断点恢复 | `python -X utf8 -m pauper_agent.web --cwd <工作区> --port 8765 --open`，见[从源码运行](#从源码运行) |
 | **离线演示** | 无 API Key 演示编译、准入拦截与 L3 静默错纠偏 | `scripts/run_*_demo.py`，见[离线演示](#离线演示) |
 
 ![GoalTree 工作台：目标、任务树、验收条件与对话](assets/screenshots/goaltree-workbench-20261211.png)
@@ -33,7 +33,7 @@
 - **三层权责隔离**：用户只与 Teacher 对话，Student 在后台连续处理批次（`student_direct_user_contacts = 0`）；明确的需求变更由 Teacher 热升级 `v1 → vN`，并通过「旧规则回归 + 新规」双准入，仅在业务歧义或自愈失败时升级问用户（[`goal_orchestrator.py`](kernel/goal_orchestrator.py)）。
 - **L1–L4 审计与安全宿主**：Schema/重键门禁 → 确定性不变量 → 高风险语义复核（`audit_context` 透传）→ 抽检与 `pinned_digests` 漂移停机；高风险写入经 TOCTOU 写前审批和 SQLite WAL 日志（[`compiled_runner.py`](kernel/compiled_runner.py)、[`agent_loop.py`](kernel/agent_loop.py)）。
 - **模型池与独立角色**：Teacher/Student 可分别绑定 OpenAI-compatible、Anthropic-compatible 或 Ollama 部署，界面显示模型 ID、部署来源、连通/能力状态与失效原因；只换 Student 时工作流保留、旧指导资产按新部署复验，支持回滚与重启恢复，在途任务保持启动快照。凭据仅保存在本机安全存储或环境变量引用（[`model_resolution.py`](kernel/model_resolution.py)、[`model_registry.py`](kernel/model_registry.py)）。
-- **桌面「重复任务」入口**：离线体验使用独立样例工作区与独立模型池，可切换两种公开订单条件、重新开始或退出；「我的工作区」走真实模型池路径，完成教学、候选差异验收、手动发布、版本选择、输入目录复跑与审批写入（[`goaltree/desktop.py`](goaltree/desktop.py)、[`kernel/web.py`](kernel/web.py)）。
+- **桌面「重复任务」入口**：离线体验使用独立样例工作区与独立模型池，可切换两种公开订单条件、重新开始或退出；「我的工作区」走真实模型池路径，完成教学、候选差异验收、手动发布、版本选择、输入目录复跑与审批写入（[`pauper_agent/desktop.py`](pauper_agent/desktop.py)、[`kernel/web.py`](kernel/web.py)）。
 
 ### 工作流程：从编译到复跑
 
@@ -71,11 +71,11 @@ flowchart LR
 
 前置条件：Windows 10/11 x64 + Microsoft Edge WebView2 Runtime（Windows 11 通常已预装，缺失时请从微软官方安装 Evergreen Runtime）。
 
-1. 从 [Releases](https://github.com/JunyangLian/PauperAgent/releases/latest) 下载 `GoalTree-windows-x64.zip`（[直接下载](https://github.com/JunyangLian/PauperAgent/releases/latest/download/GoalTree-windows-x64.zip)，大小与 SHA-256 见 Release 说明；当前便携版沿用原名 GoalTree）。
-2. **完整解压**到任意可写目录（支持中文和空格路径），保持 `GoalTree.exe` 与 `_internal/` 在同一目录；不要在 ZIP 预览里直接运行，也不要只复制 exe。
-3. 双击 `GoalTree.exe`（当前版本沿用原名），点击左侧栏「重复任务」。
+1. 从 [Releases](https://github.com/JunyangLian/PauperAgent/releases/latest) 下载 `PauperAgent-windows-x64.zip`（[直接下载](https://github.com/JunyangLian/PauperAgent/releases/latest/download/PauperAgent-windows-x64.zip)，大小与 SHA-256 见 Release 说明）。
+2. **完整解压**到任意可写目录（支持中文和空格路径），保持 `PauperAgent.exe` 与 `_internal/` 在同一目录；不要在 ZIP 预览里直接运行，也不要只复制 exe。
+3. 双击 `PauperAgent.exe`，点击左侧栏「重复任务」。
 
-**离线体验（无需 API Key）**：点击「重复任务」→「离线体验」，或运行 `GoalTree.exe --retail-demo`。该模式使用 `RetailDemoClient` 与内置 `DEMO_INPUTS` / `NEW_INPUTS` 创建独立临时工作区和独立模型池，界面标注「模拟回复 · 仅生成本地审核草案」；不会读取私人订单、覆盖真实工作区或发起外部请求。可切换订单 `700001` 的「蓝杯未指定行号 / 补上 `order_line_no=2`」两种公开条件，重新开始只清理本次演示创建的文件。
+**离线体验（无需 API Key）**：点击「重复任务」→「离线体验」，或运行 `PauperAgent.exe --retail-demo`。该模式使用 `RetailDemoClient` 与内置 `DEMO_INPUTS` / `NEW_INPUTS` 创建独立临时工作区和独立模型池，界面标注「模拟回复 · 仅生成本地审核草案」；不会读取私人订单、覆盖真实工作区或发起外部请求。可切换订单 `700001` 的「蓝杯未指定行号 / 补上 `order_line_no=2`」两种公开条件，重新开始只清理本次演示创建的文件。
 
 **接入真实 Teacher / Student**：在「模型设置」的模型池中添加兼容模型（OpenAI-compatible / Anthropic-compatible / Ollama；端点、协议、模型 ID、允许角色、数据范围、上下文、单价、密钥或 `key_ref` 环境变量引用），分别绑定 Teacher 与 Student。随后在「重复任务 → 我的工作区」检查部署与能力状态，选择内置公开示范生成候选、查看基线与候选逐项差异、手动发布，再选择已发布版本和工作区内的输入目录运行，并在主工作台审批写入。密钥只保存在本机 `%LOCALAPPDATA%\GoalTree\models.json`（或沿用 `.env` 环境变量引用），不写入仓库；任何模式都不会连接真实退款或支付系统。
 
@@ -87,7 +87,7 @@ flowchart LR
 
 ### 版本变更（2026-12-18 · M5 桌面版）
 
-- 项目更名为 **PauperAgent**（原名 GoalTree）：仓库地址改为 `JunyangLian/PauperAgent`，旧地址自动重定向；当前便携版的可执行文件、数据目录（`%LOCALAPPDATA%\GoalTree`）与 Release 附件名仍沿用 GoalTree，将在下一个大版本迁移。
+- 项目更名为 **PauperAgent**（原名 GoalTree）：仓库地址改为 `JunyangLian/PauperAgent`（旧地址自动重定向）；Python 包改为 `pauper_agent`（`python -m pauper_agent.web`），便携版可执行文件改为 `PauperAgent.exe`，安装包改为 `PauperAgent-windows-x64.zip`；用户数据目录仍为 `%LOCALAPPDATA%\GoalTree`，以兼容已保存的工作区与模型池配置。
 - 桌面主入口新增可见的「重复任务」对话框：离线体验与我的工作区双模式，展示当前模式、工作区、模型来源和下一步；960×640 最小窗口仍可完成主流程。
 - 真实工作区的教学、候选验收、手动发布、版本选择、工作区输入目录、审批写入与运行详情（实际请求与返回模型、版本与哈希、Student 调用、Teacher 是否介入及原因、耗时、Token、逐条业务决定与证据）全部可从界面完成。
 - 复用并加固模型池：Teacher/Student 独立绑定与部署来源显示、资产复验与回滚恢复、响应身份/能力/隐私拒绝、密钥引用；运行中的任务保持启动快照。
@@ -100,7 +100,7 @@ flowchart LR
 ```sh
 git clone https://github.com/JunyangLian/PauperAgent.git
 cd PauperAgent
-python -X utf8 -m goaltree.web --cwd path/to/workspace --port 8765 --open
+python -X utf8 -m pauper_agent.web --cwd path/to/workspace --port 8765 --open
 ```
 
 模型环境变量模板见 [`.env.example`](.env.example) 与[工作台文档](docs/local-web-workbench.md)，支持标准 OpenAI `chat_completions`、Anthropic 兼容端点及本地 Ollama。
@@ -129,7 +129,7 @@ python -X utf8 scripts/run_compiled_workflow_demo.py --check
 
 | 内容 | 范围 | 证据 |
 | --- | --- | --- |
-| 桌面打包版离线验收（2026-12-18） | 中文空格目录完整解压、无 Python 环境启动、离线与真实工作区界面主路径、端口占用回退与重启恢复；使用本地模拟服务，无新增真实模型调用 | [Release 说明](https://github.com/JunyangLian/PauperAgent/releases/tag/release-2026-12-18) · [M5_CLOSEOUT.md](docs/M5_CLOSEOUT.md) · 桌面截图 |
+| 桌面打包版离线验收（2026-12-18） | 中文空格目录完整解压、无 Python 环境启动、离线与真实工作区界面主路径、端口占用回退与重启恢复；使用本地模拟服务，无新增真实模型调用 | [Release 说明](https://github.com/JunyangLian/PauperAgent/releases/tag/release-2026-12-18-2) · [M5_CLOSEOUT.md](docs/M5_CLOSEOUT.md) · 桌面截图 |
 | 回归测试 | 145 个 pytest 文件；9 个前端测试文件（74 项测试） | `python -X utf8 -m pytest -q` · `node --test "tests/*.test.cjs"` · [portable-acceptance.json](docs/portable-acceptance.json) |
 | 售后审核盲测对照（历史；题族 `retail_after_sales_v2`，N = 50） | 2 `teach` + 8 `dev` + 50 题零重叠盲测 `holdout`；七臂消融，0 行人写业务逻辑，0 API 报错 | [逐题证据](https://github.com/JunyangLian/GoalTree-Benchmark/blob/main/docs/evidence/live-v2-teacher-compiled-50cases.json) · [编译规格](https://github.com/JunyangLian/GoalTree-Benchmark/blob/main/docs/evidence/teacher-compiled-retail-v2-spec.json) |
 | 跨领域编译与中途换 Goal（历史；题族 `corporate_expense_audit`） | 全新业务族 3/3 真实小模型准入；L3 当场纠正注入的 `950 → 600` 静默低报；`v1 → v3` 四阶段热演化，仅 1 次用户澄清 | [编译证据](https://github.com/JunyangLian/GoalTree-Benchmark/blob/main/docs/evidence/live-unseen-family-compilation.json) · [换 Goal 证据](https://github.com/JunyangLian/GoalTree-Benchmark/blob/main/docs/evidence/live-goal-change-3tier.json) |
@@ -175,7 +175,7 @@ PauperAgent/
 │   ├── model_registry.py / model_resolution.py / role_router.py  # 模型池与角色解析
 │   ├── retail_*.py / repeatable.py  # 售后示范、候选发布与 Student 复跑
 │   └── web.py / web_assets/   # 本地 HTTP 工作台与前端
-├── goaltree/                  # CLI / Web / 桌面入口（desktop.py）
+├── pauper_agent/              # CLI / Web / 桌面入口（desktop.py）
 ├── scripts/                   # 离线演示与验收脚本
 ├── examples/                  # mini-kernel 教学示例与模型池样例
 ├── docs/                      # 架构设计、验证记录与发布说明
@@ -208,8 +208,8 @@ The name is the English for 穷鬼 ("broke"): compile once with a strong model, 
 
 | Entry | Use | Start |
 | --- | --- | --- |
-| **Windows desktop** | Portable ZIP; offline demo or your own Teacher/Student models | Download `GoalTree-windows-x64.zip` (current build keeps the former name) from [Releases](https://github.com/JunyangLian/PauperAgent/releases/latest) |
-| **Source workbench** | Local HTTP workbench: goal tree, task tree, chat, approvals, privacy, recovery | `python -X utf8 -m goaltree.web --cwd <workspace> --port 8765 --open` |
+| **Windows desktop** | Portable ZIP; offline demo or your own Teacher/Student models | Download `PauperAgent-windows-x64.zip` from [Releases](https://github.com/JunyangLian/PauperAgent/releases/latest) |
+| **Source workbench** | Local HTTP workbench: goal tree, task tree, chat, approvals, privacy, recovery | `python -X utf8 -m pauper_agent.web --cwd <workspace> --port 8765 --open` |
 | **Offline demos** | No API key; compilation, admission blocking and L3 silent-error correction | `scripts/run_*_demo.py` |
 
 ### Core features
@@ -234,16 +234,16 @@ flowchart LR
 
 ### Quick start
 
-1. Download `GoalTree-windows-x64.zip` from [Releases](https://github.com/JunyangLian/PauperAgent/releases/latest) (the current portable build keeps the GoalTree file names) and **extract the whole archive** (keep `GoalTree.exe` and `_internal/` together; do not run from the ZIP preview). Requires Windows 10/11 x64 with the Microsoft Edge WebView2 Runtime; no Python needed.
-2. **Offline experience (no API key)**: click 重复任务 → 离线体验, or run `GoalTree.exe --retail-demo`. It uses `RetailDemoClient` with bundled `DEMO_INPUTS` / `NEW_INPUTS`, an isolated temporary workspace and model pool, and two public order conditions; nothing is sent to external services.
+1. Download `PauperAgent-windows-x64.zip` from [Releases](https://github.com/JunyangLian/PauperAgent/releases/latest) and **extract the whole archive** (keep `PauperAgent.exe` and `_internal/` together; do not run from the ZIP preview). Requires Windows 10/11 x64 with the Microsoft Edge WebView2 Runtime; no Python needed.
+2. **Offline experience (no API key)**: click 重复任务 → 离线体验, or run `PauperAgent.exe --retail-demo`. It uses `RetailDemoClient` with bundled `DEMO_INPUTS` / `NEW_INPUTS`, an isolated temporary workspace and model pool, and two public order conditions; nothing is sent to external services.
 3. **Real models**: add OpenAI-compatible / Anthropic-compatible / Ollama deployments in 模型设置, bind Teacher and Student, then use 重复任务 → 我的工作区 to teach on the built-in public demo, review baseline/candidate diffs, publish manually, pick a published version plus an in-workspace input directory, and approve writes in the main workbench. Keys are stored only in `%LOCALAPPDATA%\GoalTree\models.json` or referenced from environment variables.
-4. **From source** (Python 3.10+): `git clone https://github.com/JunyangLian/PauperAgent.git && cd PauperAgent && python -X utf8 -m goaltree.web --cwd path/to/workspace --port 8765 --open`; see [`.env.example`](.env.example) and the [workbench guide](docs/local-web-workbench.md).
+4. **From source** (Python 3.10+): `git clone https://github.com/JunyangLian/PauperAgent.git && cd PauperAgent && python -X utf8 -m pauper_agent.web --cwd path/to/workspace --port 8765 --open`; see [`.env.example`](.env.example) and the [workbench guide](docs/local-web-workbench.md).
 5. **Offline demos** (no API key): `python -X utf8 scripts/run_goaltree_demo.py`, `scripts/run_retail_workflow_demo.py`, `scripts/run_compiled_workflow_demo.py` (`--check` for headless self-check). These drive real tools and approval boundaries with scripted fixtures.
 
 ### Verification summary
 
 - **Tests**: 145 pytest files and 9 frontend test files (74 tests) — `python -X utf8 -m pytest -q`, `node --test "tests/*.test.cjs"`.
-- **2026-12-18 desktop release**: offline packaged acceptance (Chinese/space paths, no-Python launch, UI main paths, port fallback and reopen recovery) with local mock services; no new live model calls. Details: [Release notes](https://github.com/JunyangLian/PauperAgent/releases/tag/release-2026-12-18) and [`docs/M5_CLOSEOUT.md`](docs/M5_CLOSEOUT.md).
+- **2026-12-18 desktop release**: offline packaged acceptance (Chinese/space paths, no-Python launch, UI main paths, port fallback and reopen recovery) with local mock services; no new live model calls. Details: [Release notes](https://github.com/JunyangLian/PauperAgent/releases/tag/release-2026-12-18-2) and [`docs/M5_CLOSEOUT.md`](docs/M5_CLOSEOUT.md).
 - **Historical blind holdout** (family `retail_after_sales_v2`, N = 50, zero human business code): PauperAgent (then named GoalTree) compiled flow (G2) reached **48/50** with **35,845 runtime tokens** and **1.7 s P50**, versus 26/50 for pure deterministic code (0/19 on ambiguous strata) and 48/50 for a Supervisor+Worker multi-agent baseline at ~1.67M tokens. Evidence: [per-case JSON](https://github.com/JunyangLian/GoalTree-Benchmark/blob/main/docs/evidence/live-v2-teacher-compiled-50cases.json), [compiled spec](https://github.com/JunyangLian/GoalTree-Benchmark/blob/main/docs/evidence/teacher-compiled-retail-v2-spec.json).
 - **Historical cross-family compilation and goal evolution** (`corporate_expense_audit`): 3/3 admission, live L3 correction of an injected `950 → 600` under-report, and a four-phase `v1 → v3` evolution with a single user clarification. Evidence: [compilation](https://github.com/JunyangLian/GoalTree-Benchmark/blob/main/docs/evidence/live-unseen-family-compilation.json), [goal change](https://github.com/JunyangLian/GoalTree-Benchmark/blob/main/docs/evidence/live-goal-change-3tier.json).
 - Historical live samples and this round's offline tests are reported separately; no general teaching-improvement, standalone-order-success or cost-reduction claims are made.

@@ -509,7 +509,7 @@ class AgentLoop:
         # unaffected. It only rejects completion on positively observed drift.
         scientific = None
         if getattr(agent, 'scientific_verification', True):
-            from goaltree.scientific.gate import ScientificGate
+            from pauper_agent.scientific.gate import ScientificGate
             candidate = ScientificGate(user_message)
             scientific = candidate if candidate.enabled else None
         agent._scientific_gate = scientific

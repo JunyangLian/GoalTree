@@ -1,4 +1,4 @@
-"""Portable Windows application for the GoalTree Workbench.
+"""Portable Windows application for the PauperAgent Workbench (formerly GoalTree).
 
 Double-click opens the Workbench directly in a desktop window through the
 system WebView2 control; no external browser and no test entry points are
@@ -15,7 +15,8 @@ import threading
 import time
 import webbrowser
 
-APP_NAME = 'GoalTree'
+APP_NAME = 'GoalTree'  # %LOCALAPPDATA% folder; kept so saved workspaces and model pools stay reachable
+DISPLAY_NAME = 'PauperAgent'
 
 
 def user_root():
@@ -174,7 +175,7 @@ def _show_error(title, text):
 
 def _open_workbench(url):
     import webview
-    webview.create_window('GoalTree', url, width=1280, height=840,
+    webview.create_window(DISPLAY_NAME, url, width=1280, height=840,
                           min_size=(960, 640), background_color='#f9f9f9')
     webview.start()
 
@@ -185,7 +186,7 @@ def _run_app_window(workspace, preferred, retail_demo=False):
         server, port = bind_server(app, preferred)
     except Exception as exc:  # noqa: BLE001 - shown to the user
         logging.exception('startup failed')
-        _show_error('GoalTree 启动失败',
+        _show_error(DISPLAY_NAME + ' 启动失败',
                     '%s\n\n可操作建议：\n'
                     '1. 关闭占用 %s 端口的程序后重试；\n'
                     '2. 确认工作区可读写；\n'
@@ -216,7 +217,7 @@ def main(argv=None):
         sys.argv = [str(target)] + argv[2:]
         runpy.run_path(str(target), run_name='__main__')
         return 0
-    parser = argparse.ArgumentParser(description='GoalTree portable application')
+    parser = argparse.ArgumentParser(description='PauperAgent portable application')
     parser.add_argument('--workspace', type=Path, help='Workspace folder (defaults to the last one)')
     parser.add_argument('--port', type=int, default=None, help='Preferred port')
     parser.add_argument('--headless', action='store_true', help='No window; for automated acceptance')
@@ -234,7 +235,7 @@ def main(argv=None):
             return _run_headless(workspace, preferred, args.exit_after, open_browser, args.retail_demo)
         except Exception as exc:  # noqa: BLE001
             logging.exception('headless startup failed')
-            print('GoalTree failed: %s' % exc)
+            print(DISPLAY_NAME + ' failed: %s' % exc)
             return 1
     try:
         return _run_app_window(workspace, preferred, args.retail_demo)

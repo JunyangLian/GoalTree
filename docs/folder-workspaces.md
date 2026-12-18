@@ -17,7 +17,7 @@
 ```powershell
 python -X utf8 scripts/run_goaltree_glm.py --workspace <已有文件夹> --port 8773 --network-route direct
 # 通用配置入口也支持目录选择：
-python -X utf8 -m goaltree.web --cwd <已有文件夹> --harness-profile workbench --port 8765
+python -X utf8 -m pauper_agent.web --cwd <已有文件夹> --harness-profile workbench --port 8765
 ```
 
 凭据仅从宿主环境变量或被Git忽略的本地GLM配置读取。登记目录不会放宽工具权限。此轮浏览器验证包含粘贴目录、往返切换、刷新、真实规划与审批；系统目录对话框的调用与取消有自动化接线测试，未将其算作原生窗口人工操作验收。

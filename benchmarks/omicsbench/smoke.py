@@ -120,7 +120,7 @@ def main(argv=None) -> int:
 
     scientific = None
     if args.scientific:
-        import goaltree.scientific as scientific
+        import pauper_agent.scientific as scientific
 
     started = time.perf_counter()
     try:

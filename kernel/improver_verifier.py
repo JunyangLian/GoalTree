@@ -11,7 +11,7 @@ def tree_hash(root):
     root=Path(root)
     from hashlib import sha256
     result={}
-    for package in ('kernel','goaltree'):
+    for package in ('kernel','pauper_agent'):
         if (root/package).is_symlink():raise ValueError('Verified package links are forbidden')
         for p in (root/package).rglob('*'):
             if '__pycache__' in p.parts:continue
@@ -34,7 +34,7 @@ def verify_pair(baseline,candidate,output,packet,runner=run_verification):
     hashes={}
     for name,source in (('baseline',baseline),('candidate',candidate)):
         source=Path(source).resolve();stage=output/name;stage.mkdir()
-        snapshot(source,stage,lambda p:p.relative_to(source).parts[0] in {'kernel','goaltree'})
+        snapshot(source,stage,lambda p:p.relative_to(source).parts[0] in {'kernel','pauper_agent'})
         # The exact same host test is injected after the filtered copy. Candidate tests are never executed.
         (stage/'test_external_contracts.py').write_bytes(trusted)
         hashes[name]=tree_hash(stage)

@@ -568,11 +568,11 @@ class OmicsBenchAdapter:
         contract = None
         verification: list[Any] = []
         if stages.constraints or stages.verification or stages.recovery:
-            from goaltree.scientific import compile_contract
+            from pauper_agent.scientific import compile_contract
 
             contract = compile_contract(node.id, prompt_text)
         if stages.verification or stages.recovery:
-            from goaltree.scientific import run_verifier
+            from pauper_agent.scientific import run_verifier
 
             observed = self._observed_execution_text(calls)
             answer_text = self.environment.read_answer(node.grading.output_filename)
@@ -593,7 +593,7 @@ class OmicsBenchAdapter:
                     and getattr(r, "severity", "") == "blocking"]
         if not blockers:
             return None
-        from goaltree.scientific import plan_recovery
+        from pauper_agent.scientific import plan_recovery
 
         plan = plan_recovery(results, contract, attempt=0, max_attempts=1)
         return plan.message

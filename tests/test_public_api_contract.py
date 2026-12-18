@@ -47,7 +47,7 @@ def test_packaging_discovers_kernel_subpackages():
     pyproject_text = Path("pyproject.toml").read_text(encoding="utf-8")
 
     assert "[tool.setuptools.packages.find]" in pyproject_text
-    assert 'include = ["kernel*", "goaltree*"]' in pyproject_text
+    assert 'include = ["kernel*", "pauper_agent*"]' in pyproject_text
 
 
 @pytest.mark.parametrize("script", [

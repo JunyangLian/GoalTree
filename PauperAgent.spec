@@ -1,5 +1,5 @@
 # -*- mode: python ; coding: utf-8 -*-
-"""PyInstaller onedir specification for the portable GoalTree launcher."""
+"""PyInstaller onedir specification for the portable PauperAgent launcher."""
 from pathlib import Path
 
 from PyInstaller.utils.hooks import collect_data_files
@@ -33,12 +33,12 @@ excludes = [
     'matplotlib', 'scipy', 'pandas', 'geopandas', 'pyarrow', 'sklearn',
     'datasets', 'sentence_transformers',
     'kernel.evaluation', 'kernel.improver', 'kernel.improver_cli',
-    'goaltree.improver', 'goaltree.learning',
+    'pauper_agent.improver', 'pauper_agent.learning',
     'pytest', 'tests', 'setuptools', 'pip',
 ]
 
 a = Analysis(
-    [str(ROOT / 'goaltree' / 'desktop.py')],
+    [str(ROOT / 'pauper_agent' / 'desktop.py')],
     pathex=[str(ROOT)],
     binaries=[],
     datas=datas,
@@ -55,7 +55,7 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name='GoalTree',
+    name='PauperAgent',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -70,5 +70,5 @@ coll = COLLECT(
     a.datas,
     strip=False,
     upx=False,
-    name='GoalTree',
+    name='PauperAgent',
 )
