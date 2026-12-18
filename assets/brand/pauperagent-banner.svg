@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="360" viewBox="0 0 1024 360" role="img" aria-label="PauperAgent">
+  <defs>
+    <linearGradient id="tree" gradientUnits="userSpaceOnUse" x1="512" y1="195" x2="512" y2="827">
+      <stop offset="0.0000" stop-color="#0B95D6"/><stop offset="0.1519" stop-color="#1689CA"/><stop offset="0.1804" stop-color="#247CC3"/><stop offset="0.3038" stop-color="#3372B5"/><stop offset="0.3386" stop-color="#435EA3"/><stop offset="0.5000" stop-color="#4E529B"/><stop offset="0.5380" stop-color="#4B4E95"/><stop offset="0.7358" stop-color="#554890"/><stop offset="0.7769" stop-color="#3C3884"/><stop offset="1.0000" stop-color="#3C3884"/>
+    </linearGradient>
+    <linearGradient id="word" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1689CA"/>
+      <stop offset="1" stop-color="#3C3884"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="360" fill="#ffffff"/>
+  <g transform="translate(-92,-47) scale(0.446)">
+    <path d="M 519.21 204.46 L 539.54 232.04 Q 554.96 242.50 539.54 252.96 L 519.21 280.54 Q 511.50 301.46 503.79 280.54 L 483.46 252.96 Q 468.04 242.50 483.46 232.04 L 503.79 204.46 Q 511.50 183.54 519.21 204.46 Z" fill="url(#tree)"/>
+    <path d="M 466.00 310.50 Q 512.00 305.50 558.00 310.50 Q 578.00 310.50 571.87 329.54 L 558.29 371.67 Q 554.00 385.00 540.00 385.00 Q 512.00 391.00 484.00 385.00 Q 470.00 385.00 465.71 371.67 L 452.13 329.54 Q 446.00 310.50 466.00 310.50 Z" fill="url(#tree)"/>
+    <path d="M 442.50 411.00 Q 512.00 405.00 581.50 411.00 Q 605.50 411.00 597.46 433.61 L 576.70 491.98 Q 571.00 508.00 554.00 508.00 Q 512.00 516.00 470.00 508.00 Q 453.00 508.00 447.30 491.98 L 426.54 433.61 Q 418.50 411.00 442.50 411.00 Z" fill="url(#tree)"/>
+    <path d="M 419.50 538.50 Q 512.00 531.50 604.50 538.50 Q 632.50 538.50 622.68 564.72 L 595.51 637.27 Q 588.50 656.00 568.50 656.00 Q 512.00 666.00 455.50 656.00 Q 435.50 656.00 428.49 637.27 L 401.32 564.72 Q 391.50 538.50 419.50 538.50 Z" fill="url(#tree)"/>
+    <path d="M 394.50 690.00 Q 512.00 682.00 629.50 690.00 Q 661.50 690.00 649.48 719.66 L 616.26 801.61 Q 608.00 822.00 586.00 822.00 Q 512.00 834.00 438.00 822.00 Q 416.00 822.00 407.74 801.61 L 374.52 719.66 Q 362.50 690.00 394.50 690.00 Z" fill="url(#tree)"/>
+  </g>
+  <text x="235" y="228" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="700" font-size="108" textLength="740" lengthAdjust="spacingAndGlyphs"><tspan fill="#111111">Pauper</tspan><tspan fill="url(#word)">Agent</tspan></text>
+</svg>
