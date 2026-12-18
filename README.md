@@ -1,3 +1,5 @@
+<div align="center">
+
 <img src="assets/brand/goaltree-banner.png" alt="GoalTree">
 
 [![Release](https://img.shields.io/github/v/release/JunyangLian/GoalTree?style=flat-square&label=release)](https://github.com/JunyangLian/GoalTree/releases/latest)
@@ -5,6 +7,8 @@
 [![Portable](https://img.shields.io/badge/portable-Windows%2010%2F11-lightgrey?style=flat-square)](https://github.com/JunyangLian/GoalTree/releases/latest)
 
 **简体中文** · [English](#english)
+
+</div>
 
 ## 简体中文
 
