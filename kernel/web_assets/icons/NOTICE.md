@@ -1,6 +1,6 @@
 # 图标来源
 
-PauperAgent 的 `goaltree.svg` 是本项目原创的「硬币 Agent」标识：铜色硬币表示「穷鬼预算也能运行」，顶部的天线和两只眼睛表示 Agent；文件名沿用历史路径以兼容页面与打包引用。`goaltree.png` 和多尺寸 `goaltree.ico` 从同一 SVG 导出，用于浏览器标签、网页快捷方式与桌面程序图标，图案一致。
+PauperAgent 的 `goaltree.svg` 是本项目原创的「大模型与小金币对视」标识：深色对话气泡代表 Teacher 的指导与注视，小金币代表穷鬼预算下执行复跑的 Student，两者对视表达「强模型定方向、小模型走完路」；文件名沿用历史路径以兼容页面与打包引用。`goaltree.png` 和多尺寸 `goaltree.ico` 从同一 SVG 导出，用于浏览器标签、网页快捷方式与桌面程序图标，图案一致。
 
 `superpowers.svg`为PauperAgent设计的Superpowers集成标识：“能力火花＋工具”，紫色底、浅色扳手和金色星芒，按项目MIT许可提供。它不是上游官方Logo。`superpowers.png`是同一SVG的兼容导出，替代此前的作者头像；插件与相关技能统一使用这一设计。
 

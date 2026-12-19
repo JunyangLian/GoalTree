@@ -1,22 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="360" viewBox="0 0 1024 360" role="img" aria-label="PauperAgent">
-  <defs>
-    <linearGradient id="pauper-rim" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#F6AD55"/>
-      <stop offset="1" stop-color="#C05621"/>
-    </linearGradient>
-    <linearGradient id="pauper-face" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FEEBC8"/>
-      <stop offset="1" stop-color="#F6AD55"/>
-    </linearGradient>
-  </defs>
   <rect width="1024" height="360" fill="#ffffff"/>
-  <g transform="translate(14.6,19.9) scale(1.26)">
-    <rect x="123" y="26" width="10" height="36" rx="5" fill="#1F2937"/>
-    <circle cx="128" cy="24" r="12" fill="#1F2937"/>
-    <circle cx="128" cy="150" r="92" fill="url(#pauper-rim)"/>
-    <circle cx="128" cy="150" r="74" fill="url(#pauper-face)"/>
-    <circle cx="106" cy="146" r="12" fill="#1F2937"/>
-    <circle cx="150" cy="146" r="12" fill="#1F2937"/>
+  <g transform="translate(29.4,-2.3) scale(0.547)">
+    <g id="teacher">
+      <path fill="#17223A" d="M272 59.5C387 59.5 476.5 152 476.5 265C476.5 330 448 390 401.7 430L425.7 495.2Q427.2 499 420 499Q417 499 413 497.2L342 463.5C315.8 476.2 287.7 484.5 257.5 484.5C145 484.5 56 391 56 277C56 158 153 59.5 272 59.5Z"/>
+      <g fill="#FFF">
+        <rect x="-20.5" y="-35.5" width="41" height="71" rx="20.5" transform="translate(276.5 284.2) rotate(15)"/>
+        <rect x="-20.5" y="-35.5" width="41" height="71" rx="20.5" transform="translate(365.5 303.6) rotate(15)"/>
+      </g>
+    </g>
+    <g id="student">
+      <path fill="#FF921F" d="M492 460C530.5 460 559.5 490 559.5 528C559.5 570 526 606.2 484 606.2C446 606.2 416.5 575.5 416.5 537.5C416.5 496 449.5 460 492 460Z"/>
+      <g fill="#17223A">
+        <rect x="-11.5" y="-17.5" width="23" height="35" rx="11.5" transform="translate(460.5 520.5) rotate(13)"/>
+        <rect x="-11.5" y="-17.5" width="23" height="35" rx="11.5" transform="translate(506.5 529) rotate(13)"/>
+      </g>
+    </g>
   </g>
-  <text x="330" y="218" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="700" font-size="104" textLength="650" lengthAdjust="spacingAndGlyphs"><tspan fill="#1F2937">Pauper</tspan><tspan fill="url(#pauper-rim)">Agent</tspan></text>
+  <text x="380" y="222" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="700" font-size="104" textLength="600" lengthAdjust="spacingAndGlyphs"><tspan fill="#17223A">Pauper</tspan><tspan fill="#FF921F">Agent</tspan></text>
 </svg>
