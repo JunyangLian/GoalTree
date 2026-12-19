@@ -3,7 +3,7 @@
   'use strict';
   const keyOf=s=>[s.workspaceId||'',s.goalId||'',s.sessionId||''].join('|');
   const matches=(row,q)=>!q||[row.title,row.id,row.description,row.source?.author,row.source?.url,row.origin].join(' ').toLowerCase().includes(q.toLowerCase());
-  const sourceName=row=>row.origin==='learned'?'自动学习':row.origin==='workspace'?'工作区':row.source?.author==='obra/superpowers'?'Superpowers · 精简适配':'GoalTree';
+  const sourceName=row=>row.origin==='learned'?'自动学习':row.origin==='workspace'?'工作区':row.source?.author==='obra/superpowers'?'Superpowers · 精简适配':'PauperAgent';
   function install(options){
     const $=id=>document.getElementById(id),dialog=$('extensions-dialog');if(!dialog)return;
     const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};

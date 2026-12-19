@@ -278,7 +278,7 @@ def test_configuration_redacts_secrets_and_tree_events_survive(tmp_path):
     app = app_with(tmp_path, [])
     g = app.tree_action({'action': 'create_goal', 'title': 'A'})['result']
     restored = app_with(tmp_path, [])
-    assert restored.config()['product'] == 'GoalTree'
+    assert restored.config()['product'] == 'PauperAgent'
     assert restored.tree()['goals'][g['id']]['title'] == 'A'
     assert restored.tree()['events'][-1]['kind'] == 'operator_create_goal'
 

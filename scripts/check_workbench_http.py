@@ -77,7 +77,7 @@ def main():
 
         try:
             page = opener.open(base).read().decode("utf-8")
-            assert "GoalTree" in page or "CodeTrail" in page
+            assert "PauperAgent" in page or "GoalTree" in page or "CodeTrail" in page
             for path in ("/app.js", "/style.css"):
                 assert opener.open(base + path).status == 200
             cases.append("页面与静态资源")

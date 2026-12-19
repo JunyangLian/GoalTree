@@ -109,7 +109,7 @@ function showMessages(messages) {
       for(const file of m.attachments)attachments.append(node('span','attachment-chip',`${file.mime?.startsWith('image/')?'图片':'文件'} · ${file.name}`));
       body.append(attachments);
     }
-    article.append(node('div','message-label',m.role==='user'?'你':'GoalTree'));
+    article.append(node('div','message-label',m.role==='user'?'你':'PauperAgent'));
     if(m.activity&&globalThis.GoalTreeProgress)article.append(activityCard(m.activity));
     if(m.content||m.attachments?.length)article.append(body);
     fragment.append(article);

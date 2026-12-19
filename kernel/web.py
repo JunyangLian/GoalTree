@@ -275,7 +275,7 @@ class Workbench:
     def config(self):
         return {
             "workspace": str(self.root), "workspace_name": self.root.name,
-            "product": "GoalTree", "goal_tree": True,
+            "product": "PauperAgent", "goal_tree": True,
             "privacy": {"enabled": self.privacy_store.enabled,
                         "mode": self.privacy_store.policy()['mode'] if self.privacy_store.enabled else 'unconfigured',
                         "external_fallback": False,"uninspected_images": 'blocked'},
@@ -1482,7 +1482,7 @@ class Workbench:
             if binding['mode'] in {'chat', 'plan'}:
                 policy = 'never'
         elif session_id.startswith('gt_'):
-            raise RequestError('GoalTree会话必须显式绑定所属目标和任务。', 409)
+            raise RequestError('PauperAgent会话必须显式绑定所属目标和任务。', 409)
         learning_trial = data.get('learning_trial')
         if learning_trial is not None:
             if not isinstance(learning_trial, dict) or set(learning_trial) != {'id', 'version'} or type(learning_trial['version']) is not int:
@@ -1497,7 +1497,7 @@ class Workbench:
                 raise RequestError('候选已更新或不属于此对话。', 409)
         attachment_ids = data.get('attachments', [])
         if attachment_ids and (not binding or binding['mode'] != 'assistant'):
-            raise RequestError('附件需要绑定GoalTree对话。')
+            raise RequestError('附件需要绑定PauperAgent对话。')
         try:
             assets = self.assets.get(session_id, attachment_ids)
             settings = cooperation(data['cooperation']) if 'cooperation' in data else None
@@ -1657,7 +1657,7 @@ class Workbench:
     def _bind_tree(self, task, agent):
         binding = task.binding
         if not agent.capabilities:
-            raise RequestError('GoalTree需要workbench运行配置，以保护内部状态与会话边界。')
+            raise RequestError('PauperAgent需要workbench运行配置，以保护内部状态与会话边界。')
         if agent.session['id'] != binding['session_id']:
             raise RequestError('执行器返回了错误的任务会话，已停止。', 409)
         agent.goal_binding = dict(binding)
@@ -4595,7 +4595,7 @@ def make_server(workbench, port=8765, workspace_manager=None):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="GoalTree local goal and task agent")
+    parser = argparse.ArgumentParser(description="PauperAgent local goal and task agent")
     parser.add_argument("--cwd", default=".", help="Initial workspace folder")
     parser.add_argument('--registry',type=Path,help='Private registry of selected folders')
     parser.add_argument("--port", type=int, default=8765)
@@ -4627,7 +4627,7 @@ def main(argv=None):
     from .workspace_manager import WorkspaceManager
     server = make_server(app, args.port,workspace_manager=WorkspaceManager(app,registry=args.registry))
     url = f"http://127.0.0.1:{server.server_port}"
-    print(f"GoalTree: {url}\nWorkspace: {app.root}\nModel: {app.config()['model']}\n"
+    print(f"PauperAgent: {url}\nWorkspace: {app.root}\nModel: {app.config()['model']}\n"
           "Model requests use the configured provider; this is not the offline demo.\nPress Ctrl+C to stop.", flush=True)
     if args.open:
         webbrowser.open(url)

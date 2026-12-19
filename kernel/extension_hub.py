@@ -24,7 +24,7 @@ SERVERS = [
     {'id': 'exa', 'title': 'Exa Search', 'description': '搜索公开网页与一手资料。', 'transport': 'streamable-http',
      'url': 'https://mcp.exa.ai/mcp', 'source_url': 'https://github.com/exa-labs/exa-mcp-server', 'license': '见上游许可', 'supported': True, 'default': False},
     {'id': 'local-docs', 'title': '本地文档', 'description': '通过现有只读MCP查询当前工作区README和docs。',
-     'transport': 'stdio', 'source_url': 'https://github.com/JunyangLian/GoalTree', 'license': '项目源码', 'supported': True, 'default': True},
+     'transport': 'stdio', 'source_url': 'https://github.com/JunyangLian/PauperAgent', 'license': '项目源码', 'supported': True, 'default': True},
     {'id': 'context7', 'title': 'Context7', 'description': '查询软件库的最新文档与示例。', 'transport': 'streamable-http',
      'url': 'https://mcp.context7.com/mcp', 'source_url': 'https://github.com/upstash/context7', 'license': 'MIT', 'supported': True, 'default': False,
      'credential_env': 'CONTEXT7_API_KEY', 'credential_required': False},
@@ -247,10 +247,10 @@ class ExtensionHub:
             raise ValueError('Unknown extension details')
         if key == 'playwright':
             config = {'mcpServers': {'playwright': {'command': 'npx', 'args': ['@playwright/mcp@latest', '--isolated']}}}
-            text = '配置模板，当前GoalTree未接通此本地第三方服务，不会自动安装或执行。请按上游文档固定并审核版本。独立浏览器配置不是OS沙箱。\n'
+            text = '配置模板，当前PauperAgent未接通此本地第三方服务，不会自动安装或执行。请按上游文档固定并审核版本。独立浏览器配置不是OS沙箱。\n'
         elif server.get('url'):
             config = {'mcpServers': {key: {'url': server['url']}}}
-            text = 'GoalTree使用固定端点与只读工具白名单。凭据只从本地环境读取，不在网页填写或保存。\n'
+            text = 'PauperAgent使用固定端点与只读工具白名单。凭据只从本地环境读取，不在网页填写或保存。\n'
             if server.get('credential_env'):
                 text += '环境变量：' + server['credential_env'] + '\n'
         else:

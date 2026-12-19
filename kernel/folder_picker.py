@@ -9,7 +9,7 @@ def main():
     root=tk.Tk();root.withdraw()
     root.attributes('-topmost',True)
     try:
-        path=filedialog.askdirectory(title='选择 GoalTree 工作区',initialdir=sys.argv[1],mustexist=True,parent=root)
+        path=filedialog.askdirectory(title='选择 PauperAgent 工作区',initialdir=sys.argv[1],mustexist=True,parent=root)
         print(json.dumps({'path':path or None},ensure_ascii=False))
     finally:root.destroy()
 

@@ -191,7 +191,7 @@ def test_http_assets_and_mutation_protection(make_app):
     try:
         config = json.loads(opener.open(url + "/api/config").read())
         assert "web-test-private-key" not in json.dumps(config)
-        assert "GoalTree · 目标规划与执行" in opener.open(url).read().decode("utf-8")
+        assert "PauperAgent · 目标规划与执行" in opener.open(url).read().decode("utf-8")
         assert opener.open(url + "/app.js").status == 200
         assert opener.open(url + "/style.css").status == 200
         for asset in ('markdown.js', 'markdown-it.min.js'):
