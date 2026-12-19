@@ -1,8 +1,8 @@
 # 图标来源
 
-GoalTree 的 `goaltree.svg` 是本项目原创的“层叠目标树”标识：顶部菱形是单一目标，向下逐层展开为目标分解出的层级任务，蓝到靛的纵向渐变区分层级，按项目MIT许可提供。`goaltree.png`和多尺寸`goaltree.ico`从同一SVG导出，用于兼容浏览器标签与网页快捷方式，图案一致。
+PauperAgent 的 `goaltree.svg` 是本项目原创的「硬币 Agent」标识：铜色硬币表示「穷鬼预算也能运行」，顶部的天线和两只眼睛表示 Agent；文件名沿用历史路径以兼容页面与打包引用。`goaltree.png` 和多尺寸 `goaltree.ico` 从同一 SVG 导出，用于浏览器标签、网页快捷方式与桌面程序图标，图案一致。
 
-`superpowers.svg`为GoalTree设计的Superpowers集成标识：“能力火花＋工具”，紫色底、浅色扳手和金色星芒，按项目MIT许可提供。它不是上游官方Logo。`superpowers.png`是同一SVG的兼容导出，替代此前的作者头像；插件与相关技能统一使用这一设计。
+`superpowers.svg`为PauperAgent设计的Superpowers集成标识：“能力火花＋工具”，紫色底、浅色扳手和金色星芒，按项目MIT许可提供。它不是上游官方Logo。`superpowers.png`是同一SVG的兼容导出，替代此前的作者头像；插件与相关技能统一使用这一设计。
 
 第三方图标用于标识对应项目/服务，不表示合作或背书，不改变原商标权利。图像本地保存，浏览目录不会为加载图标向第三方发起请求。
 
@@ -11,7 +11,7 @@ GoalTree 的 `goaltree.svg` 是本项目原创的“层叠目标树”标识：�
 | github.svg | https://github.githubassets.com/favicons/favicon.svg | GitHub网站图标 |
 | context7.ico | https://context7.com/favicon.ico | Context7网站图标 |
 | playwright.ico | https://playwright.dev/img/playwright-logo.ico | Playwright网站图标 |
-| superpowers.svg / superpowers.png | GoalTree原创 | 本项目设计的集成标识，非上游官方Logo；不使用作者头像 |
+| superpowers.svg / superpowers.png | PauperAgent原创 | 本项目设计的集成标识，非上游官方Logo；不使用作者头像 |
 | glm.png | https://github.com/zai-org.png?size=96 | GLM官方开源组织zai-org公开头像 |
 | duckduckgo.ico | https://duckduckgo.com/favicon.ico | DuckDuckGo网站图标 |
 | deepwiki.png | https://github.com/CognitionAI.png?size=96 | DeepWiki提供方Cognition公开组织头像 |

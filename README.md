@@ -2,7 +2,7 @@
 
 <img src="assets/brand/pauperagent-banner.svg" alt="PauperAgent">
 
-**穷鬼也能跑得起的 Agent 工作台** · 原名 GoalTree
+**穷鬼也能跑得起的 Agent 工作台**
 
 [![Release](https://img.shields.io/github/v/release/JunyangLian/PauperAgent?style=flat-square&label=release)](https://github.com/JunyangLian/PauperAgent/releases/latest)
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue?style=flat-square)](pyproject.toml)
@@ -14,7 +14,7 @@
 
 ## 简体中文
 
-**PauperAgent（原名 GoalTree）是一个本地优先的 Agent-to-Workflow 工作台：强模型 Agent 把业务规则编译成可审计的工作流（0→1），冻结后的确定性沙箱代码 + 小模型负责重复执行（1→N），教学、验收、发布与复跑都可以在桌面界面完成。**
+**PauperAgent 是一个本地优先的 Agent-to-Workflow 工作台：强模型 Agent 把业务规则编译成可审计的工作流（0→1），冻结后的确定性沙箱代码 + 小模型负责重复执行（1→N），教学、验收、发布与复跑都可以在桌面界面完成。**
 
 售后审核、费用报销、工单流转这类高频重复工作，不应该每一单都让大模型从零推理。PauperAgent 让 Teacher Agent 只在三个节点介入——全新业务编译、中途需求变更、异常兜底；日常批次交给冻结版本、小模型窄抽取和沙箱算账，每次写入前经过审批与四层审计。名字里的 Pauper 是英文的「穷鬼」：编译一次、小模型复跑 N 次，把重复批次的模型开销压到穷鬼预算也跑得起——在 `retail_after_sales_v2` 历史盲测中，运行期 Token 比 Supervisor + Worker 多 Agent 基线低约 97.8%。
 
@@ -24,7 +24,7 @@
 | **源码工作台** | 本地 HTTP 工作台：目标树、任务树、对话、审批、隐私与断点恢复 | `python -X utf8 -m pauper_agent.web --cwd <工作区> --port 8765 --open`，见[从源码运行](#从源码运行) |
 | **离线演示** | 无 API Key 演示编译、准入拦截与 L3 静默错纠偏 | `scripts/run_*_demo.py`，见[离线演示](#离线演示) |
 
-![GoalTree 工作台：目标、任务树、验收条件与对话](assets/screenshots/goaltree-workbench-20261211.png)
+![PauperAgent 工作台：目标、任务树、验收条件与对话](assets/screenshots/pauperagent-workbench-20261219.png)
 
 ## 核心实现
 
@@ -79,15 +79,15 @@ flowchart LR
 
 **接入真实 Teacher / Student**：在「模型设置」的模型池中添加兼容模型（OpenAI-compatible / Anthropic-compatible / Ollama；端点、协议、模型 ID、允许角色、数据范围、上下文、单价、密钥或 `key_ref` 环境变量引用），分别绑定 Teacher 与 Student。随后在「重复任务 → 我的工作区」检查部署与能力状态，选择内置公开示范生成候选、查看基线与候选逐项差异、手动发布，再选择已发布版本和工作区内的输入目录运行，并在主工作台审批写入。密钥只保存在本机 `%LOCALAPPDATA%\GoalTree\models.json`（或沿用 `.env` 环境变量引用），不写入仓库；任何模式都不会连接真实退款或支付系统。
 
-![重复任务：教师规则导致同 SKU 误暂缓，发布被拦截](assets/screenshots/m5-repeat-hub-blocked-20261218.png)
+![重复任务：教师规则导致同 SKU 误暂缓，发布被拦截](assets/screenshots/m5-repeat-hub-blocked-20261219.png)
 
-![重复任务：合规候选手动发布并可选择新版本](assets/screenshots/m5-repeat-hub-published-20261218.png)
+![重复任务：合规候选手动发布并可选择新版本](assets/screenshots/m5-repeat-hub-published-20261219.png)
 
-![重复任务：查看公开订单的逐条决定与证据引用](assets/screenshots/m5-repeat-hub-result-explicit-20261218.png)
+![重复任务：查看公开订单的逐条决定与证据引用](assets/screenshots/m5-repeat-hub-result-explicit-20261219.png)
 
 ### 版本变更（2026-12-18 · M5 桌面版）
 
-- 项目更名为 **PauperAgent**（原名 GoalTree）：仓库地址改为 `JunyangLian/PauperAgent`（旧地址自动重定向）；Python 包改为 `pauper_agent`（`python -m pauper_agent.web`），便携版可执行文件改为 `PauperAgent.exe`，安装包改为 `PauperAgent-windows-x64.zip`；用户数据目录仍为 `%LOCALAPPDATA%\GoalTree`，以兼容已保存的工作区与模型池配置。
+- 品牌统一为 **PauperAgent**：Python 包 `pauper_agent`（`python -m pauper_agent.web`）、便携版 `PauperAgent.exe` 与 `PauperAgent-windows-x64.zip`、应用内界面与 `/api/config` 的 `product` 字段均使用 PauperAgent；用户数据目录为 `%LOCALAPPDATA%\GoalTree`（保存工作区记录与模型池配置）。
 - 桌面主入口新增可见的「重复任务」对话框：离线体验与我的工作区双模式，展示当前模式、工作区、模型来源和下一步；960×640 最小窗口仍可完成主流程。
 - 真实工作区的教学、候选验收、手动发布、版本选择、工作区输入目录、审批写入与运行详情（实际请求与返回模型、版本与哈希、Student 调用、Teacher 是否介入及原因、耗时、Token、逐条业务决定与证据）全部可从界面完成。
 - 复用并加固模型池：Teacher/Student 独立绑定与部署来源显示、资产复验与回滚恢复、响应身份/能力/隐私拒绝、密钥引用；运行中的任务保持启动快照。
@@ -125,7 +125,7 @@ python -X utf8 scripts/run_compiled_workflow_demo.py --check
 
 ## 已完成的验证
 
-历史真实模型样例与本轮打包版离线验收分开报告（下文中的 GoalTree 为项目原名）：
+历史真实模型样例与本轮打包版离线验收分开报告：
 
 | 内容 | 范围 | 证据 |
 | --- | --- | --- |
@@ -137,7 +137,7 @@ python -X utf8 scripts/run_compiled_workflow_demo.py --check
 
 ### 售后盲测核心对照（历史；N = 50 盲测）
 
-Teacher = Volcengine Ark `deepseek-v4-1-flash-261017`，Student = SiliconFlow `Qwen/Qwen2.5-7B-Instruct`；所有基线与 GoalTree 共用同源 `2 teach + 8 dev`：
+Teacher = Volcengine Ark `deepseek-v4-1-flash-261017`，Student = SiliconFlow `Qwen/Qwen2.5-7B-Instruct`；所有基线与 PauperAgent 共用同源 `2 teach + 8 dev`：
 
 | 实验组（0 行人写售后逻辑） | 严格通过 | 平均分 | 误批 | 运行期 Token | P50 延迟 |
 | --- | --- | --- | --- | --- | --- |
@@ -147,8 +147,8 @@ Teacher = Volcengine Ark `deepseek-v4-1-flash-261017`，Student = SiliconFlow `Q
 | Arm D：纯确定性编译代码（0 运行期 LLM） | 26 / 50 (52.0%) | 59.65 | 4 | **0** | **0.15 s** |
 | Arm B：强模型 ReAct | 47 / 50 (94.0%) | 98.75 | 0 | 677,244 | 17.5 s |
 | Arm C：Supervisor + Worker 多 Agent | 48 / 50 (96.0%) | 96.00 | 0 | 1,665,029 | 196.1 s |
-| **Arm F-G2：GoalTree 编译流（项目原名；默认）** | **48 / 50 (96.0%)** | **99.25** | **0** | **35,845** | **1.7 s** |
-| Arm F-G3：GoalTree + L2/L3 审计（实验性） | 45 / 50 (90.0%) | 94.75 | 3 | 53,053 | 4.0 s |
+| **Arm F-G2：PauperAgent 编译流（默认）** | **48 / 50 (96.0%)** | **99.25** | **0** | **35,845** | **1.7 s** |
+| Arm F-G3：PauperAgent + L2/L3 审计（实验性） | 45 / 50 (90.0%) | 94.75 | 3 | 53,053 | 4.0 s |
 
 - **为什么保留运行期小模型**：Arm D 在规范单意图层表现良好，但在代词消解、同形 SKU 区分、混合意图剥离三类语义歧义层全线 `0/19`；Arm F-G2 靠小模型窄抽取在同一 19 题拿到 `18/19 (94.7%)`（vs D：`22:0`，`p < 1e-6`）。
 - **收益来自神经-符号解耦**：仅把 ReAct 改成单轮 JSON（Arm H）只到 `8.0%`，35 例深层嵌套丢括号；把确定性规则与算账全部移入沙箱、7B 只输出窄 JSON 后达到 `96.0%`（vs H：`44:0`，`p < 1e-13`）。
@@ -202,7 +202,7 @@ node --test "tests/*.test.cjs"
 
 [简体中文](#简体中文) · **English**
 
-**PauperAgent (formerly GoalTree) is a local-first Agent-to-Workflow workbench: a strong-model Agent compiles business rules into auditable workflows (0→1), while deterministic sandboxed code plus a small model run the repetitive batches (1→N) — teachable, publishable and replayable from the desktop UI.**
+**PauperAgent is a local-first Agent-to-Workflow workbench: a strong-model Agent compiles business rules into auditable workflows (0→1), while deterministic sandboxed code plus a small model run the repetitive batches (1→N) — teachable, publishable and replayable from the desktop UI.**
 
 The name is the English for 穷鬼 ("broke"): compile once with a strong model, then let a small model replay the batches, so runtime cost stays within a pauper's budget — about 97.8% fewer runtime tokens than a Supervisor + Worker multi-agent baseline in the historical `retail_after_sales_v2` blind holdout.
 
@@ -244,7 +244,7 @@ flowchart LR
 
 - **Tests**: 145 pytest files and 9 frontend test files (74 tests) — `python -X utf8 -m pytest -q`, `node --test "tests/*.test.cjs"`.
 - **2026-12-18 desktop release**: offline packaged acceptance (Chinese/space paths, no-Python launch, UI main paths, port fallback and reopen recovery) with local mock services; no new live model calls. Details: [Release notes](https://github.com/JunyangLian/PauperAgent/releases/tag/release-2026-12-18-2) and [`docs/M5_CLOSEOUT.md`](docs/M5_CLOSEOUT.md).
-- **Historical blind holdout** (family `retail_after_sales_v2`, N = 50, zero human business code): PauperAgent (then named GoalTree) compiled flow (G2) reached **48/50** with **35,845 runtime tokens** and **1.7 s P50**, versus 26/50 for pure deterministic code (0/19 on ambiguous strata) and 48/50 for a Supervisor+Worker multi-agent baseline at ~1.67M tokens. Evidence: [per-case JSON](https://github.com/JunyangLian/GoalTree-Benchmark/blob/main/docs/evidence/live-v2-teacher-compiled-50cases.json), [compiled spec](https://github.com/JunyangLian/GoalTree-Benchmark/blob/main/docs/evidence/teacher-compiled-retail-v2-spec.json).
+- **Historical blind holdout** (family `retail_after_sales_v2`, N = 50, zero human business code): PauperAgent compiled flow (G2) reached **48/50** with **35,845 runtime tokens** and **1.7 s P50**, versus 26/50 for pure deterministic code (0/19 on ambiguous strata) and 48/50 for a Supervisor+Worker multi-agent baseline at ~1.67M tokens. Evidence: [per-case JSON](https://github.com/JunyangLian/GoalTree-Benchmark/blob/main/docs/evidence/live-v2-teacher-compiled-50cases.json), [compiled spec](https://github.com/JunyangLian/GoalTree-Benchmark/blob/main/docs/evidence/teacher-compiled-retail-v2-spec.json).
 - **Historical cross-family compilation and goal evolution** (`corporate_expense_audit`): 3/3 admission, live L3 correction of an injected `950 → 600` under-report, and a four-phase `v1 → v3` evolution with a single user clarification. Evidence: [compilation](https://github.com/JunyangLian/GoalTree-Benchmark/blob/main/docs/evidence/live-unseen-family-compilation.json), [goal change](https://github.com/JunyangLian/GoalTree-Benchmark/blob/main/docs/evidence/live-goal-change-3tier.json).
 - Historical live samples and this round's offline tests are reported separately; no general teaching-improvement, standalone-order-success or cost-reduction claims are made.
 
